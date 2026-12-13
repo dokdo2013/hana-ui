@@ -1,0 +1,234 @@
+package com.dokdo2013.hana.ui.lint
+
+import com.android.tools.lint.checks.infrastructure.TestFiles.kotlin
+import com.android.tools.lint.checks.infrastructure.TestLintTask.lint
+import com.android.tools.lint.checks.infrastructure.TestMode
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class HanaLintTest {
+
+    private val composeStubs = kotlin(
+        """
+        package androidx.compose.ui.graphics
+        fun Color(value: Long): Int = value.toInt()
+        """.trimIndent(),
+    )
+
+    private val dpStubs = kotlin(
+        """
+        package androidx.compose.ui.unit
+        val Int.dp: Float get() = this.toFloat()
+        val Int.sp: Float get() = this.toFloat()
+        """.trimIndent(),
+    )
+
+    private val modifierStubs = kotlin(
+        """
+        package androidx.compose.foundation.layout
+        object Modifier {
+            fun padding(all: Float): Modifier = this
+        }
+        object Arrangement {
+            fun spacedBy(space: Float): Int = space.toInt()
+        }
+        """.trimIndent(),
+    )
+
+    private val textStyleStubs = kotlin(
+        """
+        package androidx.compose.ui.text
+        class TextStyle(val fontSize: Float = 0f)
+        """.trimIndent(),
+    )
+
+    private val material3Stubs = kotlin(
+        """
+        package androidx.compose.material3
+        fun Button() {}
+        """.trimIndent(),
+    )
+
+    @Test
+    fun issueRegistryContainsAllFourIssues() {
+        val registry = HanaIssueRegistry()
+        assertEquals(
+            setOf(
+                "HanaHardcodedColor",
+                "HanaHardcodedSpacing",
+                "HanaHardcodedFontSize",
+                "HanaRawMaterial",
+            ),
+            registry.issues.map { it.id }.toSet(),
+        )
+    }
+
+    @Test
+    fun hardcodedColorReportsInAppCodeAndAllowsSemanticTokens() {
+        lint()
+            .allowMissingSdk()
+            .files(
+                composeStubs,
+                kotlin(
+                    "src/com/example/app/BadScreen.kt",
+                    """
+                    package com.example.app
+                    import androidx.compose.ui.graphics.Color
+                    fun bad() = Color(0xFFF2C230)
+                    """.trimIndent(),
+                ),
+            )
+            .issues(HanaHardcodedColorDetector.ISSUE)
+            .run()
+            .expectErrorCount(1)
+            .expectContains("HanaHardcodedColor")
+
+        lint()
+            .allowMissingSdk()
+            .files(
+                composeStubs,
+                kotlin(
+                    "src/com/dokdo2013/hana/ui/tokens/InternalTokens.kt",
+                    """
+                    package com.dokdo2013.hana.ui.tokens
+                    import androidx.compose.ui.graphics.Color
+                    fun okInternal() = Color(0xFFF2C230)
+                    """.trimIndent(),
+                ),
+            )
+            .issues(HanaHardcodedColorDetector.ISSUE)
+            .run()
+            .expectClean()
+    }
+
+    @Test
+    fun hardcodedSpacingReportsDpLiteralsAndAllowsTokens() {
+        lint()
+            .allowMissingSdk()
+            .files(
+                dpStubs,
+                modifierStubs,
+                kotlin(
+                    "src/com/example/app/BadSpacing.kt",
+                    """
+                    package com.example.app
+                    import androidx.compose.foundation.layout.Arrangement
+                    import androidx.compose.foundation.layout.Modifier
+                    import androidx.compose.ui.unit.dp
+                    fun bad() {
+                        Modifier.padding(16.dp)
+                        Arrangement.spacedBy(8.dp)
+                    }
+                    """.trimIndent(),
+                ),
+            )
+            .issues(HanaHardcodedSpacingDetector.ISSUE)
+            .run()
+            .expectErrorCount(2)
+            .expectContains("HanaHardcodedSpacing")
+
+        lint()
+            .allowMissingSdk()
+            .files(
+                dpStubs,
+                modifierStubs,
+                kotlin(
+                    "src/com/example/app/GoodSpacing.kt",
+                    """
+                    package com.example.app
+                    import androidx.compose.foundation.layout.Arrangement
+                    import androidx.compose.foundation.layout.Modifier
+                    object Space { val s6 = 16f; val s4 = 8f }
+                    fun good() {
+                        Modifier.padding(Space.s6)
+                        Arrangement.spacedBy(Space.s4)
+                    }
+                    """.trimIndent(),
+                ),
+            )
+            .issues(HanaHardcodedSpacingDetector.ISSUE)
+            .run()
+            .expectClean()
+    }
+
+    @Test
+    fun hardcodedFontSizeReportsSpLiteralsAndAllowsTypographyTokens() {
+        lint()
+            .allowMissingSdk()
+            .files(
+                dpStubs,
+                textStyleStubs,
+                kotlin(
+                    "src/com/example/app/BadFont.kt",
+                    """
+                    package com.example.app
+                    import androidx.compose.ui.text.TextStyle
+                    import androidx.compose.ui.unit.sp
+                    fun bad() = TextStyle(fontSize = 14.sp)
+                    """.trimIndent(),
+                ),
+            )
+            .issues(HanaHardcodedFontSizeDetector.ISSUE)
+            .run()
+            .expectErrorCount(1)
+            .expectContains("HanaHardcodedFontSize")
+
+        lint()
+            .allowMissingSdk()
+            .files(
+                dpStubs,
+                textStyleStubs,
+                kotlin(
+                    "src/com/example/app/GoodFont.kt",
+                    """
+                    package com.example.app
+                    import androidx.compose.ui.text.TextStyle
+                    object Typo { val body = 14f }
+                    fun good() = TextStyle(fontSize = Typo.body)
+                    """.trimIndent(),
+                ),
+            )
+            .issues(HanaHardcodedFontSizeDetector.ISSUE)
+            .run()
+            .expectClean()
+    }
+
+    @Test
+    fun rawMaterialReportsMaterial3ImportsAndAllowsHanaInternal() {
+        lint()
+            .allowMissingSdk()
+            .skipTestModes(TestMode.IMPORT_ALIAS, TestMode.FULLY_QUALIFIED)
+            .files(
+                material3Stubs,
+                kotlin(
+                    "src/com/example/app/BadMaterial.kt",
+                    """
+                    package com.example.app
+                    import androidx.compose.material3.Button
+                    fun bad() = Button()
+                    """.trimIndent(),
+                ),
+            )
+            .issues(HanaRawMaterialDetector.ISSUE)
+            .run()
+            .expectErrorCount(1)
+            .expectContains("HanaRawMaterial")
+
+        lint()
+            .allowMissingSdk()
+            .files(
+                material3Stubs,
+                kotlin(
+                    "src/com/dokdo2013/hana/ui/core/InternalBridge.kt",
+                    """
+                    package com.dokdo2013.hana.ui.core
+                    import androidx.compose.material3.Button
+                    fun okInternal() = Button()
+                    """.trimIndent(),
+                ),
+            )
+            .issues(HanaRawMaterialDetector.ISSUE)
+            .run()
+            .expectClean()
+    }
+}
