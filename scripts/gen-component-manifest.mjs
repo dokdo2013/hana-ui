@@ -1,12 +1,18 @@
 // Hana UI component contract manifest generator.
-// Reads apps/docs/src/components/docs/*.ts and writes packages/ui/specs/components.json.
+// Reads apps/docs/src/components/docs/*.ts, packages/ui/specs/platform-matrix.json and
+// packages/ui/specs/native-components.json, then writes packages/ui/specs/components.json.
 // Single source of truth for cross-platform component parity (Web / Compose / SwiftUI).
-import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
 const DOCS_DIR = join(ROOT, 'apps', 'docs', 'src', 'components', 'docs');
 const OUT_DIR = join(ROOT, 'packages', 'ui', 'specs');
+const MATRIX_FILE = join(OUT_DIR, 'platform-matrix.json');
+const NATIVE_FILE = join(OUT_DIR, 'native-components.json');
+const TIERS = ['core', 'mobile', 'web-desktop', 'macos'];
+const PLATFORMS = ['web', 'compose', 'ios', 'macos'];
+const SUPPORT = ['native', 'adapted', 'not-applicable'];
 
 const MODULE_BY_CATEGORY = {
   Actions: 'core',
@@ -24,6 +30,20 @@ const CHARTS_SLUGS = new Set(['chart', 'meter']);
 const MEDIA_EXTRA_SLUGS = new Set(['lightbox']);
 const ICON_SLUGS = new Set(['icon']);
 const BRAND_ICON_SLUGS = new Set(['brand-icon']);
+
+const fail = (message) => {
+  console.error(`gen-component-manifest: ${message}`);
+  process.exit(1);
+};
+
+const readJson = (path, label) => {
+  if (!existsSync(path)) fail(`${label} not found at ${path}`);
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch (e) {
+    return fail(`${label} is not valid JSON: ${e.message}`);
+  }
+};
 
 const toPascal = (slug) =>
   slug
@@ -65,6 +85,66 @@ const components = files.map((file) => {
   };
 });
 
+// Fail fast when a documented component has no platform matrix entry, and when the matrix
+// describes a slug that no longer exists. Both mean the taxonomy drifted from the docs.
+const matrix = readJson(MATRIX_FILE, 'platform-matrix.json');
+const matrixSlugs = Object.keys(matrix.components ?? {});
+if (matrixSlugs.length === 0) fail('platform-matrix.json has no components');
+const docSlugs = new Set(components.map((c) => c.slug));
+
+const missingFromMatrix = components.map((c) => c.slug).filter((s) => !(s in matrix.components));
+if (missingFromMatrix.length > 0) {
+  fail(`platform-matrix.json is missing ${missingFromMatrix.length} documented component(s): ${missingFromMatrix.join(', ')}`);
+}
+const staleInMatrix = matrixSlugs.filter((s) => !docSlugs.has(s));
+if (staleInMatrix.length > 0) {
+  fail(`platform-matrix.json lists ${staleInMatrix.length} unknown component(s): ${staleInMatrix.join(', ')}`);
+}
+
+for (const [slug, entry] of Object.entries(matrix.components)) {
+  if (!TIERS.includes(entry.tier)) fail(`platform-matrix.json ${slug}: tier must be one of ${TIERS.join(', ')}`);
+  for (const platform of PLATFORMS) {
+    if (!SUPPORT.includes(entry.platforms?.[platform])) {
+      fail(`platform-matrix.json ${slug}: platforms.${platform} must be one of ${SUPPORT.join(', ')}`);
+    }
+  }
+  const notApplicable = PLATFORMS.filter((platform) => entry.platforms[platform] === 'not-applicable');
+  const hasEquivalents = Array.isArray(entry.equivalents) && entry.equivalents.length > 0;
+  if (notApplicable.length > 0 && !hasEquivalents && !entry.notes) {
+    fail(`platform-matrix.json ${slug}: not-applicable on ${notApplicable.join(', ')} needs equivalents or notes`);
+  }
+  const foreign = (entry.equivalents ?? []).filter((s) => !docSlugs.has(s));
+  if (foreign.length > 0) fail(`platform-matrix.json ${slug}: equivalents point at unknown component(s) ${foreign.join(', ')}`);
+  if (typeof entry.notes === 'string' && entry.notes.includes('\u2014')) fail(`platform-matrix.json ${slug}: notes contain an em dash`);
+}
+
+// Native-only components: no Web counterpart, so they are listed separately and skipped by the
+// Web export check. They still need a platform that actually supports them.
+const nativeRegistry = readJson(NATIVE_FILE, 'native-components.json');
+const nativeComponents = Array.isArray(nativeRegistry.components) ? nativeRegistry.components : fail('native-components.json: components must be an array');
+const nativeSlugs = new Set();
+for (const entry of nativeComponents) {
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(entry.slug ?? '')) fail(`native-components.json: bad slug ${JSON.stringify(entry.slug)}`);
+  if (nativeSlugs.has(entry.slug) || docSlugs.has(entry.slug)) fail(`native-components.json: duplicate slug ${entry.slug}`);
+  nativeSlugs.add(entry.slug);
+  const supported = Object.entries(entry.platforms ?? {}).filter(([, v]) => v === 'native' || v === 'adapted');
+  if (supported.length === 0) fail(`native-components.json ${entry.slug}: needs at least one supported platform`);
+  for (const [platform, value] of Object.entries(entry.platforms ?? {})) {
+    if (!['compose', 'ios', 'macos'].includes(platform)) fail(`native-components.json ${entry.slug}: unsupported platform ${platform}`);
+    if (value !== 'native' && value !== 'adapted') fail(`native-components.json ${entry.slug}: platforms.${platform} must be native or adapted`);
+  }
+  if (entry.platforms?.web != null) fail(`native-components.json ${entry.slug}: native-only components must not declare web`);
+}
+
+for (const c of components) {
+  const entry = matrix.components[c.slug];
+  // key order: slug, name, nativeName, category, module, order, primitive, tier, platforms, equivalents, notes
+  c.tier = entry.tier;
+  c.platforms = PLATFORMS.reduce((acc, platform) => ({ ...acc, [platform]: entry.platforms[platform] }), {});
+  if (Array.isArray(entry.equivalents) && entry.equivalents.length > 0) c.equivalents = entry.equivalents;
+  c.notes = entry.notes;
+}
+
 // Ensure deterministic, unique order values across all components (tie-break by slug).
 const usedOrders = new Set();
 const byPriority = [...components].sort(
@@ -85,16 +165,26 @@ for (const c of byPriority) {
 components.sort((a, b) => a.slug.localeCompare(b.slug));
 
 mkdirSync(OUT_DIR, { recursive: true });
-const summary = {};
-for (const c of components) summary[c.module] = (summary[c.module] ?? 0) + 1;
+const byModule = {};
+const byTier = Object.fromEntries(TIERS.map((t) => [t, 0]));
+const byPlatform = Object.fromEntries(PLATFORMS.map((p) => [p, Object.fromEntries(SUPPORT.map((s) => [s, 0]))]));
+for (const c of components) {
+  byModule[c.module] = (byModule[c.module] ?? 0) + 1;
+  byTier[c.tier] += 1;
+  for (const platform of PLATFORMS) byPlatform[platform][c.platforms[platform]] += 1;
+}
 
 writeFileSync(
   join(OUT_DIR, 'components.json'),
   JSON.stringify(
     {
-      $description: 'Hana UI cross-platform component manifest. Generated by scripts/gen-component-manifest.mjs.',
+      $description:
+        'Hana UI cross-platform component manifest. Generated by scripts/gen-component-manifest.mjs from apps/docs/src/components/docs, packages/ui/specs/platform-matrix.json and packages/ui/specs/native-components.json.',
       count: components.length,
-      byModule: summary,
+      byModule,
+      byTier,
+      byPlatform,
+      nativeCount: nativeComponents.length,
       components,
     },
     null,
@@ -102,4 +192,11 @@ writeFileSync(
   ) + '\n',
 );
 
-console.log(`manifest: ${components.length} components → packages/ui/specs/components.json (${JSON.stringify(summary)})`);
+const tierText = TIERS.map((t) => `${t} ${byTier[t]}`).join(', ');
+const platformText = PLATFORMS.map(
+  (p) => `${p} native ${byPlatform[p].native} adapted ${byPlatform[p].adapted} not-applicable ${byPlatform[p]['not-applicable']}`,
+).join(' | ');
+console.log(`manifest: ${components.length} components → packages/ui/specs/components.json`);
+console.log(`  byModule: ${JSON.stringify(byModule)}`);
+console.log(`  byTier: ${tierText}`);
+console.log(`  byPlatform: ${platformText}`);

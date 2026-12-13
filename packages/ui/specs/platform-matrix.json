@@ -1,0 +1,942 @@
+{
+  "$description": "Hana UI platform matrix. One entry per component in apps/docs/src/components/docs: its tier in the platform diversity taxonomy, how each platform realizes it (native, adapted, not-applicable), equivalents for platforms where the component is not the idiomatic choice, and a short note. Source of truth merged into components.json by scripts/gen-component-manifest.mjs.",
+  "$tiers": {
+    "core": "Primitive that belongs to the design language itself and is implemented natively on Web, Compose, iOS and macOS.",
+    "mobile": "Touch first pattern that comes from phone UI. Desktop and Web adopt the same pattern with a pointer adapted implementation.",
+    "web-desktop": "Pointer, keyboard and large screen pattern. Mobile keeps an adaptive fallback so the product still works, with equivalents pointing at the mobile idiom.",
+    "macos": "Desktop menu or window idiom that is native on macOS and Web, and maps to a mobile sheet or list on touch platforms."
+  },
+  "$platforms": {
+    "web": "React (@dokdo2013/hana-ui-react) for browsers.",
+    "compose": "Android Compose (@dokdo2013/hana-ui-compose packages/ui-compose).",
+    "ios": "SwiftUI for iOS and iPadOS (packages/ui-apple).",
+    "macos": "SwiftUI for macOS (packages/ui-apple)."
+  },
+  "$values": {
+    "native": "The platform package implements the component as its own idiom.",
+    "adapted": "The platform package implements the component by adapting it to another platform pattern, so behavior is intentionally different.",
+    "not-applicable": "The platform has no idiomatic surface for this component. equivalents or notes explain what is used instead."
+  },
+  "tiers": [
+    "core",
+    "mobile",
+    "web-desktop",
+    "macos"
+  ],
+  "platforms": [
+    "web",
+    "compose",
+    "ios",
+    "macos"
+  ],
+  "components": {
+    "button": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "HButton on every platform; Compose maps to a Material touch target, SwiftUI to a plain button style, Web to a native button."
+    },
+    "icon-button": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Same shape and hit area everywhere; icon glyph comes from the shared icon set on all platforms."
+    },
+    "link": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Opens through the platform opener: an anchor on Web, the system URL handler on Compose and Apple platforms."
+    },
+    "slide-to-confirm": {
+      "tier": "mobile",
+      "platforms": {
+        "web": "adapted",
+        "compose": "native",
+        "ios": "native",
+        "macos": "adapted"
+      },
+      "equivalents": [
+        "button",
+        "dialog"
+      ],
+      "notes": "Drag track for irreversible actions; Web and macOS move the thumb with a pointer drag, mobile tracks the gesture with haptics."
+    },
+    "toggle": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Pressed state primitive shared by all four platforms."
+    },
+    "toggle-group": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Single or multi selection row rendered natively on every platform."
+    },
+    "checkbox": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Checkbox with label, description and error slots; native control on each platform."
+    },
+    "chip": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Removable and selectable chips share the same token set across platforms."
+    },
+    "combobox": {
+      "tier": "web-desktop",
+      "platforms": {
+        "web": "native",
+        "compose": "adapted",
+        "ios": "adapted",
+        "macos": "native"
+      },
+      "equivalents": [
+        "bottom-sheet",
+        "list-row",
+        "select"
+      ],
+      "notes": "Inline filtered panel on pointer platforms; Android and iOS open a picker sheet instead of an anchored list so the keyboard does not cover it."
+    },
+    "field": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Label, description, error and counter wrapper reused by every form control."
+    },
+    "number-field": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Stepper plus numeric input; the native numeric keyboard is used on mobile."
+    },
+    "radio-group": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Vertical or horizontal radio list with roving focus on Web and native selection on mobile."
+    },
+    "search-field": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Search input with clear button and platform search keyboard hints."
+    },
+    "segmented-control": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Segmented selection row; SwiftUI maps to a picker segment style, Compose to a segmented row."
+    },
+    "select": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Trigger plus option list; anchored menu on desktop widths, sheet picker on compact widths."
+    },
+    "slider": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Value track with keyboard steps on Web and native drag gestures on mobile."
+    },
+    "switch": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "On and off switch with the platform toggle gesture and animation."
+    },
+    "tag-input": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Token entry with backspace removal; the native keyboard is used on mobile."
+    },
+    "text-field": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Single line input; TextField on Apple platforms, BasicTextField on Compose, styled input on Web."
+    },
+    "textarea": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Multi line input with growth limit on every platform."
+    },
+    "accordion": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Expand and collapse list with single or multiple open items."
+    },
+    "card": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Surface container with padding, radius and elevation tokens."
+    },
+    "collapsible": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Animated expand region built on the platform animation system."
+    },
+    "divider": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Horizontal or vertical hairline rule."
+    },
+    "list-row": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Row primitive with leading, title, trailing and chevron; the mobile navigation backbone."
+    },
+    "scroll-area": {
+      "tier": "web-desktop",
+      "platforms": {
+        "web": "native",
+        "compose": "adapted",
+        "ios": "adapted",
+        "macos": "native"
+      },
+      "equivalents": [
+        "list-row",
+        "table"
+      ],
+      "notes": "Custom thin scrollbars on Web and macOS; Compose and iOS scroll with the platform containers instead of a styled viewport."
+    },
+    "section-title": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Group heading with optional trailing action."
+    },
+    "split-view": {
+      "tier": "web-desktop",
+      "platforms": {
+        "web": "native",
+        "compose": "adapted",
+        "ios": "adapted",
+        "macos": "native"
+      },
+      "equivalents": [
+        "sidebar",
+        "tab-bar"
+      ],
+      "notes": "Resizable two pane container on wide screens; collapses to a single stack on compact mobile widths."
+    },
+    "app-shell": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Sidebar on wide widths and tab bar on compact widths; Compose uses a WindowInsets aware scaffold, SwiftUI a NavigationSplitView friendly shell."
+    },
+    "page-header": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Back button, title, subtitle and trailing actions; matches the native navigation bar on mobile."
+    },
+    "sidebar": {
+      "tier": "web-desktop",
+      "platforms": {
+        "web": "native",
+        "compose": "adapted",
+        "ios": "adapted",
+        "macos": "native"
+      },
+      "equivalents": [
+        "tab-bar",
+        "drawer"
+      ],
+      "notes": "Persistent side navigation on desktop widths; compact mobile widths replace it with a tab bar or drawer."
+    },
+    "tab-bar": {
+      "tier": "mobile",
+      "platforms": {
+        "web": "adapted",
+        "compose": "native",
+        "ios": "native",
+        "macos": "adapted"
+      },
+      "equivalents": [
+        "tabs",
+        "sidebar"
+      ],
+      "notes": "Bottom tab bar idiom from mobile; Web and macOS render the same bar as a token styled strip."
+    },
+    "tabs": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Tab strip with keyboard arrow navigation on Web and native selection on mobile."
+    },
+    "avatar": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Image or initials with size scale and status dot slot."
+    },
+    "badge": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Count or label pill with tone tokens."
+    },
+    "brand-icon": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Brand mark data is generated once and rendered by each platform package."
+    },
+    "chart": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Line and bar charts drawn with platform canvases and the shared data tokens."
+    },
+    "description-list": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Term and detail pairs for read only metadata."
+    },
+    "empty-state": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Icon, title, description and action for empty collections."
+    },
+    "highlight": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Search match highlighting with mark ranges."
+    },
+    "icon": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Phosphor derived icon set compiled into React, Compose and SwiftUI data."
+    },
+    "kbd": {
+      "tier": "web-desktop",
+      "platforms": {
+        "web": "native",
+        "compose": "adapted",
+        "ios": "adapted",
+        "macos": "native"
+      },
+      "equivalents": [
+        "command-palette"
+      ],
+      "notes": "Keycap glyphs for shortcut hints; mobile shows the same glyphs in command and menu hints without a physical keyboard."
+    },
+    "stat": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Headline number with label, delta and trend direction."
+    },
+    "status-dot": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Small state dot with accessible label."
+    },
+    "table": {
+      "tier": "web-desktop",
+      "platforms": {
+        "web": "native",
+        "compose": "adapted",
+        "ios": "adapted",
+        "macos": "native"
+      },
+      "equivalents": [
+        "list-row",
+        "description-list"
+      ],
+      "notes": "Row and column grid with sticky header and horizontal scroll on wide screens; compact mobile widths fall back to list rows."
+    },
+    "tag": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Static label with tone and removable variant."
+    },
+    "text": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Typography scale shared by every platform through the token package."
+    },
+    "banner": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Inline message bar with tone and dismiss action."
+    },
+    "meter": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Ring and bar meter for bounded values."
+    },
+    "progress": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Determinate and indeterminate progress bar."
+    },
+    "skeleton": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Content shaped loading placeholder with shimmer option."
+    },
+    "spinner": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Indeterminate spinner honoring the reduce motion setting."
+    },
+    "toast": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Host plus imperative show call; Compose uses rememberHToastState, SwiftUI an observable manager, Web a provider."
+    },
+    "tooltip": {
+      "tier": "web-desktop",
+      "platforms": {
+        "web": "native",
+        "compose": "adapted",
+        "ios": "adapted",
+        "macos": "native"
+      },
+      "equivalents": [
+        "popover",
+        "bottom-sheet"
+      ],
+      "notes": "Hover and focus reveal on pointer platforms; mobile maps the same label to a long press hint and an accessibility label."
+    },
+    "bottom-sheet": {
+      "tier": "mobile",
+      "platforms": {
+        "web": "adapted",
+        "compose": "native",
+        "ios": "native",
+        "macos": "adapted"
+      },
+      "equivalents": [
+        "dialog",
+        "drawer"
+      ],
+      "notes": "Native modal sheet on Android and iOS; Web and macOS use an overlay panel with a drag handle and focus trap."
+    },
+    "command-palette": {
+      "tier": "web-desktop",
+      "platforms": {
+        "web": "native",
+        "compose": "adapted",
+        "ios": "adapted",
+        "macos": "native"
+      },
+      "equivalents": [
+        "bottom-sheet",
+        "search-field"
+      ],
+      "notes": "Command K search overlay with grouped results on pointer platforms; Android and iOS present the same search as a full screen sheet."
+    },
+    "context-menu": {
+      "tier": "web-desktop",
+      "platforms": {
+        "web": "native",
+        "compose": "adapted",
+        "ios": "native",
+        "macos": "native"
+      },
+      "equivalents": [
+        "menu",
+        "bottom-sheet"
+      ],
+      "notes": "Right click on Web and macOS, SwiftUI contextMenu on Apple platforms; Compose opens the same entries from a long press."
+    },
+    "dialog": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Modal with focus trap and labelled title; the native sheet presentation is used on compact widths."
+    },
+    "drawer": {
+      "tier": "mobile",
+      "platforms": {
+        "web": "adapted",
+        "compose": "native",
+        "ios": "native",
+        "macos": "adapted"
+      },
+      "equivalents": [
+        "sidebar",
+        "bottom-sheet"
+      ],
+      "notes": "Edge panel for touch; wide desktop widths use the persistent sidebar instead."
+    },
+    "lightbox": {
+      "tier": "web-desktop",
+      "platforms": {
+        "web": "native",
+        "compose": "adapted",
+        "ios": "adapted",
+        "macos": "native"
+      },
+      "equivalents": [
+        "media-grid",
+        "bottom-sheet"
+      ],
+      "notes": "Full screen media viewer with zoom and paging on Web and macOS; mobile hands off to the system photo presentation."
+    },
+    "menu": {
+      "tier": "macos",
+      "platforms": {
+        "web": "native",
+        "compose": "adapted",
+        "ios": "adapted",
+        "macos": "native"
+      },
+      "equivalents": [
+        "bottom-sheet",
+        "list-row"
+      ],
+      "notes": "Desktop menu bar and popover menu idiom on macOS and Web; mobile opens the same entries as an action sheet."
+    },
+    "popover": {
+      "tier": "web-desktop",
+      "platforms": {
+        "web": "native",
+        "compose": "adapted",
+        "ios": "adapted",
+        "macos": "native"
+      },
+      "equivalents": [
+        "bottom-sheet",
+        "dialog"
+      ],
+      "notes": "Anchored panel with edge flipping on pointer platforms; mobile presents the same content as a sheet."
+    },
+    "attachment": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "File chip with progress and remove action."
+    },
+    "code-block": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Fenced code with copy action and plain text scrolling."
+    },
+    "confirmation": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Inline approve and reject prompt used by agent flows."
+    },
+    "conversation": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Auto scrolling message container with stick to bottom behavior."
+    },
+    "markdown": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Parser plus renderer with tables, math and diagrams on Web; native renderers cover the supported subset."
+    },
+    "message": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Message bubble with role, name, actions and reasoning slots."
+    },
+    "message-actions": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Copy, retry and feedback actions for one message."
+    },
+    "model-selector": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Model picker with grouped options and provider marks."
+    },
+    "prompt-input": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Growing composer with attachments, slash commands and send action."
+    },
+    "reasoning": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Collapsible reasoning trace with streaming state."
+    },
+    "shimmer": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Animated sheen used by skeletons and streaming placeholders."
+    },
+    "slash-menu": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Slash command list anchored to the composer."
+    },
+    "suggestions": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Suggested prompt chips under the composer."
+    },
+    "tool-steps": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Tool call timeline with expandable arguments and output."
+    },
+    "typing-indicator": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Three dot typing animation honoring reduce motion."
+    },
+    "working-line": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Single line streaming status with elapsed time."
+    },
+    "infinite-scroll": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Intersection observer on Web; lazy list append paging on Compose and Apple platforms."
+    },
+    "load-more": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Explicit load more button with busy state."
+    },
+    "media-card": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Thumbnail, title and metadata tile."
+    },
+    "media-grid": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Responsive media grid with row density tokens."
+    },
+    "media-thumbnail": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Fixed aspect thumbnail with lazy loading and error fallback."
+    },
+    "pull-to-refresh": {
+      "tier": "mobile",
+      "platforms": {
+        "web": "adapted",
+        "compose": "native",
+        "ios": "native",
+        "macos": "not-applicable"
+      },
+      "equivalents": [
+        "button",
+        "infinite-scroll"
+      ],
+      "notes": "Native pull gesture on Android and iOS and a touch drag on Web; macOS pointer surfaces have no pull gesture, so a refresh action is used instead."
+    }
+  }
+}
