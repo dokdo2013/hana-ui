@@ -1,0 +1,320 @@
+/* Standalone full-viewport showcase capture routes (#/showcase and #/showcase-og). */
+
+.showcase-stage {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--color-background);
+}
+
+.showcase-frame,
+.showcase-frame * {
+  box-sizing: border-box;
+}
+
+.showcase-frame {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 420px at 82% -8%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 65%),
+    radial-gradient(700px 360px at 14% 108%, color-mix(in srgb, var(--color-accent) 8%, transparent), transparent 65%),
+    var(--color-background);
+  color: var(--color-text-primary);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 28px 24px;
+  gap: 16px;
+}
+
+.showcase-frame[data-mode='og'] {
+  height: 640px;
+  padding: 40px 48px;
+  justify-content: center;
+}
+
+/* ── Hero mode top bar ── */
+.showcase-topbar {
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  border-radius: var(--radius-lg);
+  border: var(--border-width-thin) solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.showcase-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.showcase-brand-name {
+  font-size: 16px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.015em;
+  color: var(--color-text-primary);
+}
+
+.showcase-platforms {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── 3-column Bento Grid ── */
+.showcase-bento {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 312px minmax(0, 1fr) 332px;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.showcase-col {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.showcase-col > .h-seg {
+  flex: none;
+}
+
+.showcase-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.showcase-activity-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.showcase-activity-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.showcase-amount-neg {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.showcase-amount-pos {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-success-text);
+}
+
+.showcase-sync-trailing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── Column 2: AI Chat Card ── */
+.showcase-chat-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.showcase-chat-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: var(--border-width-thin) solid var(--color-border);
+  background: var(--color-surface-subtle);
+}
+
+.showcase-chat-model {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.showcase-chat-thread {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px 18px;
+  overflow: hidden;
+}
+
+.showcase-chat-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.showcase-chat-input {
+  flex: none;
+  padding: 0 14px 14px;
+}
+
+/* ── Column 3: Controls & Icons ── */
+.showcase-actions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.showcase-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.showcase-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.showcase-status-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.showcase-prefs-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.showcase-icons-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.showcase-icons-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.showcase-icon-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+  border: var(--border-width-thin) solid var(--color-border);
+}
+
+.showcase-ui-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--color-text-primary);
+}
+
+/* ── OG Card Mode (1280 x 640) ── */
+.showcase-og-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 52%) minmax(0, 48%);
+  align-items: center;
+  gap: 28px;
+  height: 100%;
+  width: 100%;
+}
+
+.showcase-og-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  padding-right: 12px;
+}
+
+.showcase-og-mark-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.showcase-og-title {
+  margin: 0;
+  font-size: 54px;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.showcase-og-sub {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--color-text-secondary);
+  max-width: 540px;
+}
+
+.showcase-og-stats {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: var(--border-width-thin) solid var(--color-border);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: -0.005em;
+  color: var(--color-text-tertiary);
+}
+
+.showcase-og-right {
+  position: relative;
+  height: 520px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.showcase-og-card-top {
+  width: 88%;
+  align-self: flex-start;
+  box-shadow: var(--shadow-lg);
+  transform: rotate(-1.2deg);
+  z-index: 1;
+}
+
+.showcase-og-card-bottom {
+  width: 90%;
+  align-self: flex-end;
+  margin-top: -24px;
+  margin-right: 8px;
+  box-shadow: var(--shadow-lg);
+  transform: rotate(0.8deg);
+  z-index: 2;
+}

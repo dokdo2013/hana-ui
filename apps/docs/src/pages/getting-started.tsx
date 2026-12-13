@@ -1,25 +1,112 @@
 import * as React from 'react';
+import { Button, Icon, IconButton, SegmentedControl, Tag, copyText } from '@dokdo2013/hana-ui-react';
 import { CodeBlock, DataTable, DocPage, H2, H3, InlineCode, P, Callout, PlatformCode } from '../kit';
 import { Live } from '../live';
 import { COMPONENTS } from '../components';
 import { PatternShowcase } from './patterns';
-import { useL, useT } from '../i18n';
+import { S, useL, useT } from '../i18n';
 
 const EYEBROW = { en: 'Getting Started', ko: '시작하기' };
 
-export function Introduction() {
+const HERO_INSTALL_SNIPPETS = {
+  web: 'pnpm add @dokdo2013/hana-ui @dokdo2013/hana-ui-react',
+  compose: 'implementation("com.dokdo2013.hana:hana-ui-core:0.5.0")',
+  swiftui: '.package(url: "https://github.com/dokdo2013/hana-ui.git", from: "0.5.0")',
+} as const;
+
+type HeroInstallTab = keyof typeof HERO_INSTALL_SNIPPETS;
+
+function HeroQuickInstall() {
   const t = useT();
+  const [tab, setTab] = React.useState<HeroInstallTab>('web');
+  const [copied, setCopied] = React.useState(false);
+  const snippet = HERO_INSTALL_SNIPPETS[tab];
+
+  return (
+    <div className="docs-hero-install">
+      <div className="docs-hero-install-head">
+        <SegmentedControl
+          size="sm"
+          aria-label="Quick install platform"
+          value={tab}
+          onValueChange={(v) => {
+            setTab(v as HeroInstallTab);
+            setCopied(false);
+          }}
+          items={[
+            { value: 'web', label: 'Web' },
+            { value: 'compose', label: 'Compose' },
+            { value: 'swiftui', label: 'SwiftUI' },
+          ]}
+        />
+        <IconButton
+          size="sm"
+          label={t(copied ? S.copied : S.copyCode)}
+          onClick={async () => {
+            if (!(await copyText(snippet))) return;
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1200);
+          }}
+        >
+          <Icon name={copied ? 'check' : 'copy'} />
+        </IconButton>
+      </div>
+      <pre className="docs-hero-install-code" tabIndex={0}>
+        <code>{snippet}</code>
+      </pre>
+    </div>
+  );
+}
+
+export function Introduction() {
   const L = useL();
   return (
-    <DocPage
-      eyebrow={t(EYEBROW)}
-      title={L('Introduction', '소개')}
-      description={L(
-        'Hana UI is a multi-platform design system for Web (React), Android (Jetpack Compose), and Apple (iOS, iPadOS, macOS SwiftUI). One DTCG token source and one component contract drive all three platforms.',
-        'Hana UI는 Web(React), Android(Jetpack Compose), Apple(iOS·iPadOS·macOS SwiftUI)을 하나의 DTCG 토큰 원본과 컴포넌트 계약으로 묶은 멀티 플랫폼 디자인 시스템입니다.',
-      )}
-    >
-      <PatternShowcase />
+    <article className="docs-article">
+      <section className="docs-hero">
+        <div className="docs-hero-eyebrow">
+          <img src="./hana-mark-color-transparent.svg" alt="" width={24} height={24} />
+          <Tag tone="accent" size="sm">v0.5.0</Tag>
+          <div className="docs-hero-platforms">
+            <Tag variant="outline" size="sm">React 19 + Base UI</Tag>
+            <Tag variant="outline" size="sm">Jetpack Compose</Tag>
+            <Tag variant="outline" size="sm">SwiftUI · Liquid Glass</Tag>
+          </div>
+        </div>
+        <h1 className="docs-hero-title">
+          {L('One design language. Native on every platform.', '하나의 디자인 언어, 모든 플랫폼의 네이티브 완성도.')}
+        </h1>
+        <p className="docs-hero-sub">
+          {L(
+            '99 components, DTCG design tokens, 804 icons, and AI chat primitives for Web, Android, and Apple. Built around 4-tier platform diversity instead of awkward web clones.',
+            'Web, Android, Apple을 위한 99개 컴포넌트, DTCG 토큰, 804개 아이콘, AI 채팅 프리미티브. 억지 1:1 복제 대신 4-Tier 플랫폼 다양성 원칙으로 각 OS에 자연스럽게 녹아듭니다.',
+          )}
+        </p>
+        <div className="docs-hero-actions">
+          <Button variant="primary" size="md" href="#/docs/installation" iconEnd={<Icon name="arrow-right" />}>
+            {L('Get Started', '시작하기')}
+          </Button>
+          <Button variant="secondary" size="md" href="#/components">
+            {L('Browse 99 Components', '컴포넌트 99종 보기')}
+          </Button>
+          <Button variant="ghost" size="md" href="#/themes">
+            {L('Theme Customizer', '테마 커스터마이저')}
+          </Button>
+          <Button
+            variant="ghost"
+            size="md"
+            href="https://github.com/dokdo2013/hana-ui"
+            target="_blank"
+            rel="noreferrer"
+            iconEnd={<Icon name="external-link" />}
+          >
+            GitHub
+          </Button>
+        </div>
+        <HeroQuickInstall />
+      </section>
+
+      <div className="docs-body">
+        <PatternShowcase />
 
       <H2>{{ en: "What's Included", ko: '구성' }}</H2>
       <DataTable
@@ -103,12 +190,19 @@ export function Introduction() {
       <H2>{{ en: 'Platform Adaptation', ko: '플랫폼 적응 원칙' }}</H2>
       <P>
         {L(
-          'Tokens, semantic colors, icon names, component names (H prefix on native), variants, tones, sizes, and slots are identical across all three platforms. Platform chrome (navigation shell, bottom sheets vs macOS sheets, haptics vs hover/focus rings, Dynamic Type) adapts natively to each OS. Switch the platform selector in the header at any time to browse every page in Web, Compose, or SwiftUI.',
-          '토큰, 시맨틱 색상, 아이콘 이름, 컴포넌트 이름(네이티브 H 접두사), variant·tone·size·slot은 세 플랫폼에서 완전히 같습니다. 내비게이션 셸, 바텀 시트와 macOS 시트, 햅틱과 호버·포커스 링, Dynamic Type은 각 OS 관용에 맞춰 자연스럽게 동작합니다. 헤더의 플랫폼 스위처로 모든 문서를 Web·Compose·SwiftUI 기준으로 전환해 볼 수 있습니다.',
+          'Tokens, semantic colors, icon names, component names (H prefix on native), variants, tones, sizes, and slots are shared across all three platforms, while each OS follows a 4-Tier Platform Diversity model instead of forcing identical web clones: Core Primitives (67) across all three platforms, Mobile-First / Mobile-Only (16) for touch and handheld ergonomics, Web & Desktop Adapted (11) for pointer, keyboard, and dense layouts, and macOS-Native (5) for desktop windowing.',
+          '토큰, 시맨틱 색상, 아이콘 이름, 컴포넌트 이름(네이티브 H 접두사), variant·tone·size·slot은 세 플랫폼에서 공통 계약을 따르되, 억지 웹 복제 대신 4-Tier 플랫폼 다양성 원칙으로 각 OS에 맞게 분화됩니다: 3플랫폼 공통 Core Primitives(67), 터치·모바일 중심 Mobile-First/Mobile-Only(16), 포인터·키보드·고밀도 환경용 Web & Desktop Adapted(11), 데스크톱 윈도우 전용 macOS-Native(5).',
+        )}
+      </P>
+      <P>
+        {L(
+          'On Apple platforms, Liquid Glass coexists cleanly with Hana semantic surfaces through HanaSurfaceStyle and .hanaChromeSurface. On Android, components integrate WindowInsets, Material 3 ModalBottomSheet, and foldable posture awareness. Across v0.5.0, AppShell formalizes surface hierarchy with workspace, editorial, and clean modes. Switch the platform selector in the header at any time to browse every page in Web, Compose, or SwiftUI.',
+          'Apple 플랫폼에서는 HanaSurfaceStyle과 .hanaChromeSurface로 Liquid Glass와 Hana 시맨틱 서피스가 자연스럽게 공존합니다. Android에서는 WindowInsets, Material 3 ModalBottomSheet, 폴더블 자세 인식을 기본 통합합니다. v0.5.0부터는 AppShell이 workspace, editorial, clean 세 가지 서피스 계층을 제공합니다. 헤더의 플랫폼 스위처로 모든 문서를 Web·Compose·SwiftUI 기준으로 전환해 볼 수 있습니다.',
         )}{' '}
         <a href="#/guides/multi-platform">{L('Multi-platform guide', '멀티 플랫폼 가이드')}</a>
       </P>
-    </DocPage>
+      </div>
+    </article>
   );
 }
 

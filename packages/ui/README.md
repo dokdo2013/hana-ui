@@ -1,28 +1,64 @@
 # @dokdo2013/hana-ui
 
-Hana UI 코어. 웹이 원장이고 같은 원본에서 Android(Compose)·iOS(SwiftUI) 출력을 만든다.
+<p>
+  <a href="https://www.npmjs.com/package/@dokdo2013/hana-ui"><img src="https://img.shields.io/npm/v/@dokdo2013/hana-ui?style=flat-square&color=18181b&label=npm" alt="npm version" /></a>
+  <a href="https://ui.hanalabs.kr"><img src="https://img.shields.io/badge/docs-ui.hanalabs.kr-18181b?style=flat-square" alt="Docs" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-52525b?style=flat-square" alt="MIT License" /></a>
+</p>
 
-## 토큰
+Platform-neutral core of [Hana UI](https://ui.hanalabs.kr): **209 DTCG base tokens**, **Geist + Pretendard Variable fonts**, **204 UI icons (3 weights)**, and **600 brand marks** compiled from a single source of truth into Web CSS/JS, Android Jetpack Compose, and Apple SwiftUI.
 
-- 원본: `tokens/*.json` (DTCG 2025.10 꼴). primitive(`color.primitive.json`), 글자(`typography.json`), 간격·반경·테두리·크기·움직임·쌓임·레이아웃, 테마별 semantic(`theme/light.json`, `theme/dark.json`).
-- 웹 식이 필요한 값(calc, color-mix, transparent)은 `$extensions["com.haenu.hana"].css`에 적고, `$value`에는 다른 플랫폼이 쓸 고정값을 둔다. 빌드가 두 값이 같은지 다시 계산해 검사한다.
-- 글자 간격은 DTCG dimension에 `em` 단위를 쓴다(표준은 px·rem).
-- `pnpm --filter @dokdo2013/hana-ui build`
-  - `css/tokens.css` (커밋한다. CI가 원본과 다르면 실패)
-  - `dist/tokens.json` (평탄화, 테마별 해석값)
-  - `dist/compose/HanaTokens.kt` (`HanaTokens.radiusMd`, `HanaLightColorScheme`·`HanaDarkColorScheme`, `LocalHanaColorScheme`)
-  - `dist/swiftui/HanaTokens.swift` (`HanaTokens.radiusMd`, `Color.hanaTextPrimary` 등 라이트·다크 자동 전환 색)
-- 이름은 웹 CSS 변수를 camelCase로 옮긴다: `--color-text-primary` → Compose `textPrimary`, SwiftUI `Color.hanaTextPrimary`.
-- 두 tokens.css 비교: `node scripts/check-tokens-css.mjs <이전.css> [새.css]`
+## Install
 
-## 아이콘
+```sh
+pnpm add @dokdo2013/hana-ui
+```
 
-- UI: `icons/ui/{regular,bold,fill}/<이름>.svg`, 목록과 원본 이름·검색 별칭은 `icons/ui/icons.json` (Phosphor, MIT, `icons/ui/LICENSE`).
-- 브랜드: `icons/brand/{mono,color}/<이름>.svg`, 목록·공식 색·출처는 `icons/brand/brands.json` (Simple Icons CC0, lobehub MIT, theSVG MIT, 회사 공식 SVG `icons/brand/official/`, Wikimedia Commons SVG `icons/brand/wikimedia/`, 하나 자체 마크, `icons/brand/LICENSES.md`). 원본을 다시 들여오려면 `node scripts/vendor-icons.mjs`(svgo, 여러 색 로고의 단색판을 만들 때 rsvg-convert·magick·potrace 필요).
-- 새 아이콘: json에 한 줄 더하고 `pnpm --filter @dokdo2013/hana-ui vendor:icons` (하나 마크를 다시 들일 때만 `-- --hana <hana-mark-mono.svg>`).
-- 빌드 출력:
-  - `dist/web/icons.ts` → `@dokdo2013/hana-ui/icons` (`@dokdo2013/hana-ui-react`의 `Icon`·`BrandIcon`이 쓴다)
-  - `dist/android/drawable/hana_ic_<이름>[_bold|_fill].xml`, `hana_brand_<이름>[_color].xml`, 짙은 로고의 다크용은 `drawable-night/`
-  - `dist/ios/Icons.xcassets`: `ui/<이름>[-bold|-fill]`(template), `brand/<이름>`(template), `brand/<이름>-color`(original, 다크 모양 포함)
-  - `dist/icons.json`: 이름·별칭·색·출처·플랫폼 리소스 이름
-- Antigravity 컬러 로고는 mask·filter를 써서 웹에만 있다(Android·iOS는 단색).
+```ts
+import '@dokdo2013/hana-ui/tokens.css';
+import { uiIcons, brandIcons } from '@dokdo2013/hana-ui/icons';
+```
+
+## Design Tokens
+
+Token sources live in `tokens/*.json` following the DTCG 2025.10 format (primitives, typography, spacing, radii, borders, sizes, motion, z-index, layout, and semantic light/dark themes).
+
+Running `pnpm --filter @dokdo2013/hana-ui build` generates all platform outputs simultaneously:
+
+| Output | Target | Contents |
+| --- | --- | --- |
+| `css/tokens.css` | Web (CSS) | CSS custom properties (`--color-*`, `--space-*`, `--radius-*`, `--text-*`) and `.h-text-*` utility classes |
+| `dist/tokens.json` | Tooling & Docs | Flattened, theme-resolved token dictionary |
+| `dist/compose/HanaTokens.kt` | Android Compose | `HanaTokens`, `HanaPrimitives`, `HanaLightColorScheme`, `HanaDarkColorScheme` |
+| `dist/swiftui/HanaTokens.swift` | Apple SwiftUI | `HanaTokens`, `HanaPrimitives`, adaptive `Color.hana*` tokens |
+
+## Fonts
+
+Bundled under `fonts/` and exposed via `@dokdo2013/hana-ui/fonts/*` (SIL Open Font License 1.1):
+
+- **Geist** & **Geist Mono** (Variable)
+- **Pretendard** (Variable)
+
+## Icons & Brand Marks
+
+| Set | Count | Weights / Variants | Output |
+| --- | --- | --- | --- |
+| **UI Icons** (Phosphor, MIT) | 204 | `regular`, `bold`, `fill` | `@dokdo2013/hana-ui/icons`, Android `VectorDrawable`, Apple `Icons.xcassets` |
+| **Brand Marks** | 600 | `mono`, `color` | `@dokdo2013/hana-ui/icons`, Android `VectorDrawable`, Apple `Icons.xcassets` |
+
+### Brand Color Variant Availability
+
+Because some brand SVGs rely on CSS masks or filters that native vector renderers do not support, color variants are tracked honestly per platform (brands without a color asset fall back automatically to their monochrome mark):
+
+- **Web**: 598 color marks
+- **Apple (iOS / macOS)**: 597 color marks
+- **Android (Compose)**: 569 color marks
+
+Third-party brand mark sources and license notices are documented in [`icons/brand/LICENSES.md`](icons/brand/LICENSES.md).
+
+## Links
+
+- **Live Documentation**: [ui.hanalabs.kr](https://ui.hanalabs.kr)
+- **React Components**: [`@dokdo2013/hana-ui-react`](../ui-react/README.md)
+- **ESLint Guard**: [`@dokdo2013/hana-ui-eslint`](../eslint-plugin/README.md)
+- **License**: [MIT](LICENSE)

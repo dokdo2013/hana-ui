@@ -5,6 +5,7 @@ import { COMPONENTS, CATEGORIES, ComponentPage, ComponentsIndex, reservedShortcu
 import { Introduction, Installation, Theming, DarkMode, DesignTokens, Changelog } from './pages/getting-started';
 import { ColorPage, TypographyPage, SpacingPage, RadiusPage, ElevationPage, IconographyPage, MotionPage, LayoutPage } from './pages/foundations';
 import { ThemesPage } from './pages/themes';
+import { ShowcasePage } from './pages/showcase';
 import { GUIDES, GuidePage, guideTitle } from './pages/guides';
 import { PATTERNS, PatternPage } from './pages/patterns';
 import { useOverrides } from './theme';
@@ -149,7 +150,11 @@ export function App() {
   }, [route.path, route.anchor]);
 
   React.useEffect(() => {
-    document.title = route.path === '/docs/introduction' ? 'Hana UI' : `${t(flat.find((x) => x.path === route.path)?.title ?? (route.path === '/themes' ? S.themes : S.components))} | Hana UI`;
+    if (route.path === '/showcase' || route.path === '/showcase-og') {
+      document.title = 'Hana UI | Multi-Platform Design System';
+      return;
+    }
+    document.title = route.path === '/docs/introduction' ? 'Hana UI | Multi-Platform Design System' : `${t(flat.find((x) => x.path === route.path)?.title ?? (route.path === '/themes' ? S.themes : S.components))} | Hana UI`;
   });
 
   /* ⌘K opens the site search, except where the page's own example owns the shortcut or focus is inside an example. */
@@ -192,6 +197,16 @@ export function App() {
 
   const themed = Object.keys(overrides).length > 0;
   const appearanceLabel = t(appearance === 'system' ? S.system : appearance === 'light' ? S.light : S.dark);
+
+  if (route.path === '/showcase' || route.path === '/showcase-og') {
+    return (
+      <TooltipProvider delay={400}>
+        <ToastProvider>
+          <ShowcasePage mode={route.path === '/showcase-og' ? 'og' : 'hero'} />
+        </ToastProvider>
+      </TooltipProvider>
+    );
+  }
 
   return (
     <TooltipProvider delay={400}>
