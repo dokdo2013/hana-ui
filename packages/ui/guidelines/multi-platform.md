@@ -49,6 +49,18 @@ macOS 윈도우 크롬, 메뉴 바, 다중 칼럼 도구 창에 특화된 컴포
 - `HNativeTable`: SwiftUI 네이티브 다중 칼럼 정렬·선택 `Table` 래퍼 (macOS · iPadOS)
 - `NavigationSplitView`: `HAppShell`이 macOS/iPadOS 넓은 폭에서 사용하는 네이티브 사이드바-상세 분할 구조
 
+## 페이지 헤더 계약 (`PageHeader` / `HPageHeader` vs `HLargeHeader`)
+
+페이지 상단 제목과 액션 배치는 **바깥 셸 헤더의 유무**에 따라 플랫폼 간 구조가 명확히 갈립니다.
+
+| 구분 | 컴포넌트 | 적용 맥락 | 레이아웃 규칙 |
+| --- | --- | --- | --- |
+| Tier 1 공통 | `PageHeader` (Web), `HPageHeader` (Compose · SwiftUI) | `AppShell.Bar`가 있는 웹/데스크톱 본문 헤더 및 인라인 네이티브 헤더 | **제목(`h1`)과 페이지 액션(`actions`/`trailing`)을 반드시 같은 가로 행에 배치합니다.** `leading`(브레드크럼·뒤로 가기)은 값이 있을 때만 콤팩트하게 표시하며, 빈 상단 줄로 제목을 아래로 밀지 않습니다. |
+| Tier 2 모바일 전용 | `HLargeHeader` (Compose `LargeTopAppBar`, iOS `.navigationBarTitleDisplayMode(.large)`) | 바깥 셸 헤더(`AppShell.Bar`)가 없는 독립형 모바일 네비게이션 스택 | OS 네이티브 상단 내비게이션 바(뒤로 가기·우측 툴바 버튼) 아래에 큰 제목을 두고 스크롤 시 상단 바로 축소합니다. |
+
+- **금지 패턴**: 이미 상단 `AppShell.Bar`가 있는 웹 화면에 iOS Large Title의 "상단 버튼 행 + 하단 제목 행" 2단 구조를 이식하지 않습니다. 버튼이 본문 위 허공에 따로 뜨고 제목이 과도하게 내려가는 이중 헤더 장애를 만듭니다.
+- **여백 소유권**: 웹 `AppShell`의 `.h-shell-content`가 상단·좌우 여백을 소유하므로, `AppShell` 안의 `PageHeader`는 위·좌우 패딩을 중복 추가하지 않습니다(Android Compose의 `LocalHanaShellManagesInsets`와 같은 단일 소유 원칙).
+
 ## Apple Liquid Glass & 네이티브 재질 공존
 
 Apple 패키지(`platforms: [.iOS(.v17), .macOS(.v14)]`)는 Mac Catalyst가 아닌 **순수 SwiftUI 멀티플랫폼**입니다. 콘텐츠 계층은 선명하게 유지하면서, OS 버전과 접근성 설정에 따라 Liquid Glass와 네이티브 Material이 공존하도록 `HanaGlass.swift` 계층을 제공합니다.

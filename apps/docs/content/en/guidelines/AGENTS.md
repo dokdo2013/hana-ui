@@ -1,4 +1,4 @@
-<!-- translated-from: packages/ui/guidelines/AGENTS.md sha1:9c18fdc34cdd -->
+<!-- translated-from: packages/ui/guidelines/AGENTS.md sha1:8298c6c35cde -->
 # AI working rules
 
 These are the rules AI follows when writing UI code in an app. Point your app repository's `AGENTS.md` or `CLAUDE.md` at this file (or at `/llms.txt` at the root of the docs site). The same rules apply to humans.
@@ -65,6 +65,13 @@ Each platform has its own screen grammar. Follow [Multi-platform](./multi-platfo
 
 When you combine several components into one screen, follow the screen patterns on the docs site (`#/patterns/<pattern>`): Settings, Dashboard, Search & Filter, Form Validation, Loading, Empty & Error, Destructive Actions, AI Conversation, Responsive Navigation. Each pattern gives the order of components, spacing tokens, button positions, and Do/Don't.
 
+### Page Header Rules (`PageHeader` vs Mobile `HLargeHeader`)
+
+- **Web `PageHeader` (including screens inside `AppShell.Bar`) is a content header.** Keep the title (`h1`) and page actions (`actions`, such as refresh or add buttons) on the same horizontal row.
+- **Do not import the iOS stacked navigation bar + large title pattern onto Web.** Placing a separate top row of action buttons above a large title only makes sense on standalone native mobile screens without an outer shell header (`AppShell.Bar`), which belongs to Tier 2 mobile-only `HLargeHeader`. On a Web screen that already has `AppShell.Bar`, stacking actions above the title creates a broken double header and pushes the title far down.
+- **Render `leading` only when a breadcrumb or back link is actually present.** Never reserve an empty top bar above the title when `leading` is omitted.
+- **Do not duplicate outer padding inside `AppShell`.** `.h-shell-content` already owns top and inline padding, so `PageHeader` inside `AppShell` zeroes its top/inline padding and app body containers do not need redundant horizontal padding to match it.
+
 Pick the control size from how dense the screen is, not per component. Information-dense screens (admin, tables, developer tools) use `size="sm"` (32px), regular web screens use `md` (40px), and phone screens use `lg` (52px). Every input component (Button, TextField, SearchField, Select, Combobox, NumberField) has the same sm, md, and lg heights, so mixed controls in one row line up. Use one size per toolbar or form, and pair `Table density="sm"` with sm controls. There is no separate density setting.
 
 ## What not to do
@@ -76,6 +83,7 @@ Pick the control size from how dense the screen is, not per component. Informati
 - Don't use px spacing (`padding: 12`, `p-[13px]`). Use `var(--space-*)`.
 - Don't use primitive tokens (`--gray-12`, `--yellow-6`). Use semantic tokens only.
 - Don't create app-specific wrappers that restyle a component.
+- Don't float page actions (refresh, add buttons, etc.) in a separate row above the `PageHeader` title on Web, or replicate an iOS navigation bar underneath `AppShell.Bar`.
 - Don't put explanatory text on screen (usage hints like "Press Z to undo"), an icon box on every row, middle-dot-joined meta text, or em dashes. Write copy as short verbs and nouns.
 - Don't turn off lint with `eslint-disable`. If you must, add `-- reason` and report why a component can't do it.
 

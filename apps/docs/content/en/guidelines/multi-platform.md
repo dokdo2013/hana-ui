@@ -1,4 +1,4 @@
-<!-- translated-from: packages/ui/guidelines/multi-platform.md sha1:97fef613e28e -->
+<!-- translated-from: packages/ui/guidelines/multi-platform.md sha1:c589ce0ff8b4 -->
 # Multi-Platform
 
 Hana UI supports three platforms in a single monorepo (`dokdo2013/hana-ui`): **Web (React)**, **Android (Jetpack Compose)**, and **Apple (iOS 17+, iPadOS 17+, macOS 14+ SwiftUI)**. Instead of forcing 1:1 Web UI parity everywhere, Hana UI follows a **4-Tier Platform Diversity Philosophy**: core primitives share a common contract, while OS-specific interactions and materials are built with platform-native idioms.
@@ -49,6 +49,18 @@ Components specialized for macOS window chrome, menu bars, and multi-column tool
 - `HanaMenuCommands` / `HCommandRegistry` (`.hanaCommandRegistry`): Connects macOS menu bar `Commands` and `HCommandPalette` through a single registry via `@FocusedValue(\.hanaCommandRegistry)`
 - `HNativeTable`: Native SwiftUI multi-column sortable and selectable `Table` wrapper (macOS and iPadOS)
 - `NavigationSplitView`: Native sidebar-detail split structure used by `HAppShell` at wide macOS/iPadOS widths
+
+## Page Header Contract (`PageHeader` / `HPageHeader` vs `HLargeHeader`)
+
+Top-of-screen title and action layout depends on **whether an outer shell header already exists**:
+
+| Tier | Component | Context | Layout Rule |
+| --- | --- | --- | --- |
+| Tier 1 Core | `PageHeader` (Web), `HPageHeader` (Compose, SwiftUI) | Web/desktop content header inside `AppShell.Bar`, and inline native headers | **Always place the title (`h1`) and page actions (`actions`/`trailing`) on the same horizontal row.** Render `leading` (breadcrumb or back link) compactly only when provided, with zero empty top-row reservation. |
+| Tier 2 Mobile-Only | `HLargeHeader` (Compose `LargeTopAppBar`, iOS `.navigationBarTitleDisplayMode(.large)`) | Standalone mobile navigation stacks without an outer `AppShell.Bar` | Uses the OS-native top navigation bar (back button and trailing toolbar items) above a large title that collapses into the bar on scroll. |
+
+- **Forbidden pattern**: Never replicate iOS Large Title's stacked "top action row + large title below" layout inside a Web screen that already has `AppShell.Bar`. Doing so floats page actions in an empty row above the title and pushes the title excessively far down.
+- **Padding ownership**: Because Web `AppShell`'s `.h-shell-content` owns top and inline padding, `PageHeader` inside `AppShell` adds zero top/inline padding (mirroring Android Compose's `LocalHanaShellManagesInsets` single-owner contract).
 
 ## Apple Liquid Glass & Native Material Coexistence
 

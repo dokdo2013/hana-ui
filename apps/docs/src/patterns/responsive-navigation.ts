@@ -31,8 +31,11 @@ const shell = tr(`function App() {
         )}
         bottomBar={<TabBar hideAbove="medium" aria-label="«Main menu|주 메뉴»" value={path} onValueChange={setPath} items={main} />}
       >
-        <PageHeader title={label} />
-        <div style={{ display: 'grid', gap: 'var(--space-6)', padding: '0 var(--space-6) var(--space-8)' }}>
+        <PageHeader
+          title={label}
+          actions={<IconButton label="«Refresh|새로고침»" size="sm" variant="soft"><ArrowClockwise /></IconButton>}
+        />
+        <div style={{ display: 'grid', gap: 'var(--space-6)', paddingBottom: 'var(--space-8)' }}>
           <Card title="«Heating|난방»" trailing="21.5°C" />
           <Card title="«Calls|통화»" trailing="3" />
           <Card title="«Decisions|결정»" trailing="1" />
@@ -127,6 +130,7 @@ const doc: PatternDoc = {
     { kind: 'do', text: { en: 'Call useAppShell().toggleSidebar from the menu button. It opens the Sidebar or the Drawer for the current width.', ko: '메뉴 버튼은 useAppShell().toggleSidebar를 부릅니다. 지금 폭에 맞춰 Sidebar나 Drawer를 엽니다.' } },
     { kind: 'dont', text: { en: 'Show a TabBar and a fixed Sidebar at the same width.', ko: '같은 폭에서 TabBar와 고정 Sidebar를 함께 보이지 않습니다.' } },
     { kind: 'dont', text: { en: 'Use TabBar for views inside one screen. That is Tabs or SegmentedControl.', ko: '한 화면 안의 보기 전환에 TabBar를 쓰지 않습니다. Tabs나 SegmentedControl입니다.' } },
+    { kind: 'dont', text: { en: 'Stack page actions in an iOS-style top row above the PageHeader title inside AppShell. Keep title and page actions inline on the same row.', ko: 'AppShell 안에서 페이지 액션을 iOS 네비게이션 바처럼 PageHeader 제목 위 별도 줄에 띄우지 않습니다. 제목과 페이지 액션은 같은 가로 행에 둡니다.' } },
   ],
   components: ['app-shell', 'sidebar', 'tab-bar', 'drawer', 'page-header', 'split-view'],
 };
