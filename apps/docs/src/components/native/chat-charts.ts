@@ -1751,7 +1751,9 @@ HModelSelector(
 )`,
       usage: `import com.dokdo2013.hana.ui.chat.HModelOption
 import com.dokdo2013.hana.ui.chat.HModelSelector
-import com.dokdo2013.hana.ui.icons.brand.HBrandIconName
+import com.dokdo2013.hana.ui.icons.HIconSize
+import com.dokdo2013.hana.ui.icons.brand.HBrandIcon
+import com.dokdo2013.hana.ui.icons.brand.resolveBrandIcon
 
 var selectedModel by remember { mutableStateOf("claude-opus") }
 
@@ -1761,7 +1763,7 @@ HModelSelector(
             id = "claude-opus",
             label = "Claude Opus",
             provider = "Anthropic",
-            brandIcon = HBrandIconName.Claude,
+            brandSlug = "claude",
             badge = "Pro",
             description = "Deep reasoning and long-context architecture",
         ),
@@ -1769,12 +1771,18 @@ HModelSelector(
             id = "gemini-flash",
             label = "Gemini Flash",
             provider = "Google",
-            brandIcon = HBrandIconName.Gemini,
+            brandSlug = "gemini",
             description = "Fast low-latency responses",
         ),
     ),
     value = selectedModel,
     onValueChange = { selectedModel = it },
+    providerIcon = { option ->
+        val brand = resolveBrandIcon(option.brandSlug ?: option.provider)
+        if (brand != null) {
+            HBrandIcon(name = brand, size = HIconSize.Sm)
+        }
+    },
 )`,
       examples: {
         제어형: `var modelId by remember { mutableStateOf("claude-sonnet") }
@@ -1795,9 +1803,9 @@ Column(verticalArrangement = Arrangement.spacedBy(HanaTheme.space.s3)) {
 
 HModelSelector(
     models = listOf(
-        HModelOption(id = "fast", label = "Fast", provider = "Hana", brandIcon = HBrandIconName.Hana),
-        HModelOption(id = "balanced", label = "Balanced", provider = "Hana", brandIcon = HBrandIconName.Hana),
-        HModelOption(id = "deep", label = "Deep", provider = "Hana", brandIcon = HBrandIconName.Hana, enabled = false),
+        HModelOption(id = "fast", label = "Fast", provider = "Hana", brandSlug = "hana"),
+        HModelOption(id = "balanced", label = "Balanced", provider = "Hana", brandSlug = "hana"),
+        HModelOption(id = "deep", label = "Deep", provider = "Hana", brandSlug = "hana", enabled = false),
     ),
     value = modelId,
     onValueChange = { modelId = it },
@@ -1825,12 +1833,13 @@ HModelSelector(
         ['placeholder', 'String', '"Select model"', { en: 'Trigger label displayed when value is null or unmatched.', ko: '선택된 모델이 없을 때 트리거에 표시할 문구.' }],
         ['searchPlaceholder', 'String', '"Search models"', { en: 'Placeholder text for the embedded HSearchField inside the popover.', ko: '팝오버 내부 HSearchField의 플레이스홀더.' }],
         ['enabled', 'Boolean', 'true', { en: 'Disables trigger interaction and lowers alpha to 0.45 when false.', ko: 'false이면 트리거 상호작용을 비활성화하고 투명도를 0.45로 낮춤.' }],
-        ['HModelOption.brandIcon', 'HBrandIconName?', 'null', { en: 'Explicit HBrandIcon mark; when null, resolved automatically from provider via resolveBrandIcon(provider).', ko: '명시적 HBrandIcon 마크. null이면 resolveBrandIcon(provider)로 자동 매핑.' }],
+        ['providerIcon', '(@Composable (HModelOption) -> Unit)?', 'null', { en: 'Optional slot rendering the provider or model icon; defaults to a tinted initials badge.', ko: '제공사·모델 아이콘을 그리는 선택 슬롯. null이면 이니셜 배지를 기본 표시.' }],
+        ['HModelOption.brandSlug', 'String?', 'null', { en: 'Plain brand slug (such as "claude" or "gemini") forwarded to providerIcon without coupling :chat to :brand-icons.', ko: ':chat을 :brand-icons에 결합하지 않고 providerIcon에 전달할 브랜드 슬러그(예: "claude", "gemini").' }],
       ],
       notes: [
         {
-          en: 'Integrates directly with HBrandIcon: if HModelOption.brandIcon is null, HModelSelector automatically resolves provider strings (such as "Anthropic", "OpenAI", "Google", "DeepSeek") via resolveBrandIcon(provider).',
-          ko: 'HBrandIcon과 바로 통합되어 있어 HModelOption.brandIcon을 생략해도 "Anthropic", "OpenAI", "Google", "DeepSeek" 같은 provider 문자열을 resolveBrandIcon(provider)로 자동 해석합니다.',
+          en: 'Decoupled from :brand-icons: HModelOption carries an optional plain brandSlug and HModelSelector falls back to provider initials unless the host passes providerIcon (for example using resolveBrandIcon and HBrandIcon).',
+          ko: ':brand-icons와 분리되어 있어 HModelOption은 문자열 brandSlug만 갖고, 호스트가 providerIcon 슬롯(예: resolveBrandIcon + HBrandIcon)을 넘기지 않으면 제공사 이니셜 배지를 기본 표시합니다.',
         },
         {
           en: 'Search filtering uses pure function filterModelOptions(models, query) across label, provider, id, and description so results update instantaneously inside the HPopover.',
@@ -1855,18 +1864,17 @@ HModelSelector(
     ],
     selectedModelId: $selectedModelId
 )`,
-      usage: `import HanaUIChat
-import HanaUIBrandIcons
+      usage: `import HanaUI
 
 @State private var selectedModelId = "claude-opus"
 
-HModelSelector(
+HModelSelector.withBrandIcons(
     models: [
         HModelOption(
             id: "claude-opus",
             name: "Claude Opus",
             provider: "Anthropic",
-            brand: .claude,
+            brandSlug: "claude",
             description: "Deep reasoning and architecture",
             badge: "Pro"
         ),
@@ -1874,7 +1882,7 @@ HModelSelector(
             id: "gemini-flash",
             name: "Gemini Flash",
             provider: "Google",
-            brand: .gemini,
+            brandSlug: "gemini",
             description: "Fast low-latency responses"
         )
     ],
@@ -1889,11 +1897,11 @@ VStack(alignment: .leading, spacing: 8) {
 }`,
         '그룹 없이, 검색 없이': `@State private var modelId = "fast"
 
-HModelSelector(
+HModelSelector.withBrandIcons(
     models: [
-        HModelOption(id: "fast", name: "Fast", provider: "Hana", brand: .hana),
-        HModelOption(id: "balanced", name: "Balanced", provider: "Hana", brand: .hana),
-        HModelOption(id: "deep", name: "Deep", provider: "Hana", brand: .hana, disabled: true)
+        HModelOption(id: "fast", name: "Fast", provider: "Hana", brandSlug: "hana"),
+        HModelOption(id: "balanced", name: "Balanced", provider: "Hana", brandSlug: "hana"),
+        HModelOption(id: "deep", name: "Deep", provider: "Hana", brandSlug: "hana", disabled: true)
     ],
     selectedModelId: $modelId
 )`,
@@ -1915,14 +1923,15 @@ HModelSelector(
         ['selectedModelId', 'Binding<String>', 'required', { en: 'Two-way binding to the active HModelOption.id.', ko: '선택된 HModelOption.id와 양방향 바인딩.' }],
         ['placeholder', 'String', '"Select model"', { en: 'Capsule button label shown when selectedModelId matches no model.', ko: '일치하는 모델이 없을 때 캡슐 트리거에 표시할 텍스트.' }],
         ['disabled', 'Bool', 'false', { en: 'Disables popover presentation and dims the trigger to 50% opacity.', ko: 'true이면 팝오버 열기를 막고 트리거 투명도를 50%로 낮춤.' }],
-        ['HModelOption.brand', 'HBrandIconName?', 'nil', { en: 'Optional brand icon; defaults to HBrandIconName.resolve(provider) and falls back to HIcon(.sparkle).', ko: '선택 브랜드 아이콘. nil이면 HBrandIconName.resolve(provider)로 자동 해석하고 없으면 HIcon(.sparkle) 표시.' }],
+        ['providerIcon', '(@MainActor (HModelOption) -> AnyView)?', 'nil', { en: 'Optional icon builder for each option; defaults to HIcon(.sparkle). Use HModelSelector.withBrandIcons(...) from HanaUI for automatic HBrandIcon resolution.', ko: '옵션별 아이콘 빌더. nil이면 HIcon(.sparkle)을 표시하며, HanaUI의 HModelSelector.withBrandIcons(...)로 HBrandIcon 자동 해석을 연결할 수 있습니다.' }],
+        ['HModelOption.brandSlug', 'String?', 'nil', { en: 'Optional brand slug (e.g. "claude", "gemini") resolved by HModelSelector.withBrandIcons(...) before falling back to provider.', ko: '선택 브랜드 슬러그(예: "claude", "gemini"). HModelSelector.withBrandIcons(...)가 provider보다 우선해 해석합니다.' }],
         ['HModelOption.badge', 'String?', 'nil', { en: 'Optional accent HTag rendered next to the model name.', ko: '모델 이름 옆에 표시할 accent HTag 배지.' }],
         ['HModelOption.disabled', 'Bool', 'false', { en: 'Prevents selecting an unavailable model and lowers row opacity to 0.45.', ko: '선택할 수 없는 모델 행을 비활성화하고 투명도를 0.45로 표시.' }],
       ],
       notes: [
         {
-          en: 'Automatically resolves provider icons through HBrandIconName.resolve(provider) and renders them via HBrandIcon(brand, size: .sm) on both the capsule trigger and each popover row.',
-          ko: 'HBrandIconName.resolve(provider)로 제공사 아이콘을 자동 해석해 캡슐 트리거와 팝오버 목록 행 양쪽에 HBrandIcon(brand, size: .sm)으로 표시합니다.',
+          en: 'HanaUIChat stays decoupled from HanaUIBrandIcons: HModelOption carries a plain brandSlug and HModelSelector defaults to HIcon(.sparkle) unless you pass providerIcon or use HModelSelector.withBrandIcons(...) from the HanaUI umbrella.',
+          ko: 'HanaUIChat은 HanaUIBrandIcons와 분리되어 있어 HModelOption은 문자열 brandSlug만 가지며, providerIcon을 넘기거나 HanaUI의 HModelSelector.withBrandIcons(...)를 쓰지 않으면 HIcon(.sparkle)을 기본 표시합니다.',
         },
         {
           en: 'Uses native SwiftUI .popover presentation (anchored popover on macOS and iPadOS, adaptive sheet on compact iPhone width) with an embedded HSearchField and HanaHaptics.selection() feedback.',

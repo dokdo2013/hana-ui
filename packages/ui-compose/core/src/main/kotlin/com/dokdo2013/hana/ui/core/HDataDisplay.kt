@@ -531,30 +531,30 @@ enum class HTableSelectionScope {
     /** Select-all affects only the rows currently passed to [HTable]; off-page selections survive. */
     Visible,
 
-    /** Select-all replaces the whole selection set (off-page keys are dropped). */
+    /**
+     * Select-all replaces the whole selection set (off-page keys are dropped) when the current
+     * page has rows; an empty page leaves existing selections untouched.
+     */
     All,
 }
 
 /**
  * Pure header select-all toggle for [HTable].
  *
- * In [HTableSelectionScope.Visible] mode a fully selected visible page clears only those visible
- * keys, so selections made on other pages (server-side pagination, filtered views) are preserved.
+ * When [visibleKeys] is empty, [selectedKeys] is returned unchanged in both modes so an empty
+ * page never wipes off-page selections. In [HTableSelectionScope.Visible] mode a fully selected
+ * visible page clears only those visible keys, preserving off-page selections.
  */
 fun toggleTableSelectAll(
     selectedKeys: Set<String>,
     visibleKeys: Set<String>,
     scope: HTableSelectionScope = HTableSelectionScope.Visible,
-): Set<String> = when (scope) {
-    HTableSelectionScope.All -> if (visibleKeys.isNotEmpty() && selectedKeys.containsAll(visibleKeys)) {
-        emptySet()
-    } else {
-        visibleKeys
-    }
-    HTableSelectionScope.Visible -> if (visibleKeys.isNotEmpty() && selectedKeys.containsAll(visibleKeys)) {
-        selectedKeys - visibleKeys
-    } else {
-        selectedKeys + visibleKeys
+): Set<String> {
+    if (visibleKeys.isEmpty()) return selectedKeys
+    val allVisibleSelected = selectedKeys.containsAll(visibleKeys)
+    return when (scope) {
+        HTableSelectionScope.All -> if (allVisibleSelected) emptySet() else visibleKeys
+        HTableSelectionScope.Visible -> if (allVisibleSelected) selectedKeys - visibleKeys else selectedKeys + visibleKeys
     }
 }
 
@@ -630,6 +630,8 @@ fun <T> HTable(
                 rows = rows,
                 rowKey = rowKey,
                 density = density,
+                sort = sort,
+                onSortChange = onSortChange,
                 selectable = selectable,
                 selectedKeys = selectedKeys,
                 onSelectionChange = onSelectionChange,
@@ -840,6 +842,8 @@ private fun <T> HStackedTable(
     rows: List<T>,
     rowKey: (T) -> String,
     density: HTableDensity,
+    sort: HTableSort?,
+    onSortChange: ((HTableSort) -> Unit)?,
     selectable: Boolean,
     selectedKeys: Set<String>,
     onSelectionChange: ((Set<String>) -> Unit)?,
@@ -855,6 +859,8 @@ private fun <T> HStackedTable(
     val shape = RoundedCornerShape(radius.md)
     val showSelection = selectable && onSelectionChange != null
     val visibleKeys = rows.map(rowKey).toSet()
+    val sortableColumns = columns.filter { it.sortable }
+    val showSortBar = onSortChange != null && sortableColumns.isNotEmpty()
 
     Column(
         modifier = Modifier
@@ -879,6 +885,41 @@ private fun <T> HStackedTable(
                     },
                 )
             }
+        }
+
+        if (showSortBar && onSortChange != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(colors.surfaceSecondary)
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = space.s5, vertical = space.s3),
+                horizontalArrangement = Arrangement.spacedBy(space.s2),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                sortableColumns.forEach { col ->
+                    val isActive = sort?.columnKey == col.key
+                    val icon = when {
+                        !isActive -> HIconName.ChevronUpDown
+                        sort?.direction == HSortDirection.Asc -> HIconName.ChevronUp
+                        else -> HIconName.ChevronDown
+                    }
+                    HChip(
+                        label = col.header,
+                        selected = isActive,
+                        icon = icon,
+                        onClick = {
+                            val nextDir = if (isActive && sort?.direction == HSortDirection.Asc) {
+                                HSortDirection.Desc
+                            } else {
+                                HSortDirection.Asc
+                            }
+                            onSortChange(HTableSort(col.key, nextDir))
+                        },
+                    )
+                }
+            }
+            HDivider()
         }
 
         if (rows.isEmpty()) {

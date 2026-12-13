@@ -330,11 +330,29 @@ class HanaCoreTest {
             toggleTableSelectAll(setOf("r1", "r2", "r9"), visible, HTableSelectionScope.All),
         )
 
-        // Empty page never reports "all selected".
+        // Empty page never reports "all selected" or wipes off-page selections.
         assertEquals(
             emptySet<String>(),
             toggleTableSelectAll(emptySet(), emptySet(), HTableSelectionScope.Visible),
         )
+        assertEquals(
+            setOf("r9"),
+            toggleTableSelectAll(setOf("r9"), emptySet(), HTableSelectionScope.Visible),
+        )
+        assertEquals(
+            setOf("r9"),
+            toggleTableSelectAll(setOf("r9"), emptySet(), HTableSelectionScope.All),
+        )
+    }
+
+    @Test
+    fun tableSelectAllVisibleAndAllParityWithoutOffPageKeys() {
+        val visible = setOf("r1", "r2")
+        for (scope in HTableSelectionScope.entries) {
+            assertEquals(visible, toggleTableSelectAll(emptySet(), visible, scope))
+            assertEquals(visible, toggleTableSelectAll(setOf("r1"), visible, scope))
+            assertEquals(emptySet<String>(), toggleTableSelectAll(visible, visible, scope))
+        }
     }
 
     @Test

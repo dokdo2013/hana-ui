@@ -36,11 +36,13 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -211,6 +213,8 @@ enum class HBottomSheetDetent(val heightFraction: Float) {
 class HBottomSheetState internal constructor(
     internal val sheetState: SheetState,
 ) {
+    internal var onDismissRequested: (() -> Unit)? = null
+
     /** Whether the sheet is currently visible (not hidden). */
     val isVisible: Boolean get() = sheetState.isVisible
 
@@ -236,9 +240,13 @@ class HBottomSheetState internal constructor(
         if (sheetState.hasPartiallyExpandedState) sheetState.partialExpand()
     }
 
-    /** Animates off screen. */
+    /** Animates off screen and notifies the host `onOpenChange(false)` callback. */
     suspend fun hide() {
-        sheetState.hide()
+        try {
+            sheetState.hide()
+        } finally {
+            onDismissRequested?.invoke()
+        }
     }
 }
 
@@ -342,7 +350,8 @@ fun HBottomSheet(
     initialDetentIndex: Int = 0,
     showHandle: Boolean = true,
     sheetState: HBottomSheetState = rememberHBottomSheetState(
-        skipPartiallyExpanded = detents.size <= 1,
+        skipPartiallyExpanded = !(detents.contains(HBottomSheetDetent.Half) &&
+            detents.any { it != HBottomSheetDetent.Half }),
     ),
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -358,19 +367,44 @@ fun HBottomSheet(
         )
         return
     }
-    if (!open) return
+
+    val currentOnOpenChange by rememberUpdatedState(onOpenChange)
+    DisposableEffect(sheetState) {
+        sheetState.onDismissRequested = { currentOnOpenChange(false) }
+        onDispose {
+            sheetState.onDismissRequested = null
+        }
+    }
+
+    var shouldRender by remember { mutableStateOf(open) }
+    LaunchedEffect(open, sheetState) {
+        if (open) {
+            shouldRender = true
+        } else if (shouldRender) {
+            try {
+                sheetState.sheetState.hide()
+            } finally {
+                shouldRender = false
+            }
+        }
+    }
+    if (!shouldRender) return
 
     val colors = HanaTheme.color
     val radius = HanaTheme.radius
     val space = HanaTheme.space
     val shape = RoundedCornerShape(topStart = radius.xxl, topEnd = radius.xxl)
+    val targetDetent = detents.getOrNull(initialDetentIndex) ?: detents.firstOrNull()
 
-    // `detents` decides whether Material3 exposes a partial (half) anchor: the default
-    // rememberHBottomSheetState(skipPartiallyExpanded = detents.size <= 1) mirrors it, and
-    // initialDetentIndex > 0 asks the sheet to open fully expanded instead of half.
-    LaunchedEffect(open, sheetState, initialDetentIndex) {
-        if (open && initialDetentIndex > 0 && sheetState.hasPartialDetent) {
-            sheetState.expand()
+    // `supportsPartial` inspects actual detent values so `[Half, Large]` enables partial expand
+    // while `[Large]` or `[Fit]` skips it; `targetDetent` then positions the visible sheet.
+    LaunchedEffect(open, shouldRender, initialDetentIndex, sheetState) {
+        if (!open || !shouldRender) return@LaunchedEffect
+        when (targetDetent) {
+            HBottomSheetDetent.Large -> sheetState.expand()
+            HBottomSheetDetent.Half -> if (sheetState.hasPartialDetent) sheetState.partialExpand()
+            HBottomSheetDetent.Fit -> if (sheetState.hasPartialDetent) sheetState.expand()
+            null -> Unit
         }
     }
 

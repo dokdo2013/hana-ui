@@ -38,7 +38,7 @@ public struct HAppShell<Value: Hashable & Sendable, Header: View, Footer: View, 
     private let sidebarWidth: CGFloat
     private let sidebarHeader: () -> Header
     private let sidebarFooter: () -> Footer
-    private let content: () -> Content
+    private let content: (Value) -> Content
 
     @State private var columnVisibility: NavigationSplitViewVisibility = .automatic
 
@@ -48,7 +48,7 @@ public struct HAppShell<Value: Hashable & Sendable, Header: View, Footer: View, 
         sidebarWidth: CGFloat = 240,
         @ViewBuilder sidebarHeader: @escaping () -> Header,
         @ViewBuilder sidebarFooter: @escaping () -> Footer,
-        @ViewBuilder content: @escaping () -> Content
+        @ViewBuilder content: @escaping (Value) -> Content
     ) {
         self.destinations = destinations
         self._selection = selection
@@ -56,6 +56,24 @@ public struct HAppShell<Value: Hashable & Sendable, Header: View, Footer: View, 
         self.sidebarHeader = sidebarHeader
         self.sidebarFooter = sidebarFooter
         self.content = content
+    }
+
+    public init(
+        destinations: [HAppShellDestination<Value>],
+        selection: Binding<Value>,
+        sidebarWidth: CGFloat = 240,
+        @ViewBuilder sidebarHeader: @escaping () -> Header,
+        @ViewBuilder sidebarFooter: @escaping () -> Footer,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(
+            destinations: destinations,
+            selection: selection,
+            sidebarWidth: sidebarWidth,
+            sidebarHeader: sidebarHeader,
+            sidebarFooter: sidebarFooter,
+            content: { _ in content() }
+        )
     }
 
     private var sidebarGroups: [HSidebarGroup<Value>] {
@@ -88,24 +106,18 @@ public struct HAppShell<Value: Hashable & Sendable, Header: View, Footer: View, 
     private var compactTabView: some View {
         TabView(selection: $selection) {
             ForEach(destinations) { dest in
-                Group {
-                    if selection == dest.value {
-                        content()
-                    } else {
-                        Color.clear
+                content(dest.value)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(theme.color.background)
+                    .tabItem {
+                        Label {
+                            Text(dest.label)
+                        } icon: {
+                            HIcon(dest.icon, size: .sm)
+                        }
                     }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(theme.color.background)
-                .tabItem {
-                    Label {
-                        Text(dest.label)
-                    } icon: {
-                        HIcon(dest.icon, size: .sm)
-                    }
-                }
-                .tag(dest.value)
-                .badge((dest.badgeCount ?? 0) > 0 ? (dest.badgeCount ?? 0) : 0)
+                    .tag(dest.value)
+                    .badge((dest.badgeCount ?? 0) > 0 ? (dest.badgeCount ?? 0) : 0)
             }
         }
         .tint(theme.color.accent)
@@ -122,7 +134,7 @@ public struct HAppShell<Value: Hashable & Sendable, Header: View, Footer: View, 
             )
             .navigationSplitViewColumnWidth(min: 200, ideal: sidebarWidth, max: 320)
         } detail: {
-            content()
+            content(selection)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(theme.color.background)
         }
@@ -130,6 +142,22 @@ public struct HAppShell<Value: Hashable & Sendable, Header: View, Footer: View, 
 }
 
 public extension HAppShell where Header == EmptyView, Footer == EmptyView {
+    init(
+        destinations: [HAppShellDestination<Value>],
+        selection: Binding<Value>,
+        sidebarWidth: CGFloat = 240,
+        @ViewBuilder content: @escaping (Value) -> Content
+    ) {
+        self.init(
+            destinations: destinations,
+            selection: selection,
+            sidebarWidth: sidebarWidth,
+            sidebarHeader: { EmptyView() },
+            sidebarFooter: { EmptyView() },
+            content: content
+        )
+    }
+
     init(
         destinations: [HAppShellDestination<Value>],
         selection: Binding<Value>,
@@ -142,12 +170,29 @@ public extension HAppShell where Header == EmptyView, Footer == EmptyView {
             sidebarWidth: sidebarWidth,
             sidebarHeader: { EmptyView() },
             sidebarFooter: { EmptyView() },
-            content: content
+            content: { _ in content() }
         )
     }
 }
 
 public extension HAppShell where Footer == EmptyView {
+    init(
+        destinations: [HAppShellDestination<Value>],
+        selection: Binding<Value>,
+        sidebarWidth: CGFloat = 240,
+        @ViewBuilder sidebarHeader: @escaping () -> Header,
+        @ViewBuilder content: @escaping (Value) -> Content
+    ) {
+        self.init(
+            destinations: destinations,
+            selection: selection,
+            sidebarWidth: sidebarWidth,
+            sidebarHeader: sidebarHeader,
+            sidebarFooter: { EmptyView() },
+            content: content
+        )
+    }
+
     init(
         destinations: [HAppShellDestination<Value>],
         selection: Binding<Value>,
@@ -161,12 +206,29 @@ public extension HAppShell where Footer == EmptyView {
             sidebarWidth: sidebarWidth,
             sidebarHeader: sidebarHeader,
             sidebarFooter: { EmptyView() },
-            content: content
+            content: { _ in content() }
         )
     }
 }
 
 public extension HAppShell where Header == EmptyView {
+    init(
+        destinations: [HAppShellDestination<Value>],
+        selection: Binding<Value>,
+        sidebarWidth: CGFloat = 240,
+        @ViewBuilder sidebarFooter: @escaping () -> Footer,
+        @ViewBuilder content: @escaping (Value) -> Content
+    ) {
+        self.init(
+            destinations: destinations,
+            selection: selection,
+            sidebarWidth: sidebarWidth,
+            sidebarHeader: { EmptyView() },
+            sidebarFooter: sidebarFooter,
+            content: content
+        )
+    }
+
     init(
         destinations: [HAppShellDestination<Value>],
         selection: Binding<Value>,
@@ -180,12 +242,30 @@ public extension HAppShell where Header == EmptyView {
             sidebarWidth: sidebarWidth,
             sidebarHeader: { EmptyView() },
             sidebarFooter: sidebarFooter,
-            content: content
+            content: { _ in content() }
         )
     }
 }
 
 public extension HAppShell where Header == AnyView, Footer == AnyView {
+    init(
+        destinations: [HAppShellDestination<Value>],
+        selection: Binding<Value>,
+        sidebarWidth: CGFloat = 240,
+        sidebarHeader: AnyView?,
+        sidebarFooter: AnyView? = nil,
+        @ViewBuilder content: @escaping (Value) -> Content
+    ) {
+        self.init(
+            destinations: destinations,
+            selection: selection,
+            sidebarWidth: sidebarWidth,
+            sidebarHeader: { sidebarHeader ?? AnyView(EmptyView()) },
+            sidebarFooter: { sidebarFooter ?? AnyView(EmptyView()) },
+            content: content
+        )
+    }
+
     init(
         destinations: [HAppShellDestination<Value>],
         selection: Binding<Value>,
@@ -200,7 +280,7 @@ public extension HAppShell where Header == AnyView, Footer == AnyView {
             sidebarWidth: sidebarWidth,
             sidebarHeader: { sidebarHeader ?? AnyView(EmptyView()) },
             sidebarFooter: { sidebarFooter ?? AnyView(EmptyView()) },
-            content: content
+            content: { _ in content() }
         )
     }
 }

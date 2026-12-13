@@ -6,14 +6,14 @@
 // but they must carry equivalents or notes so the taxonomy stays honest.
 //
 // Checks:
-//   1. Web        packages/ui-react/src/components/*.tsx public exports
+//   1. Web        packages/ui-react/src/index.ts recursive public re-exports
 //   2. Compose    non-test, non-private Kotlin declarations under packages/ui-compose
 //   3. Apple      non-test, non-private Swift declarations under packages/ui-apple/Sources
 //   4. Docs       apps/docs/src/components/native entry for every Compose/Apple component
 //   5. Rationale  equivalents or notes for every not-applicable platform
 //   6. Hygeine    no em dashes in the native reference docs
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
 const SPECS = join(ROOT, 'packages', 'ui', 'specs');
@@ -93,22 +93,73 @@ const WEB_EXPORT_OVERRIDES = {
 
 const pad = (s, n) => String(s).padEnd(n);
 
-// 1. Web exports. Read the generated barrel and the component files so both re-exports and direct
-// declarations are seen. components.json is generated from docs, so a documented component without
-// a React export means the Web implementation is missing.
-const webDir = join(ROOT, 'packages', 'ui-react', 'src', 'components');
-if (!existsSync(webDir)) fail(`Web components directory missing at ${relative(ROOT, webDir)}`);
-const webExports = new Set();
-for (const file of readdirSync(webDir).filter((f) => /\.tsx?$/.test(f) && !f.startsWith('_'))) {
-  const text = readFileSync(join(webDir, file), 'utf8');
-  for (const m of text.matchAll(/export\s+(?:declare\s+)?(?:const|function|class|enum)\s+([A-Za-z_$][\w$]*)/g)) webExports.add(m[1]);
-  for (const m of text.matchAll(/export\s+(?:type\s+)?\{([^}]+)\}/g)) {
+// 1. Web exports. Resolve strictly from packages/ui-react/src/index.ts and recursively follow
+// `export * from '...'` and `export { ... } from '...'` so internal unexported files never count.
+const webEntry = join(ROOT, 'packages', 'ui-react', 'src', 'index.ts');
+if (!existsSync(webEntry)) fail(`Web entrypoint missing at ${relative(ROOT, webEntry)}`);
+
+const resolveTsModule = (fromFile, specifier) => {
+  if (!specifier.startsWith('./') && !specifier.startsWith('../')) return null;
+  const base = resolve(dirname(fromFile), specifier);
+  const candidates = [base, `${base}.ts`, `${base}.tsx`, join(base, 'index.ts'), join(base, 'index.tsx')];
+  for (const candidate of candidates) {
+    if (existsSync(candidate) && statSync(candidate).isFile()) return candidate;
+  }
+  return null;
+};
+
+const webModuleCache = new Map();
+const collectModuleExports = (filePath, stack = new Set()) => {
+  if (webModuleCache.has(filePath)) return webModuleCache.get(filePath);
+  if (stack.has(filePath)) return new Set();
+  stack.add(filePath);
+
+  const exported = new Set();
+  const text = readFileSync(filePath, 'utf8');
+
+  for (const m of text.matchAll(/export\s+(?:declare\s+)?(?:const|function|class|enum)\s+([A-Za-z_$][\w$]*)/g)) {
+    exported.add(m[1]);
+  }
+  for (const m of text.matchAll(/export\s+\*\s+from\s+['"]([^'"]+)['"]/g)) {
+    const target = resolveTsModule(filePath, m[1]);
+    if (!target) {
+      errors.push(`${relative(ROOT, filePath)}: unresolved re-export ${m[1]}`);
+      continue;
+    }
+    for (const name of collectModuleExports(target, stack)) exported.add(name);
+  }
+  for (const m of text.matchAll(/export\s+(?!type\s*\{)\{([^}]+)\}(?:\s*from\s*['"]([^'"]+)['"])?/g)) {
+    const fromSpec = m[2];
+    let targetExports = null;
+    if (fromSpec) {
+      const target = resolveTsModule(filePath, fromSpec);
+      if (!target) {
+        errors.push(`${relative(ROOT, filePath)}: unresolved re-export ${fromSpec}`);
+        continue;
+      }
+      targetExports = collectModuleExports(target, stack);
+    }
     for (const part of m[1].split(',')) {
-      const name = part.trim().split(/\s+as\s+/).pop().trim();
-      if (/^[A-Za-z_$][\w$]*$/.test(name)) webExports.add(name);
+      const trimmed = part.trim();
+      if (!trimmed || /^type\s+/.test(trimmed)) continue;
+      const [origRaw, aliasRaw] = trimmed.split(/\s+as\s+/);
+      const orig = origRaw.trim();
+      const alias = (aliasRaw ?? origRaw).trim();
+      if (!/^[A-Za-z_$][\w$]*$/.test(alias)) continue;
+      if (targetExports && orig !== 'default' && !targetExports.has(orig)) {
+        errors.push(`${relative(ROOT, filePath)}: re-exported symbol ${orig} not found in ${fromSpec}`);
+        continue;
+      }
+      exported.add(alias);
     }
   }
-}
+
+  stack.delete(filePath);
+  webModuleCache.set(filePath, exported);
+  return exported;
+};
+
+const webExports = collectModuleExports(webEntry);
 
 // 2. Compose public declarations. Matches fun, class, interface, object and enum class with any of
 // the usual Kotlin modifiers in front (public, open, abstract, sealed, data, value, enum, annotation).
@@ -211,8 +262,20 @@ for (const component of components) {
     stats.notApplicableWithoutRationale += 1;
     errors.push(`${slug}: not-applicable on ${notApplicable.join(', ')} without equivalents or notes`);
   }
+  const adaptedOrMissing = PLATFORMS.filter((platform) => platforms[platform] === 'not-applicable' || platforms[platform] === 'adapted');
   for (const target of equivalents) {
-    if (!components.some((c) => c.slug === target)) errors.push(`${slug}: equivalents point at unknown component ${target}`);
+    const targetComponent = components.find((c) => c.slug === target);
+    const targetMatrix = matrix.components[target];
+    if (!targetComponent || !targetMatrix) {
+      errors.push(`${slug}: equivalents point at unknown component ${target}`);
+      continue;
+    }
+    for (const platform of adaptedOrMissing) {
+      const targetSupport = targetMatrix.platforms?.[platform];
+      if (!SUPPORTED.has(targetSupport)) {
+        errors.push(`${slug}: equivalent ${target} is not supported on ${platform} (${targetSupport})`);
+      }
+    }
   }
 
   // The generated manifest must carry the taxonomy through unchanged, otherwise consumers read a
@@ -230,7 +293,7 @@ for (const component of components) {
     const expected = WEB_EXPORT_OVERRIDES[slug] ?? [toPascal(slug)];
     const found = expected.filter((name) => webExports.has(name));
     if (found.length === 0) {
-      errors.push(`${slug}: Web export missing (expected ${expected.join(' or ')} in packages/ui-react/src/components)`);
+      errors.push(`${slug}: Web export missing (expected ${expected.join(' or ')} exported from packages/ui-react/src/index.ts)`);
     } else {
       stats.verified.web += 1;
     }

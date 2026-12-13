@@ -495,6 +495,14 @@ fun HScrollArea(
     }
 }
 
+/**
+ * Responsive list/detail split container.
+ *
+ * [posture] ([HanaWindowPosture]) is a layout posture hint (provided by the host via
+ * [LocalHanaWindowPosture] or passed explicitly) rather than a direct hardware sensor query:
+ * [HanaWindowPosture.Book] and [HanaWindowPosture.Tabletop] both keep list and detail panes
+ * visible simultaneously even when the measured width falls in [HanaWindowClass.Compact].
+ */
 @Composable
 fun HSplitView(
     list: @Composable () -> Unit,
@@ -509,11 +517,12 @@ fun HSplitView(
     val space = HanaTheme.space
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val measuredClass = HanaWindowClass.fromWidth(maxWidth, layout)
-        // Book posture keeps both panes on screen even at Compact widths because the physical
-        // hinge already divides the display into two usable halves.
-        val isCompact = measuredClass == HanaWindowClass.Compact && posture != HanaWindowPosture.Book
-        val showDetail = showDetailOnCompact || posture == HanaWindowPosture.Book
+        val book = posture == HanaWindowPosture.Book
         val tabletop = posture == HanaWindowPosture.Tabletop
+        // HanaWindowPosture is a layout posture hint: Book (vertical hinge) and Tabletop
+        // (horizontal hinge) both enter 2-pane split mode even at Compact widths.
+        val isCompact = measuredClass == HanaWindowClass.Compact && !book && !tabletop
+        val showDetail = showDetailOnCompact || book || tabletop
 
         // System Back returns from the detail pane to the list instead of leaving the screen.
         if (LocalOnBackPressedDispatcherOwner.current != null) {
@@ -524,28 +533,26 @@ fun HSplitView(
             Box(modifier = Modifier.fillMaxSize()) {
                 if (showDetail) detail() else list()
             }
+        } else if (tabletop) {
+            // Tabletop hinge runs horizontally: panes stack vertically so neither sits under the hinge.
+            Column(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    list()
+                }
+                HDivider()
+                Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    detail()
+                }
+            }
         } else {
             val paneWidth = listWidth ?: (space.s12 * 5)
-            if (tabletop) {
-                // Tabletop hinge runs horizontally: panes stack so neither sits under the hinge.
-                Column(modifier = Modifier.fillMaxSize()) {
-                    Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                        list()
-                    }
-                    HDivider()
-                    Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                        detail()
-                    }
+            Row(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.width(paneWidth).fillMaxHeight()) {
+                    list()
                 }
-            } else {
-                Row(modifier = Modifier.fillMaxSize()) {
-                    Box(modifier = Modifier.width(paneWidth).fillMaxHeight()) {
-                        list()
-                    }
-                    HDivider(vertical = true)
-                    Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                        detail()
-                    }
+                HDivider(vertical = true)
+                Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                    detail()
                 }
             }
         }

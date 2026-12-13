@@ -161,6 +161,10 @@ public struct HTable<Row: Identifiable & Sendable>: View where Row.ID: Hashable 
                     compactSelectHeader(selectedIds: selectedIds)
                     HDivider()
                 }
+                if let sortState, columns.contains(where: \.sortable) {
+                    compactSortBar(sortState: sortState)
+                    HDivider()
+                }
             } else {
                 headerRow
                 HDivider()
@@ -217,6 +221,57 @@ public struct HTable<Row: Identifiable & Sendable>: View where Row.ID: Hashable 
         .background(theme.color.surfaceSecondary)
     }
 
+    private func compactSortBar(sortState: Binding<HTableSortState?>) -> some View {
+        let sortableColumns = columns.filter(\.sortable)
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: theme.space.s2) {
+                ForEach(sortableColumns) { column in
+                    let isActive = sortState.wrappedValue?.columnId == column.id
+                    let pillShape = Capsule(style: .continuous)
+                    Button {
+                        toggleSort(columnId: column.id, sortState: sortState)
+                    } label: {
+                        HStack(spacing: theme.space.s1) {
+                            Text(column.title)
+                                .hanaText(theme.typography.caption)
+                                .fontWeight(isActive ? .semibold : .medium)
+                                .foregroundStyle(isActive ? theme.color.accentText : theme.color.textSecondary)
+                            sortIcon(for: column.id, state: sortState.wrappedValue)
+                        }
+                        .padding(.horizontal, theme.space.s3)
+                        .padding(.vertical, theme.space.s2)
+                        .background(
+                            isActive ? theme.color.accentSubtle : theme.color.surface,
+                            in: pillShape
+                        )
+                        .overlay(
+                            pillShape.stroke(
+                                isActive ? theme.color.accent.opacity(0.4) : theme.color.border,
+                                lineWidth: theme.border.thin
+                            )
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, theme.space.s5)
+            .padding(.vertical, theme.space.s3)
+        }
+        .background(theme.color.surfaceSecondary)
+    }
+
+    private func toggleSort(columnId: String, sortState: Binding<HTableSortState?>) {
+        HanaHaptics.selection()
+        if let current = sortState.wrappedValue, current.columnId == columnId {
+            sortState.wrappedValue = HTableSortState(
+                columnId: columnId,
+                direction: current.direction == .ascending ? .descending : .ascending
+            )
+        } else {
+            sortState.wrappedValue = HTableSortState(columnId: columnId, direction: .ascending)
+        }
+    }
+
     private var headerRow: some View {
         HStack(spacing: theme.space.s4) {
             if let selectedIds {
@@ -242,15 +297,7 @@ public struct HTable<Row: Identifiable & Sendable>: View where Row.ID: Hashable 
                 Group {
                     if column.sortable, let sortState {
                         Button {
-                            HanaHaptics.selection()
-                            if let current = sortState.wrappedValue, current.columnId == column.id {
-                                sortState.wrappedValue = HTableSortState(
-                                    columnId: column.id,
-                                    direction: current.direction == .ascending ? .descending : .ascending
-                                )
-                            } else {
-                                sortState.wrappedValue = HTableSortState(columnId: column.id, direction: .ascending)
-                            }
+                            toggleSort(columnId: column.id, sortState: sortState)
                         } label: {
                             HStack(spacing: theme.space.s2) {
                                 Text(column.title)

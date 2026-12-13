@@ -363,19 +363,36 @@ public struct HMarkdown: View {
     @Environment(\.hanaTheme) private var theme
 
     private let source: String
+    @State private var cachedSource: String = ""
+    @State private var cachedNodes: [HMarkdownBlockNode] = []
 
     public init(_ source: String) {
         self.source = source
     }
 
+    private var nodes: [HMarkdownBlockNode] {
+        cachedSource == source ? cachedNodes : HMarkdownParser.parseNodes(source)
+    }
+
     public var body: some View {
-        let nodes = HMarkdownParser.parseNodes(source)
         LazyVStack(alignment: .leading, spacing: theme.space.s4) {
             ForEach(nodes) { node in
                 HMarkdownBlockView(block: node.block)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .onAppear {
+            syncCacheIfNeeded()
+        }
+        .onChange(of: source) { _, _ in
+            syncCacheIfNeeded()
+        }
+    }
+
+    private func syncCacheIfNeeded() {
+        guard cachedSource != source else { return }
+        cachedSource = source
+        cachedNodes = HMarkdownParser.parseNodes(source)
     }
 }
 

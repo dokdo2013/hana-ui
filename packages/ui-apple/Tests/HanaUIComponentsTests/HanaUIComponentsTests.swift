@@ -785,9 +785,13 @@ final class HanaUIComponentsTests: XCTestCase {
         )
         XCTAssertTrue(afterDeselectAll.isEmpty)
 
-        // Empty visible list is a safe no-op
+        // Empty visible list is a safe no-op for both .visible and .all scopes
         XCTAssertEqual(
             HTableSelectionMath.toggleSelectAll(selected: initialSelected, visibleIds: [], scope: .visible),
+            initialSelected
+        )
+        XCTAssertEqual(
+            HTableSelectionMath.toggleSelectAll(selected: initialSelected, visibleIds: [], scope: .all),
             initialSelected
         )
     }

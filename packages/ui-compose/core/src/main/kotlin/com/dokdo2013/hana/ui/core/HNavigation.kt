@@ -33,6 +33,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -565,12 +566,6 @@ fun HAppShell(
         onDrawerOpenChange?.invoke(next)
     }
 
-    // Real system Back closes the modal drawer before it pops the navigation stack.
-    // Guarded on the dispatcher owner so previews and non-Activity hosts stay inert.
-    if (LocalOnBackPressedDispatcherOwner.current != null) {
-        BackHandler(enabled = isDrawerOpen) { setDrawerOpen(false) }
-    }
-
     val topInsets = windowInsets.only(WindowInsetsSides.Top)
     val bottomInsets = windowInsets.only(WindowInsetsSides.Bottom)
     val sideInsets = windowInsets.only(WindowInsetsSides.Horizontal)
@@ -590,6 +585,19 @@ fun HAppShell(
                 HanaWindowClass.Medium
             } else {
                 measuredClass
+            }
+            val canShowDrawer = windowClass == HanaWindowClass.Compact &&
+                sidebarGroups.isNotEmpty() &&
+                onSelect != null
+
+            LaunchedEffect(canShowDrawer) {
+                if (!canShowDrawer && isDrawerOpen) setDrawerOpen(false)
+            }
+
+            // Real system Back closes the modal drawer only when the drawer can actually be shown.
+            // Guarded on the dispatcher owner so previews and non-Activity hosts stay inert.
+            if (LocalOnBackPressedDispatcherOwner.current != null) {
+                BackHandler(enabled = canShowDrawer && isDrawerOpen) { setDrawerOpen(false) }
             }
 
             when (windowClass) {
