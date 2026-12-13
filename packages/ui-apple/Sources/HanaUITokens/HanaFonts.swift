@@ -77,14 +77,17 @@ public enum HanaFonts {
     public static func font(for style: HanaTextStyle, scaledSize: CGFloat? = nil) -> Font {
         registerIfNeeded()
         let ptSize = scaledSize ?? style.size
-        guard isRegistered else {
+        let families = registeredFamilies
+        let primaryFamily = style.isMonospace ? geistMonoFamily : geistFamily
+        guard families.contains(primaryFamily) else {
             return style.isMonospace
                 ? .system(size: ptSize, weight: style.weight, design: .monospaced)
                 : .system(size: ptSize, weight: style.weight, design: .default)
         }
+        let fallbackFamily = (!style.isMonospace && families.contains(pretendardFamily)) ? pretendardFamily : nil
         let ctFont = makeCascadedCTFont(
-            primaryFamily: style.isMonospace ? geistMonoFamily : geistFamily,
-            fallbackFamily: style.isMonospace ? nil : pretendardFamily,
+            primaryFamily: primaryFamily,
+            fallbackFamily: fallbackFamily,
             size: ptSize,
             numericWeight: style.numericWeight
         )

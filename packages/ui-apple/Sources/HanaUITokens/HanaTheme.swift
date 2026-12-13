@@ -163,24 +163,76 @@ public struct HanaAccent: Sendable, Equatable {
         return minDark >= minLight ? darkFgHex : lightFgHex
     }
 
+    private static func ensureContrast(
+        _ color: (Double, Double, Double),
+        against fg: (Double, Double, Double),
+        isLightText: Bool,
+        minContrast: Double = 4.505
+    ) -> (Double, Double, Double) {
+        if contrastRatio(color, fg) >= minContrast {
+            return color
+        }
+        let target: (Double, Double, Double) = isLightText ? (0, 0, 0) : (1, 1, 1)
+        var lo = 0.0
+        var hi = 1.0
+        for _ in 0..<24 {
+            let mid = (lo + hi) * 0.5
+            let candidate = mixTuple(color, target, mid)
+            if contrastRatio(candidate, fg) >= minContrast {
+                hi = mid
+            } else {
+                lo = mid
+            }
+        }
+        return mixTuple(color, target, hi)
+    }
+
+    static func resolvedStateRGBs(
+        for hex: UInt32,
+        isDark: Bool,
+        textOnAccentHex: UInt32? = nil
+    ) -> (
+        accent: (Double, Double, Double),
+        hover: (Double, Double, Double),
+        pressed: (Double, Double, Double),
+        textOnAccentHex: UInt32
+    ) {
+        let base = rgbTuple(hex)
+        let rawHover = isDark ? mixTuple(base, (1, 1, 1), 0.12) : mixTuple(base, (0, 0, 0), 0.08)
+        let rawPressed = isDark ? mixTuple(base, (0, 0, 0), 0.12) : mixTuple(base, (0, 0, 0), 0.16)
+
+        if let customFg = textOnAccentHex {
+            return (base, rawHover, rawPressed, customFg)
+        }
+
+        let fgHex = accessibleForegroundHex(for: hex, isDark: isDark)
+        let fgRGB = rgbTuple(fgHex)
+        let isLightText = fgHex == 0xFFFFFF
+        return (
+            ensureContrast(base, against: fgRGB, isLightText: isLightText),
+            ensureContrast(rawHover, against: fgRGB, isLightText: isLightText),
+            ensureContrast(rawPressed, against: fgRGB, isLightText: isLightText),
+            fgHex
+        )
+    }
+
     func apply(to base: HanaColorScheme) -> HanaColorScheme {
         let rgb = Self.rgbTuple(hex)
+        let resolved = Self.resolvedStateRGBs(for: hex, isDark: base.isDark, textOnAccentHex: textOnAccentHex)
 
-        let fg: Color
-        if let customFg = textOnAccentHex {
-            fg = Color(hanaRGB: customFg)
+        let fg: Color = if textOnAccentHex != nil {
+            Color(hanaRGB: resolved.textOnAccentHex)
         } else {
-            let fgHex = Self.accessibleForegroundHex(for: hex, isDark: base.isDark)
-            fg = fgHex == 0x1C1917 ? HanaPrimitives.gray12 : HanaPrimitives.gray0
+            resolved.textOnAccentHex == 0x1C1917 ? HanaPrimitives.gray12 : HanaPrimitives.gray0
         }
 
         var scheme = base
-        let accentColor = Color(hanaRGB: hex)
+        let accentColor = Self.color(from: resolved.accent)
         scheme.accent = accentColor
+        scheme.accentHover = Self.color(from: resolved.hover)
+        scheme.accentPressed = Self.color(from: resolved.pressed)
         scheme.textOnAccent = fg
         if base.isDark {
-            scheme.accentHover = Self.color(from: Self.mixTuple(rgb, (1, 1, 1), 0.12))
-            scheme.accentPressed = Self.color(from: Self.mixTuple(rgb, (0, 0, 0), 0.12))
             let darkBg = Self.rgbTuple(0x2E2B29)
             var accentTextRGB = Self.mixTuple(rgb, (1, 1, 1), 0.15)
             for t in [0.15, 0.30, 0.45, 0.60, 0.75, 0.90] {
@@ -193,8 +245,6 @@ public struct HanaAccent: Sendable, Equatable {
             scheme.accentSubtleText = Self.color(from: Self.mixTuple(rgb, (1, 1, 1), 0.45))
             scheme.focusRing = accentColor
         } else {
-            scheme.accentHover = Self.color(from: Self.mixTuple(rgb, (0, 0, 0), 0.08))
-            scheme.accentPressed = Self.color(from: Self.mixTuple(rgb, (0, 0, 0), 0.16))
             let lightBg = Self.rgbTuple(0xF5F4F2)
             if Self.contrastRatio(rgb, lightBg) >= 4.5 {
                 scheme.accentText = accentColor

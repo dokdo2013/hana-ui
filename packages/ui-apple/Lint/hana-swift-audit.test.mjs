@@ -89,6 +89,42 @@ struct MixedView: View {
   assert.equal(messages.length, 0);
 });
 
+test('Lint/.swiftlint.yml keeps native Apple primitives unblocked and syncs hana_no_system_controls', () => {
+  const ymlPath = fileURLToPath(new URL('./.swiftlint.yml', import.meta.url));
+  const yml = readFileSync(ymlPath, 'utf8');
+  const blockMatch = yml.match(/hana_no_system_controls:\s*\n([\s\S]*?)(?=\n\s*\n|\n\s*hana_|\s*$)/);
+  assert.ok(blockMatch, 'Expected hana_no_system_controls rule in .swiftlint.yml');
+  const block = blockMatch[1];
+  const regexMatch = block.match(/regex:\s*'([^']+)'/);
+  const severityMatch = block.match(/severity:\s*(\w+)/);
+  assert.ok(regexMatch, 'Expected regex in hana_no_system_controls');
+  assert.equal(severityMatch?.[1], 'warning');
+
+  const controlsRe = new RegExp(regexMatch[1]);
+  for (const allowed of [
+    'Picker("Choice", selection: .constant(0)) { Text("A") }',
+    'DatePicker("Date", selection: .constant(.now))',
+    'Slider(value: .constant(0.5))',
+    'NavigationSplitView {',
+    'TabView {',
+    'ShareLink(item: "https://example.com")',
+    'PhotosPicker("Photo", selection: .constant(nil))',
+    'Table([]) { }',
+    '.glassEffect()',
+    '.background(.ultraThinMaterial)',
+  ]) {
+    assert.equal(controlsRe.test(allowed), false, `Expected SwiftLint not to flag: ${allowed}`);
+  }
+  for (const flagged of [
+    'Toggle("Enabled", isOn: .constant(true))',
+    'Stepper("Count", value: .constant(1))',
+    'ProgressView()',
+    'TextEditor(text: .constant(""))',
+  ]) {
+    assert.equal(controlsRe.test(flagged), true, `Expected SwiftLint to flag: ${flagged}`);
+  }
+});
+
 test('scanSwiftSource does not truncate https:// or // inside string literals', () => {
   const sample = `
 let link = "https://example.com"

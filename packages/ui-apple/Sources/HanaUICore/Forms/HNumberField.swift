@@ -70,6 +70,29 @@ public enum HNumberFieldMath {
         formatter.maximumFractionDigits = digits
         return formatter.string(from: NSNumber(value: safe)) ?? String(format: "%.\(digits)f", safe)
     }
+
+    public static func shouldMarkEdited(
+        draftText: String,
+        currentValue: Double,
+        fractionDigits: Int,
+        isFocused: Bool,
+        locale: Locale = .current
+    ) -> Bool {
+        isFocused && draftText != format(currentValue, fractionDigits: fractionDigits, locale: locale)
+    }
+
+    public static func committedValue(
+        draftText: String,
+        didEdit: Bool,
+        in range: ClosedRange<Double>?,
+        locale: Locale = .current
+    ) -> Double? {
+        guard didEdit else { return nil }
+        guard let parsed = parse(draftText, locale: locale), parsed.isFinite else {
+            return nil
+        }
+        return clamp(parsed, in: range)
+    }
 }
 
 /// Numeric stepper input replacing SwiftUI Stepper with clamping, formatting, and direct keyboard input.
@@ -92,6 +115,7 @@ public struct HNumberField: View {
     private let onValueCommitted: ((Double) -> Void)?
 
     @State private var draftText: String = ""
+    @State private var didEdit = false
     @FocusState private var isFocused: Bool
 
     public init(
@@ -178,9 +202,26 @@ public struct HNumberField: View {
                         .foregroundStyle(theme.color.textPrimary)
                         .disabled(effectivelyDisabled)
                         .focused($isFocused)
-                        .onAppear { draftText = formatted(value) }
+                        .onAppear {
+                            draftText = formatted(value)
+                            didEdit = false
+                        }
+                        .onChange(of: draftText) { _, newValue in
+                            if HNumberFieldMath.shouldMarkEdited(
+                                draftText: newValue,
+                                currentValue: value,
+                                fractionDigits: fractionDigits,
+                                isFocused: isFocused,
+                                locale: locale
+                            ) {
+                                didEdit = true
+                            }
+                        }
                         .onChange(of: value) { _, newValue in
-                            if !isFocused { draftText = formatted(newValue) }
+                            if !isFocused {
+                                draftText = formatted(newValue)
+                                didEdit = false
+                            }
                         }
                         .onChange(of: isFocused) { _, focused in
                             if !focused { commitDraft() }
@@ -236,16 +277,26 @@ public struct HNumberField: View {
         let next = HNumberFieldMath.stepValue(value, delta: delta, in: range)
         value = next
         draftText = formatted(next)
+        didEdit = false
         onValueCommitted?(next)
     }
 
     private func commitDraft() {
-        guard !effectivelyDisabled else { return }
-        if let parsed = HNumberFieldMath.parse(draftText, locale: locale), parsed.isFinite {
-            let clamped = HNumberFieldMath.clamp(parsed, in: range)
-            value = clamped
-            draftText = formatted(clamped)
-            onValueCommitted?(clamped)
+        guard !effectivelyDisabled else {
+            didEdit = false
+            return
+        }
+        let wasEdited = didEdit
+        didEdit = false
+        if let committed = HNumberFieldMath.committedValue(
+            draftText: draftText,
+            didEdit: wasEdited,
+            in: range,
+            locale: locale
+        ) {
+            value = committed
+            draftText = formatted(committed)
+            onValueCommitted?(committed)
         } else {
             draftText = formatted(value)
         }

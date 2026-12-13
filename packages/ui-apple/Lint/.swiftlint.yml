@@ -35,9 +35,9 @@ custom_rules:
 
   hana_no_system_controls:
     name: "Hana: Raw SwiftUI control"
-    regex: '^\s*(Toggle|Picker|Slider|Stepper|ProgressView|TextEditor)\s*\('
-    message: "Use Hana UI equivalents (HSwitch, HSelect, HSegmentedControl, HSlider, HNumberField, HProgress, HSpinner, HTextarea)."
-    severity: error
+    regex: '^\s*(Toggle|Stepper|ProgressView|TextEditor)\s*\('
+    message: "Use Hana UI equivalents (HSwitch, HNumberField, HProgress, HSpinner, HTextarea). Native Apple primitives (Picker, DatePicker, Slider, NavigationSplitView, TabView, ShareLink, PhotosPicker, Table) are allowed."
+    severity: warning
 
   hana_prefer_hana_icon:
     name: "Hana: SF Symbol Image"

@@ -24,9 +24,14 @@ public enum HSliderMath {
     ) -> Double {
         let clamped = min(1, max(0, Double(f)))
         let s = span(for: bounds)
-        var raw = bounds.lowerBound + clamped * s
+        let raw = bounds.lowerBound + clamped * s
         if let step, step > 0 {
-            raw = bounds.lowerBound + ((raw - bounds.lowerBound) / step).rounded() * step
+            if clamped >= 0.999 {
+                return bounds.upperBound
+            }
+            let snapped = bounds.lowerBound + ((raw - bounds.lowerBound) / step).rounded() * step
+            let target = abs(raw - bounds.upperBound) < abs(raw - snapped) ? bounds.upperBound : snapped
+            return min(bounds.upperBound, max(bounds.lowerBound, target))
         }
         return min(bounds.upperBound, max(bounds.lowerBound, raw))
     }
@@ -105,7 +110,7 @@ public struct HSlider: View {
     private let valueLabel: String?
     private let isDisabled: Bool
 
-    @State private var activeThumb: HSliderActiveThumb?
+    @GestureState private var activeThumb: HSliderActiveThumb? = nil
 
     private let thumbSize: CGFloat = 20
     private let trackHeight: CGFloat = 6
@@ -298,25 +303,23 @@ public struct HSlider: View {
                     .accessibilityElement(children: .contain)
                     .gesture(
                         DragGesture(minimumDistance: 0, coordinateSpace: .named("hanaSliderTrack"))
-                            .onChanged { drag in
+                            .updating($activeThumb) { drag, state, _ in
                                 guard !effectivelyDisabled else { return }
-                                if activeThumb == nil {
-                                    let startFrac = HSliderMath.fractionFromLocation(
-                                        drag.startLocation.x,
+                                if state == nil {
+                                    state = resolvedRangeThumb(
+                                        startLocationX: drag.startLocation.x,
                                         trackWidth: trackWidth,
-                                        thumbSize: thumbSize
-                                    )
-                                    let startValue = HSliderMath.value(
-                                        forFraction: startFrac,
-                                        in: bounds,
-                                        step: step
-                                    )
-                                    activeThumb = HSliderMath.nearestThumb(
-                                        for: startValue,
-                                        in: binding.wrappedValue
+                                        currentRange: binding.wrappedValue
                                     )
                                 }
-                                guard let thumb = activeThumb else { return }
+                            }
+                            .onChanged { drag in
+                                guard !effectivelyDisabled else { return }
+                                let thumb = activeThumb ?? resolvedRangeThumb(
+                                    startLocationX: drag.startLocation.x,
+                                    trackWidth: trackWidth,
+                                    currentRange: binding.wrappedValue
+                                )
                                 let nextFrac = HSliderMath.fractionFromLocation(
                                     drag.location.x,
                                     trackWidth: trackWidth,
@@ -333,9 +336,6 @@ public struct HSlider: View {
                                     targetValue: nextValue
                                 )
                             }
-                            .onEnded { _ in
-                                activeThumb = nil
-                            }
                     )
                 }
             }
@@ -343,6 +343,24 @@ public struct HSlider: View {
             .frame(height: max(thumbSize, 28))
             .opacity(effectivelyDisabled ? 0.45 : 1)
         }
+    }
+
+    private func resolvedRangeThumb(
+        startLocationX: CGFloat,
+        trackWidth: CGFloat,
+        currentRange: ClosedRange<Double>
+    ) -> HSliderActiveThumb {
+        let startFrac = HSliderMath.fractionFromLocation(
+            startLocationX,
+            trackWidth: trackWidth,
+            thumbSize: thumbSize
+        )
+        let startValue = HSliderMath.value(
+            forFraction: startFrac,
+            in: bounds,
+            step: step
+        )
+        return HSliderMath.nearestThumb(for: startValue, in: currentRange)
     }
 
     private var thumbView: some View {
