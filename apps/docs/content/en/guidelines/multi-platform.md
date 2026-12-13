@@ -1,216 +1,126 @@
-<!-- translated-from: packages/ui/guidelines/multi-platform.md sha1:5660af8362b2 -->
-# Multi-platform
+<!-- translated-from: packages/ui/guidelines/multi-platform.md sha1:4870b5af90a0 -->
+# Multi-Platform
 
-The source of truth is Web (React). Android (Jetpack Compose) and iOS (SwiftUI) follow the web with the same token values, the same component names, and the same prop and variant words. For now the web comes first, and this document's structure applies when you extend to apps.
+Hana UI ships **Web (React)**, **Android (Jetpack Compose)**, and **Apple (iOS 17+, iPadOS 17+, macOS 14+ SwiftUI)** as first-class platforms in a single monorepo (`dokdo2013/hana-ui`). One DTCG 2025.10 token source and one 84-component contract (`packages/ui/specs/components.json`) drive native implementations on every platform.
 
 ## Principles
 
-- **One source of truth**: A component's look and behavior are defined by the web `@dokdo2013/hana-ui-react` and the docs site. Apps read the web docs and produce the same result.
-- **Shared tokens, separate code**: Token values are generated from one source (DTCG JSON) into CSS, Kotlin, and Swift. Component code is written per platform with that platform's UI (web code isn't ported).
-- **Same names**: Component names, prop names, and variant, tone, and size values are the same words on all three platforms (section 8 of `packages/ui-react/CONVENTIONS.md`). Don't create a name that exists on only one platform.
-- **Same guards**: Like `@dokdo2013/hana-ui-eslint` on the web, apps use lint to block platform default components and hardcoded values.
+- **Single Token Source**: `packages/ui/tokens/*.json` compiles simultaneously to Web CSS (`css/tokens.css`), Android Kotlin (`packages/ui-compose/tokens`), and Apple Swift (`packages/ui-apple/Sources/HanaUITokens`), with CI drift checks.
+- **Shared Vocabulary, Native UI**: Component names, prop/parameter names, variants, tones, sizes, and slots match across all three platforms (`packages/ui-react/CONVENTIONS.md` section 8). Every component is built natively with React + Base UI, Jetpack Compose Foundation, and native multiplatform SwiftUI.
+- **Respect Platform Idioms**: Navigation chrome (`HAppShell`), overlays (`HBottomSheet` on mobile vs adaptive sheet/popover on macOS), interaction feedback (touch haptics vs macOS hover and focus rings), and text scaling (`sp` / Dynamic Type `@ScaledMetric`) follow each OS natively.
+- **Uniform Lint Guards**: Web (`@dokdo2013/hana-ui-eslint`), Android (`hana-ui-lint` + detekt), and Apple (`SwiftLint` + `hana-swift-audit`) all block raw platform controls and hardcoded values in CI.
 
-## Tokens: shared with DTCG
+## Packages and Modules
 
-Keep the token source as JSON in the [Design Tokens Community Group](https://tr.designtokens.org/format/) format in `packages/ui/tokens/` (today `packages/ui/css/tokens.css` is the source, and moving to the DTCG source is the next step).
-
-```json
-{
-  "color": {
-    "text": {
-      "primary": { "$type": "color", "$value": { "light": "{gray.12}", "dark": "{gray.1}" } }
-    },
-    "accent": { "$type": "color", "$value": { "light": "{yellow.6}", "dark": "{yellow.5}" } }
-  },
-  "space": {
-    "4": { "$type": "dimension", "$value": { "value": 16, "unit": "px" } }
-  },
-  "duration": {
-    "base": { "$type": "duration", "$value": { "value": 200, "unit": "ms" } }
-  }
-}
-```
-
-A build (for example, Style Dictionary 4's DTCG support) produces all three. Names follow the source path exactly and change only to match each platform's conventions.
-
-| Source path | Web (CSS) | Compose (Kotlin) | SwiftUI (Swift) |
+| Role | Web (npm) | Android (Gradle, `com.dokdo2013.hana`) | Apple (SwiftPM, iOS 17+ / macOS 14+) |
 | --- | --- | --- | --- |
-| `color.text.primary` | `var(--color-text-primary)` | `HanaTheme.color.textPrimary` | `HanaTheme.color.textPrimary` |
-| `color.accent` | `var(--color-accent)` | `HanaTheme.color.accent` | `HanaTheme.color.accent` |
-| `space.4` | `var(--space-4)` | `HanaTheme.space.s4` | `HanaTheme.space.s4` |
-| `radius.lg` | `var(--radius-lg)` | `HanaTheme.radius.lg` | `HanaTheme.radius.lg` |
-| `duration.base` | `var(--duration-base)` | `HanaTheme.duration.base` | `HanaTheme.duration.base` |
+| Tokens, Theme, Fonts | `@dokdo2013/hana-ui` | `hana-ui-tokens` | `HanaUITokens` |
+| UI Icons (204 x 3) | `@dokdo2013/hana-ui` | `hana-ui-icons` | `HanaUIIcons` |
+| Brand Marks (600) | `@dokdo2013/hana-ui` | `hana-ui-brand-icons` | `HanaUIBrandIcons` |
+| Core Components (57) | `@dokdo2013/hana-ui-react` | `hana-ui-core` | `HanaUICore` |
+| Chat & Markdown (16) | `@dokdo2013/hana-ui-react` | `hana-ui-chat` | `HanaUIChat` |
+| Media (7) | `@dokdo2013/hana-ui-react` | `hana-ui-media` | `HanaUIMedia` |
+| Charts & Meter (2) | `@dokdo2013/hana-ui-react` | `hana-ui-charts` | `HanaUICharts` |
+| Umbrella | `@dokdo2013/hana-ui-react` | Pick modules as needed | `HanaUI` |
+| Lint & Audit | `@dokdo2013/hana-ui-eslint` | `hana-ui-lint` + `detekt-hana.yml` | `.swiftlint.yml` + `hana-swift-audit` |
 
-Use primitive tokens (`gray.12`) only inside theme definitions. App code uses semantic tokens only. Light and dark values live together in one place in the source.
+Splitting UI icons (204) from brand marks (600) keeps APK size and Xcode `actool` build times lean for apps that do not need brand logos.
 
-## Component names
+## Token Mapping
 
-Prefix the web name with `H` to get the Compose and SwiftUI component name. Values like variant are the same word: an enum in Compose and a lowercase case in SwiftUI.
+`pnpm --filter @dokdo2013/hana-ui build` generates all three targets from `packages/ui/tokens/*.json`.
+
+| Source Path | Web (CSS) | Android (Compose) | Apple (SwiftUI) |
+| --- | --- | --- | --- |
+| `color.text-primary` | `var(--color-text-primary)` | `HanaTheme.color.textPrimary` | `theme.color.textPrimary` |
+| `color.accent` | `var(--color-accent)` | `HanaTheme.color.accent` | `theme.color.accent` |
+| `space.6` | `var(--space-6)` | `HanaTheme.space.s6` | `HanaTheme.space.s6` |
+| `radius.md` | `var(--radius-md)` | `HanaTheme.radius.md` | `HanaTheme.radius.md` |
+| `shadow.lg` | `var(--shadow-lg)` | `HanaTheme.shadow.lg` | `theme.shadow.lg` |
+| `size.control-md` | `var(--size-control-md)` | `HanaTheme.size.controlMd` | `HanaTheme.size.controlMd` |
+| `duration.base` | `var(--duration-base)` | `HanaTheme.motion.baseMs` | `HanaTheme.motion.base` |
+| `easing.out` | `var(--easing-out)` | `HanaTheme.motion.easingOut` | `HanaTheme.motion.easingOut` |
+| `text.body` | `.h-text-body` | `HanaTheme.typography.body` | `HanaTheme.typography.body` |
+| `breakpoint.medium` | `840px` | `HanaTheme.layout.medium` | `HanaTheme.layout.medium` |
+
+Use semantic tokens only in app code (`HanaPrimitives.*` is restricted to theme definitions). Both Android (`HanaTheme`) and Apple (`HanaThemeProvider` + `@Environment(\.hanaTheme)`) support scoped sub-tree themes and automatic contrast custom accents (`HanaAccent`).
+
+## Fonts and Typography
+
+- **Web**: Variable WOFF2 for `Geist`, `Geist Mono`, and `Pretendard`.
+- **Android**: Bundled variable TTFs (`pretendard_variable.ttf`, `geist_variable.ttf`, `geist_mono_variable.ttf`) in `hana-ui-tokens`, exposed as `HanaFonts.sans` and `HanaFonts.mono`.
+- **Apple**: Identical variable TTFs bundled in `HanaUITokens` (`Bundle.module`) and registered automatically via `HanaFonts.register()`. CoreText `kCTFontCascadeListAttribute` cascades `Geist -> Pretendard Variable` to match Web's Latin/Hangul pairing. iOS scales with Dynamic Type (`@ScaledMetric`); macOS preserves exact point sizes.
+
+## Apple Multiplatform (iOS, iPadOS, macOS)
+
+The Apple package targets **native multiplatform SwiftUI (`platforms: [.iOS(.v17), .macOS(.v14)]`)**, not Mac Catalyst.
+
+- **Control Density Default**: `HanaControlSize.platformDefault` resolves to `.sm` (32pt) on macOS and `.md` (40pt) on iOS/iPadOS. Explicit `size` arguments always win.
+- **Input & Feedback**: macOS ships hover states (`stateHover`), keyboard focus rings (`focusRing`), `HKbd` shortcut hints, and `NavigationSplitView`-backed `HAppShell`. iOS ships 44pt minimum touch targets, `scalePressed` (0.97), haptics (`HanaHaptics`), and bottom `HTabBar`.
+- **Platform Isolation**: UIKit/AppKit differences (dynamic color, haptics, pasteboard, CoreText font loading) are isolated inside `HanaUITokens`, keeping all components clean across iOS and macOS.
+
+## Component Naming and Mapping
+
+Prefix web component names with `H` in Compose and SwiftUI. Enum cases keep identical words.
 
 ```kotlin
-// Compose
-HButton(onClick = ::save, variant = HButtonVariant.Outline, size = HSize.Md) { Text("Save") }
+// Android (Compose)
+HButton(
+    onClick = ::save,
+    variant = HButtonVariant.Outline,
+    size = HanaControlSize.Md,
+) {
+    HText("Save")
+}
 ```
 
 ```swift
-// SwiftUI
+// Apple (iOS & macOS SwiftUI)
 HButton("Save", variant: .outline, size: .md, action: save)
 ```
 
-| Web | Compose, SwiftUI | Compose default it replaces | SwiftUI default it replaces |
+| Web | Compose & SwiftUI | Replaces in Compose | Replaces in SwiftUI |
 | --- | --- | --- | --- |
-| Button | HButton | `Button`, `OutlinedButton`, `TextButton` | `Button` default style |
-| IconButton | HIconButton | `IconButton` |  |
-| TextField | HTextField | `TextField`, `OutlinedTextField` | `TextField` |
-| Textarea | HTextarea | `TextField(minLines)` | `TextEditor` |
-| NumberField | HNumberField |  | `Stepper` |
-| SearchField | HSearchField | `SearchBar` | `.searchable` |
-| Select | HSelect | `ExposedDropdownMenuBox` | `Picker` |
-| Checkbox | HCheckbox | `Checkbox` | `Toggle(.checkbox)` |
-| Switch | HSwitch | `Switch` | `Toggle` |
-| RadioGroup | HRadioGroup | `RadioButton` | `Picker(.radioGroup)` |
-| Slider | HSlider | `Slider` | `Slider` |
-| SegmentedControl | HSegmentedControl | `SegmentedButton` | `Picker(.segmented)` |
-| Tabs | HTabs | `TabRow` |  |
-| TabBar | HTabBar | `NavigationBar` | `TabView` |
-| Dialog | HDialog | `AlertDialog` | `.alert` |
-| BottomSheet | HBottomSheet | `ModalBottomSheet` | `.sheet` |
-| Menu | HMenu | `DropdownMenu` | `Menu` |
-| Popover | HPopover | `Popup` | `.popover` |
-| Toast | HToast | `Snackbar` |  |
-| Banner | HBanner |  |  |
-| Card | HCard | `Card` |  |
-| ListRow | HListRow | `ListItem` | `List` default row |
-| Divider | HDivider | `HorizontalDivider` | `Divider` |
-| Avatar | HAvatar |  |  |
-| Badge | HBadge | `Badge` | `.badge` |
-| Tag | HTag | `AssistChip` |  |
-| Progress | HProgress | `LinearProgressIndicator` | `ProgressView(value:)` |
-| Spinner | HSpinner | `CircularProgressIndicator` | `ProgressView()` |
-| Skeleton | HSkeleton |  | `.redacted` |
-| EmptyState | HEmptyState |  | `ContentUnavailableView` |
-| PageHeader | HPageHeader | `TopAppBar` | `.navigationTitle` |
-| Message, PromptInput | HMessage, HPromptInput |  |  |
-| Icon | HIcon | `Icons.*` | `Image(systemName:)` |
+| Button | HButton | `Button`, `OutlinedButton`, `TextButton` | default `Button` |
+| IconButton | HIconButton | `IconButton` | |
+| TextField / Textarea | HTextField / HTextarea | `TextField`, `OutlinedTextField` | `TextField`, `TextEditor` |
+| NumberField / SearchField | HNumberField / HSearchField | `SearchBar` | `Stepper`, `.searchable` |
+| Select / Combobox | HSelect / HCombobox | `ExposedDropdownMenuBox` | `Picker` |
+| Checkbox / Switch / RadioGroup | HCheckbox / HSwitch / HRadioGroup | `Checkbox`, `Switch`, `RadioButton` | `Toggle`, `Picker` |
+| Slider / SegmentedControl | HSlider / HSegmentedControl | `Slider`, `SegmentedButton` | `Slider`, `Picker(.segmented)` |
+| Tabs / TabBar / Sidebar / AppShell | HTabs / HTabBar / HSidebar / HAppShell | `TabRow`, `NavigationBar` | `TabView`, `NavigationSplitView` |
+| Dialog / BottomSheet / Drawer | HDialog / HBottomSheet / HDrawer | `AlertDialog`, `ModalBottomSheet` | `.alert`, `.sheet` |
+| Menu / ContextMenu / Popover | HMenu / HContextMenu / HPopover | `DropdownMenu`, `Popup` | `Menu`, `.popover` |
+| Toast / Banner | HToast / HBanner | `Snackbar` | |
+| Card / ListRow / Divider | HCard / HListRow / HDivider | `Card`, `ListItem`, `HorizontalDivider` | `List`, `Divider` |
+| Avatar / Badge / Tag / StatusDot | HAvatar / HBadge / HTag / HStatusDot | `Badge`, `AssistChip` | `.badge` |
+| Progress / Spinner / Skeleton | HProgress / HSpinner / HSkeleton | `LinearProgressIndicator`, `CircularProgressIndicator` | `ProgressView`, `.redacted` |
+| EmptyState / PageHeader | HEmptyState / HPageHeader | `TopAppBar` | `ContentUnavailableView`, `.navigationTitle` |
+| Conversation / Message / PromptInput / Markdown | HConversation / HMessage / HPromptInput / HMarkdown | | |
+| MediaThumbnail / MediaCard / Lightbox | HMediaThumbnail / HMediaCard / HLightbox | | |
+| BarChart / LineChart / Meter | HBarChart / HLineChart / HMeter | | |
+| Icon / BrandIcon | HIcon / HBrandIcon | `Icons.*` | `Image(systemName:)` |
 
-Components that only make sense on the web (Sidebar, Tooltip, Kbd, CodeBlock, Table) may have no app counterpart. If you build one, use the same name, and never use the same name for a different meaning.
+## Native Lint Guards
 
-Beyond names, match these:
+### Android (`hana-ui-lint` + `detekt-hana.yml`)
 
-- Controlled state: web `value`/`onValueChange` and `open`/`onOpenChange` mean the same as `value`/`onValueChange` in Compose and `Binding` (`value:`, `isOpen:`) in SwiftUI.
-- Slots: `leading`, `trailing`, `action`, `meta`, `title`, and `description` keep the same names as Compose `@Composable` lambdas and SwiftUI `@ViewBuilder`.
-- Long press: `onLongPress` is the same name on all three platforms, and apps give haptic feedback.
-- Reduced motion: the same components stop under web `prefers-reduced-motion`, Android "Remove animations", and iOS `accessibilityReduceMotion`.
+`hana-ui-core` bundles custom Android Lint checks via `lintPublish(project(":lint"))`:
 
-## Android: block with lint
+- `HanaHardcodedColor`: blocks raw `Color(0x...)` literals in app code
+- `HanaHardcodedSpacing`: blocks raw `padding(16.dp)` and `spacedBy(8.dp)` literals
+- `HanaHardcodedFontSize`: blocks raw `fontSize = 14.sp`
+- `HanaRawMaterial`: blocks direct `androidx.compose.material3.*` imports
+- Pair with `packages/ui-compose/lint/config/detekt-hana.yml` for detekt baseline enforcement in CI.
 
-In app modules outside the Hana UI Compose module (`hana-ui-compose`), block direct material3 use and hardcoded colors and spacing. The Hana UI module itself may wrap material3, so exclude it from checks.
+### Apple (`.swiftlint.yml` + `hana-swift-audit`)
 
-### detekt
+- `packages/ui-apple/Lint/.swiftlint.yml`: blocks raw `Color(red:/hex:)`, system colors (`.red`, `.blue`), raw `.font(.system(size:))`, numeric `.padding(16)`, and raw SwiftUI controls (`Toggle`, `Picker`, `Slider`, `Stepper`, `ProgressView`, `TextEditor`).
+- `packages/ui-apple/Lint/hana-swift-audit.mjs`: baseline-capable CLI (`--baseline`, `--write`, `--max`, `--json`) mirroring Web's `hana-ui-audit`.
 
-The built-in rules `ForbiddenImport` and `ForbiddenMethodCall` block most of it.
+## Related
 
-```yaml
-# config/detekt/hana.yml (app module)
-style:
-  ForbiddenImport:
-    active: true
-    excludes: ['**/hana-ui-compose/**']
-    imports:
-      - value: 'androidx.compose.material3.*'
-        reason: 'Use Hana UI components (HButton, HTextField, HDialog, and so on)'
-      - value: 'androidx.compose.material.*'
-        reason: 'Use Hana UI components'
-      - value: 'androidx.compose.material.icons.*'
-        reason: 'Use HIcon'
-  ForbiddenMethodCall:
-    active: true
-    excludes: ['**/hana-ui-compose/**']
-    methods:
-      - value: 'androidx.compose.ui.graphics.Color(kotlin.Long)'
-        reason: 'Use HanaTheme.color.* tokens'
-      - value: 'androidx.compose.ui.graphics.Color(kotlin.Int, kotlin.Int, kotlin.Int, kotlin.Int)'
-        reason: 'Use HanaTheme.color.* tokens'
-```
-
-`ForbiddenMethodCall` needs type resolution, so run it with the `detektMain` task.
-
-### Android Lint custom rules
-
-Block what detekt struggles to catch (for example, spacing with a hardcoded dp number like `Modifier.padding(16.dp)`) with an Android Lint `Detector`.
-
-```kotlin
-class HanaHardcodedSpacingDetector : Detector(), SourceCodeScanner {
-    override fun getApplicableMethodNames() = listOf("padding", "spacedBy", "size")
-
-    override fun visitMethodCall(context: JavaContext, node: UCallExpression, method: PsiMethod) {
-        if (!context.evaluator.isMemberInClass(method, "androidx.compose.foundation.layout.PaddingKt") &&
-            !context.evaluator.isMemberInClass(method, "androidx.compose.foundation.layout.Arrangement")) return
-        if (context.file.path.contains("hana-ui-compose")) return
-        node.valueArguments.filter { it.asSourceString().matches(Regex("""\d+(\.\d+)?\.dp""")) }.forEach {
-            context.report(ISSUE, it, context.getLocation(it), "Use HanaTheme.space.* tokens for spacing")
-        }
-    }
-
-    companion object {
-        val ISSUE = Issue.create(
-            id = "HanaHardcodedSpacing",
-            briefDescription = "Hardcoded spacing",
-            explanation = "Use the Hana UI spacing tokens (HanaTheme.space).",
-            category = Category.CORRECTNESS, priority = 6, severity = Severity.ERROR,
-            implementation = Implementation(HanaHardcodedSpacingDetector::class.java, Scope.JAVA_FILE_SCOPE),
-        )
-    }
-}
-```
-
-In CI, run `./gradlew detekt lint` on every PR. Like the web's `hana-ui-audit`, compare the violation count from the detekt SARIF against a baseline (`detekt-baseline.xml`) so it doesn't grow.
-
-## iOS: block with SwiftLint
-
-Use SwiftLint `custom_rules` to block hardcoded colors, fonts, and spacing and direct use of SwiftUI default components. Exclude the Hana UI Swift package (`HanaUI/`).
-
-```yaml
-# .swiftlint.yml
-excluded:
-  - HanaUI
-custom_rules:
-  hana_no_raw_color:
-    name: 'Hana: direct color'
-    regex: '(Color|UIColor)\s*\(\s*(red|hue|white|displayP3|\.sRGB|\.displayP3)\s*:|#colorLiteral|Color\(hex:'
-    message: 'Use HanaTheme.color.* tokens'
-    severity: error
-  hana_no_system_color:
-    name: 'Hana: direct system color'
-    regex: '\.(foregroundColor|foregroundStyle|background|tint|fill|stroke)\(\s*(Color)?\.(red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|gray|black|white)\b'
-    message: 'Use HanaTheme.color.* tokens'
-    severity: error
-  hana_no_raw_font:
-    name: 'Hana: direct font size'
-    regex: '\.font\(\s*\.system\(\s*size:'
-    message: 'Use HText and HanaTheme.font.* tokens'
-    severity: warning
-  hana_no_raw_spacing:
-    name: 'Hana: direct spacing'
-    regex: '\.padding\(\s*(\.\w+\s*,\s*)?\d+(\.\d+)?\s*\)|spacing:\s*\d+'
-    message: 'Use HanaTheme.space.* tokens'
-    severity: warning
-  hana_no_system_controls:
-    name: 'Hana: SwiftUI default components'
-    regex: '^\s*(Toggle|Picker|Slider|Stepper|ProgressView|TextEditor)\s*\('
-    message: 'Use HSwitch, HSelect, HSlider, HNumberField, HProgress, HTextarea'
-    severity: error
-```
-
-## Order
-
-1. Finish the web components and docs first (the current stage).
-2. Move `tokens.css` to the DTCG source and regenerate the CSS from it. The resulting CSS must be identical.
-3. Generate the Kotlin and Swift tokens from the same source and build the `hana-ui-compose` and `HanaUI` packages.
-4. Turn on the detekt, Android Lint, and SwiftLint guards in app modules (from warn to error, as on the web).
-5. For each component, put the docs for all three platforms side by side on one page.
-
-## Related docs
-
-- [Adopting in your app](./adoption.md)
-- [API conventions](../../ui-react/CONVENTIONS.md)
+- [Adoption](./adoption.md)
+- [Lint Rules](./lint-rules.md)
+- [AI Coding Rules](./AGENTS.md)
+- [API Conventions](../../ui-react/CONVENTIONS.md)

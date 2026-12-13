@@ -150,7 +150,35 @@ JSON 형식:
 }
 ```
 
+## 네이티브 린트 규칙 (Android · Apple)
+
+웹 `@dokdo2013/hana-ui-eslint`과 동일한 원칙을 Android와 Apple 앱에도 강제합니다.
+
+### Android (`hana-ui-lint` · `detekt-hana.yml`)
+
+| 규칙 ID | 심각도 | 막는 것 | 대체 |
+| --- | --- | --- | --- |
+| `HanaHardcodedColor` | error | `Color(0x...)`, `Color(r, g, b)` 직접 생성 | `HanaTheme.color.*` |
+| `HanaHardcodedSpacing` | error | `padding(16.dp)`, `spacedBy(8.dp)` 숫자 리터럴 | `HanaTheme.space.*` |
+| `HanaHardcodedFontSize` | error | `fontSize = 14.sp` 직접 지정 | `HanaTheme.typography.*`, `HText` |
+| `HanaRawMaterial` | error | `androidx.compose.material3.*`, `material.icons.*` import | `com.dokdo2013.hana.ui.*` |
+
+### Apple (`.swiftlint.yml` · `hana-swift-audit`)
+
+| 규칙 ID | 심각도 | 막는 것 | 대체 |
+| --- | --- | --- | --- |
+| `hana_no_raw_color` | error | `Color(red:/hue:/hex:)`, `UIColor(...)`, `#colorLiteral` | `theme.color.*` |
+| `hana_no_system_color` | error | `.foregroundStyle(.red)` 등 시스템 기본 색 직접 사용 | `theme.color.*` |
+| `hana_no_raw_font` | warning | `.font(.system(size: ...))` 직접 지정 | `HText`, `.hanaText(...)` |
+| `hana_no_raw_spacing` | warning | `.padding(16)`, `spacing: 12` 숫자 리터럴 | `HanaTheme.space.*` |
+| `hana_no_system_controls` | error | `Toggle(`, `Picker(`, `Slider(`, `Stepper(`, `ProgressView(`, `TextEditor(` | `HSwitch`, `HSelect`, `HSlider`, `HNumberField`, `HProgress`, `HTextarea` |
+
+```bash
+node packages/ui-apple/Lint/hana-swift-audit.mjs Sources --baseline .hana-swift-audit.json
+```
+
 ## 관련 문서
 
 - [앱에 적용하기](./adoption.md)
+- [멀티 플랫폼](./multi-platform.md)
 - [AI 작업 규칙](./AGENTS.md)

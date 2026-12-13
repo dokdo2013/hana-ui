@@ -1,4 +1,4 @@
-<!-- translated-from: packages/ui/guidelines/AGENTS.md sha1:3b3d19b5bd8b -->
+<!-- translated-from: packages/ui/guidelines/AGENTS.md sha1:6ee71b79e687 -->
 # AI working rules
 
 These are the rules AI follows when it writes UI code in an app. Point your app repository's `AGENTS.md` or `CLAUDE.md` at this file (or at `/llms.txt` at the root of the docs site). The same rules apply to humans.
@@ -74,8 +74,9 @@ Text, buttons and tags over an image use the same dark glass whether the image i
 
 ## Check before you finish
 
-- `pnpm eslint .` passes with no `@hana/*` violations.
-- The violation count from `pnpm hana-ui-audit src` has not grown.
+- **Web**: `pnpm eslint .` passes with no `@hana/*` violations and `pnpm hana-ui-audit src` has not grown.
+- **Android (Compose)**: use only `HanaTheme.color/space/radius/typography` and `H*` components, with no direct `androidx.compose.material3.*`, `Color(0x...)`, or numeric `.dp`/`.sp`; `./gradlew lint detekt` passes.
+- **Apple (iOS / macOS SwiftUI)**: use only `@Environment(\.hanaTheme)` and `H*` components, with no `Color(red:/hex:)`, system colors (`.blue`, `.red`), `.font(.system(size:))`, or raw controls (`Toggle`, `Picker`, `Slider`, `TextEditor`); `hana-swift-audit` has not grown.
 - The screen uses token colors in both light and dark (this holds automatically if there are no hardcoded colors).
 
 ## Reference docs

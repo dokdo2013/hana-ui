@@ -1,4 +1,4 @@
-<!-- translated-from: packages/ui/guidelines/lint-rules.md sha1:14b5d50d5b93 -->
+<!-- translated-from: packages/ui/guidelines/lint-rules.md sha1:56055174e8da -->
 # Lint rules
 
 `@dokdo2013/hana-ui-eslint` is an ESLint 9+ flat config plugin that keeps an app on Hana UI components and semantic tokens only. It includes six rules, two config presets (`recommended` and `strict`), and the `hana-ui-audit` CLI that counts violations.
@@ -151,7 +151,35 @@ JSON shape:
 }
 ```
 
+## Native Lint Rules (Android & Apple)
+
+The same guardrails as `@dokdo2013/hana-ui-eslint` apply to Android and Apple apps.
+
+### Android (`hana-ui-lint` & `detekt-hana.yml`)
+
+| Rule ID | Severity | Blocks | Replacement |
+| --- | --- | --- | --- |
+| `HanaHardcodedColor` | error | Direct `Color(0x...)`, `Color(r, g, b)` | `HanaTheme.color.*` |
+| `HanaHardcodedSpacing` | error | Numeric `padding(16.dp)`, `spacedBy(8.dp)` | `HanaTheme.space.*` |
+| `HanaHardcodedFontSize` | error | Direct `fontSize = 14.sp` | `HanaTheme.typography.*`, `HText` |
+| `HanaRawMaterial` | error | Direct `androidx.compose.material3.*`, `material.icons.*` | `com.dokdo2013.hana.ui.*` |
+
+### Apple (`.swiftlint.yml` & `hana-swift-audit`)
+
+| Rule ID | Severity | Blocks | Replacement |
+| --- | --- | --- | --- |
+| `hana_no_raw_color` | error | `Color(red:/hue:/hex:)`, `UIColor(...)`, `#colorLiteral` | `theme.color.*` |
+| `hana_no_system_color` | error | Direct system colors (`.foregroundStyle(.red)`) | `theme.color.*` |
+| `hana_no_raw_font` | warning | Direct `.font(.system(size: ...))` | `HText`, `.hanaText(...)` |
+| `hana_no_raw_spacing` | warning | Numeric `.padding(16)`, `spacing: 12` | `HanaTheme.space.*` |
+| `hana_no_system_controls` | error | `Toggle(`, `Picker(`, `Slider(`, `Stepper(`, `ProgressView(`, `TextEditor(` | `HSwitch`, `HSelect`, `HSlider`, `HNumberField`, `HProgress`, `HTextarea` |
+
+```bash
+node packages/ui-apple/Lint/hana-swift-audit.mjs Sources --baseline .hana-swift-audit.json
+```
+
 ## Related docs
 
 - [Adopting in your app](./adoption.md)
+- [Multi-platform](./multi-platform.md)
 - [AI working rules](./AGENTS.md)
