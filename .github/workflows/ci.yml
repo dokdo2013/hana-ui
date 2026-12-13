@@ -25,9 +25,11 @@ jobs:
         run: pnpm --filter @dokdo2013/hana-ui-eslint test
       - name: llms.txt 확인
         run: test -s apps/docs/dist/llms.txt
-      # 토큰 원본(packages/ui/tokens)을 고치고 생성물을 커밋하지 않았으면 실패
-      - name: tokens.css matches the DTCG source
-        run: git diff --exit-code -- packages/ui/css/tokens.css
+      # 토큰·아이콘 원본을 고치고 생성물을 커밋하지 않았으면 실패
+      - name: generated outputs match sources
+        run: |
+          node scripts/gen-component-manifest.mjs
+          git diff --exit-code -- packages/ui/css/tokens.css packages/ui/specs/components.json packages/ui-compose/tokens/src/main/kotlin/com/dokdo2013/hana/ui/tokens/HanaTokensGenerated.kt packages/ui-apple/Sources/HanaUITokens/Generated/HanaTokensGenerated.swift
       - name: generated native outputs exist
         run: |
           test -s packages/ui/dist/compose/HanaTokens.kt
@@ -42,3 +44,36 @@ jobs:
           python3 -m venv /tmp/hana-brand-audit-${{ github.run_id }}
           /tmp/hana-brand-audit-${{ github.run_id }}/bin/pip install cairosvg Pillow
           /tmp/hana-brand-audit-${{ github.run_id }}/bin/python scripts/audit-brands-round2.py
+
+  android:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build & test Android Compose modules
+        working-directory: packages/ui-compose
+        run: ./gradlew testDebugUnitTest assembleDebug
+
+  apple:
+    runs-on: macos-15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test SwiftPM on macOS
+        run: swift test
+      - name: Build SwiftPM for iOS device SDK (iphoneos)
+        run: |
+          for scheme in HanaUITokens HanaUIIcons HanaUIBrandIcons; do
+            xcodebuild build \
+              -scheme "$scheme" \
+              -destination 'generic/platform=iOS' \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO
+          done

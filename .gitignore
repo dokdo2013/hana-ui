@@ -4,3 +4,8 @@ dist
 node_modules
 packages/ui-react/src/index.ts
 packages/ui-react/styles.css
+.build
+.swiftpm
+packages/ui-compose/.gradle
+packages/ui-compose/**/build
+packages/ui-compose/local.properties

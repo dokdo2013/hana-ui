@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 생성 파일: packages/ui/scripts/build-icons.mjs -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="52.172" android:viewportHeight="52.172">
+    <group android:translateX="2.086" android:translateY="2.086">
+        <path android:pathData="M0 0h48v48H0z" android:fillColor="#FFED1C24"/>
+        <path android:pathData="m12.5 10.6 8.8 4.7 9-4.7v15.3h7v11.4H12.5z" android:fillColor="#FFFFFFFF"/>
+        <path android:pathData="M16.5 23h3v3h-3zm7 0h3v3h-3zm10.8 2.9h3v3h-3zM31.8 33h5.6v1.3h-5.6z" android:fillColor="#FF000000"/>
+    </group>
+</vector>
