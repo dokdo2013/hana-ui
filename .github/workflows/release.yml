@@ -1,6 +1,6 @@
 name: release
 # Publishes the three packages to npm when a v* tag is pushed (or by hand).
-# Auth: NPM_TOKEN (granular publish token). Provenance is signed through GitHub OIDC.
+# Auth: npm trusted publishing (GitHub OIDC, no token). Provenance is signed through the same OIDC identity.
 on:
   push:
     tags: ['v*']
@@ -38,13 +38,7 @@ jobs:
           for p in ui ui-react eslint-plugin; do
             test "$(node -p "require('./packages/$p/package.json').version")" = "$v"
           done
-      - name: Who am I (auth check)
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm whoami
       - name: Publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           dry="${{ github.event.inputs.dry_run == 'true' && '--dry-run' || '' }}"
           for t in .tarballs/dokdo2013-hana-ui-[0-9]*.tgz .tarballs/dokdo2013-hana-ui-react-*.tgz .tarballs/dokdo2013-hana-ui-eslint-*.tgz; do
