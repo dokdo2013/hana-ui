@@ -101,6 +101,39 @@ class HanaCoreTest {
         assertEquals(-7.25, parseHNumberDraft("\u22127,25")!!, 0.0001)
         assertEquals(100.0, parseHNumberDraft("150", min = 0.0, max = 100.0)!!, 0.0001)
         assertEquals(0.0, parseHNumberDraft("-20", min = 0.0, max = 100.0)!!, 0.0001)
+
+        // Locale-specific DecimalFormatSymbols parsing
+        assertEquals(1234.0, parseHNumberDraft("1,234", locale = Locale.US)!!, 0.0001)
+        assertEquals(1234567.0, parseHNumberDraft("1,234,567", locale = Locale.US)!!, 0.0001)
+        assertEquals(1234.56, parseHNumberDraft("1,234.56", locale = Locale.US)!!, 0.0001)
+        assertEquals(1.25, parseHNumberDraft("1,25", locale = Locale.GERMANY)!!, 0.0001)
+        assertEquals(1.234, parseHNumberDraft("1,234", locale = Locale.GERMANY)!!, 0.0001)
+        assertEquals(1234.0, parseHNumberDraft("1.234", locale = Locale.GERMANY)!!, 0.0001)
+        assertEquals(1234.56, parseHNumberDraft("1.234,56", locale = Locale.GERMANY)!!, 0.0001)
+
+        val previousLocale = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.US)
+            assertEquals(1234.0, parseHNumberDraft("1,234")!!, 0.0001)
+            Locale.setDefault(Locale.GERMANY)
+            assertEquals(1.25, parseHNumberDraft("1,25")!!, 0.0001)
+        } finally {
+            Locale.setDefault(previousLocale)
+        }
+
+        // Blur without typing (didEdit = false) or disabled must never rewrite unrounded values
+        assertNull(resolveHNumberCommit(draftText = "1", didEdit = false, enabled = true))
+        assertNull(resolveHNumberCommit(draftText = "42", didEdit = true, enabled = false))
+        assertEquals(
+            1000.0,
+            resolveHNumberCommit(draftText = "1,234", didEdit = true, enabled = true, max = 1000.0, locale = Locale.US)!!,
+            0.0001,
+        )
+        assertEquals(
+            1.25,
+            resolveHNumberCommit(draftText = "1,25", didEdit = true, enabled = true, locale = Locale.GERMANY)!!,
+            0.0001,
+        )
     }
 
     @Test
@@ -127,6 +160,16 @@ class HanaCoreTest {
         assertEquals(3f, snapSliderValue(2.8f, 1f..5f, step = 2f), 0.0001f)
         assertEquals(13f, snapSliderValue(12.2f, 10f..20f, step = 3f), 0.0001f)
         assertEquals(10f, snapSliderValue(Float.NaN, 10f..20f, step = 2f), 0.0001f)
+        // Step snap reaches maxValue on non-divisible ranges like 0..10 step 3
+        assertEquals(10f, snapSliderValue(10f, 0f..10f, step = 3f), 0.0001f)
+        assertEquals(10f, snapSliderValue(9.995f, 0f..10f, step = 3f), 0.0001f)
+        assertEquals(10f, snapSliderValue(9.6f, 0f..10f, step = 3f), 0.0001f)
+        assertEquals(9f, snapSliderValue(9.4f, 0f..10f, step = 3f), 0.0001f)
+        assertEquals(
+            10f,
+            sliderValueFromX(90f, widthPx = 100f, thumbRadiusPx = 10f, range = 0f..10f, step = 3f),
+            0.0001f,
+        )
     }
 
     @Test
@@ -150,6 +193,15 @@ class HanaCoreTest {
         )
         assertEquals(60f..60f, clampedStart)
 
+        val snappedEndToMax = updateSliderRange(
+            activeThumb = HSliderThumb.End,
+            targetValue = 9.995f,
+            currentRange = 0f..9f,
+            valueRange = 0f..10f,
+            step = 3f,
+        )
+        assertEquals(0f..10f, snappedEndToMax)
+
         val previousLocale = Locale.getDefault()
         try {
             Locale.setDefault(Locale.FRANCE)
@@ -168,6 +220,8 @@ class HanaCoreTest {
         assertEquals("취소", ko.cancel)
         assertEquals("확인", ko.confirm)
         assertEquals("데이터 없음", ko.noData)
+        assertEquals("최솟값", ko.minimum)
+        assertEquals("최댓값", ko.maximum)
 
         val en = HanaStrings.forLocale(Locale.US)
         assertEquals("Back", en.back)
@@ -175,6 +229,8 @@ class HanaCoreTest {
         assertEquals("Cancel", en.cancel)
         assertEquals("Confirm", en.confirm)
         assertEquals("No data", en.noData)
+        assertEquals("Minimum", en.minimum)
+        assertEquals("Maximum", en.maximum)
     }
 
     @Test

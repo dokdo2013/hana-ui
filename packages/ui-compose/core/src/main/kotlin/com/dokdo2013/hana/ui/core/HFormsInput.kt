@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -38,6 +39,8 @@ import com.dokdo2013.hana.ui.icons.HIcon
 import com.dokdo2013.hana.ui.icons.HIconName
 import com.dokdo2013.hana.ui.tokens.HanaControlSize
 import com.dokdo2013.hana.ui.tokens.HanaTheme
+import java.text.DecimalFormatSymbols
+import java.util.Locale
 
 @Composable
 fun HField(
@@ -346,18 +349,46 @@ fun clampHNumber(
 }
 
 /**
- * Normalizes locale-friendly numeric drafts (decimal comma, grouping separators, Unicode minus)
- * and parses finite values clamped to [min]..[max]. Returns null for incomplete drafts like `""` or `"-"`.
+ * Normalizes locale-friendly numeric drafts (decimal/grouping separators via [DecimalFormatSymbols],
+ * Unicode minus) and parses finite values clamped to [min]..[max].
+ * Returns null for incomplete drafts like `""` or `"-"`.
  */
 fun parseHNumberDraft(
     raw: String,
     min: Double? = null,
     max: Double? = null,
+    locale: Locale = Locale.getDefault(),
 ): Double? {
-    val trimmed = raw.trim().replace('\u2212', '-')
+    val symbols = DecimalFormatSymbols.getInstance(locale)
+    val decSep = symbols.decimalSeparator
+    val grpSep = symbols.groupingSeparator
+    val minusSign = symbols.minusSign
+
+    var trimmed = raw.trim().replace('\u2212', '-')
+    if (minusSign != '-') {
+        trimmed = trimmed.replace(minusSign, '-')
+    }
     if (trimmed.isEmpty()) return null
+
+    if (grpSep != '.' && grpSep != ',') {
+        val grpRegex = if (grpSep.isWhitespace()) {
+            Regex("""^[+-]?\d{1,3}(?:[\s\u00A0\u202F]\d{3})+(?:[${Regex.escape(decSep.toString())}.]\d*)?$""")
+        } else {
+            Regex("""^[+-]?\d{1,3}(?:${Regex.escape(grpSep.toString())}\d{3})+(?:[${Regex.escape(decSep.toString())}.]\d*)?$""")
+        }
+        if (grpRegex.matches(trimmed)) {
+            trimmed = if (grpSep.isWhitespace()) {
+                trimmed.replace(Regex("""[\s\u00A0\u202F]"""), "")
+            } else {
+                trimmed.replace(grpSep.toString(), "")
+            }
+        }
+    }
+
     val hasComma = ',' in trimmed
     val hasDot = '.' in trimmed
+    val groupingPattern = Regex("""^[+-]?\d{1,3}(?:${Regex.escape(grpSep.toString())}\d{3})+$""")
+
     val normalized = when {
         hasComma && hasDot -> {
             if (trimmed.lastIndexOf(',') > trimmed.lastIndexOf('.')) {
@@ -367,19 +398,47 @@ fun parseHNumberDraft(
             }
         }
         hasComma -> {
-            if (trimmed.count { it == ',' } == 1) {
-                trimmed.replace(',', '.')
-            } else {
-                trimmed.replace(",", "")
+            when {
+                decSep == ',' -> if (trimmed.count { it == ',' } == 1) trimmed.replace(',', '.') else return null
+                grpSep == ',' && groupingPattern.matches(trimmed) -> trimmed.replace(",", "")
+                trimmed.count { it == ',' } == 1 -> trimmed.replace(',', '.')
+                else -> return null
             }
         }
-        else -> trimmed
+        hasDot -> {
+            when {
+                decSep == '.' -> if (trimmed.count { it == '.' } == 1) trimmed else return null
+                grpSep == '.' && groupingPattern.matches(trimmed) -> trimmed.replace(".", "")
+                trimmed.count { it == '.' } == 1 -> trimmed
+                else -> return null
+            }
+        }
+        else -> {
+            if (decSep != '.' && decSep != ',' && decSep in trimmed) {
+                if (trimmed.count { it == decSep } == 1) trimmed.replace(decSep, '.') else return null
+            } else {
+                trimmed
+            }
+        }
     }
     val last = normalized.lastOrNull() ?: return null
     if (last == 'f' || last == 'F' || last == 'd' || last == 'D') return null
     val parsed = normalized.toDoubleOrNull() ?: return null
     if (!parsed.isFinite()) return null
     return clampHNumber(parsed, min, max)
+}
+
+/** Resolves the committed value for [HNumberField], returning null when disabled or unedited. */
+internal fun resolveHNumberCommit(
+    draftText: String,
+    didEdit: Boolean,
+    enabled: Boolean,
+    min: Double? = null,
+    max: Double? = null,
+    locale: Locale = Locale.getDefault(),
+): Double? {
+    if (!enabled || !didEdit) return null
+    return parseHNumberDraft(draftText, min, max, locale)
 }
 
 /** Pure clamp + step arithmetic for [HNumberField]. */
@@ -428,20 +487,37 @@ fun HNumberField(
     val border = HanaTheme.border
     val strings = LocalHanaStrings.current
     val focusManager = LocalFocusManager.current
+    val locales = LocalConfiguration.current.locales
+    val activeLocale = if (!locales.isEmpty) locales[0] else Locale.getDefault()
     val shape = RoundedCornerShape(size.cornerRadius)
 
     var focused by remember { mutableStateOf(false) }
     var committedOnDone by remember { mutableStateOf(false) }
+    var didEdit by remember { mutableStateOf(false) }
     var draftText by remember { mutableStateOf(formatValue(value)) }
 
     LaunchedEffect(value, focused) {
         if (!focused) {
             draftText = formatValue(value)
+            didEdit = false
         }
     }
 
     fun commitDraft() {
-        val parsed = parseHNumberDraft(draftText, min, max)
+        val wasEdited = didEdit
+        didEdit = false
+        if (!enabled || !wasEdited) {
+            draftText = formatValue(value)
+            return
+        }
+        val parsed = resolveHNumberCommit(
+            draftText = draftText,
+            didEdit = true,
+            enabled = enabled,
+            min = min,
+            max = max,
+            locale = activeLocale,
+        )
         if (parsed != null) {
             if (parsed != value) {
                 onValueChange(parsed)
@@ -453,7 +529,7 @@ fun HNumberField(
         }
     }
 
-    val effectiveValue = parseHNumberDraft(draftText, min, max) ?: value
+    val effectiveValue = if (didEdit) parseHNumberDraft(draftText, min, max, activeLocale) ?: value else value
     val canDecrement = enabled && (min == null || effectiveValue > min)
     val canIncrement = enabled && (max == null || effectiveValue < max)
 
@@ -487,8 +563,9 @@ fun HNumberField(
                 icon = HIconName.Remove,
                 contentDescription = strings.decrease,
                 onClick = {
-                    val base = parseHNumberDraft(draftText, min, max) ?: value
+                    val base = if (didEdit) parseHNumberDraft(draftText, min, max, activeLocale) ?: value else value
                     val next = clampAndStepHNumber(base, -1, step, min, max)
+                    didEdit = false
                     onValueChange(next)
                     onValueCommitted?.invoke(next)
                     draftText = formatValue(next)
@@ -501,11 +578,14 @@ fun HNumberField(
                 BasicTextField(
                     value = draftText,
                     onValueChange = { raw ->
-                        draftText = raw
-                        committedOnDone = false
-                        parseHNumberDraft(raw, min, max)?.let { parsed ->
-                            if (parsed != value) {
-                                onValueChange(parsed)
+                        if (raw != draftText) {
+                            didEdit = true
+                            draftText = raw
+                            committedOnDone = false
+                            parseHNumberDraft(raw, min, max, activeLocale)?.let { parsed ->
+                                if (parsed != value) {
+                                    onValueChange(parsed)
+                                }
                             }
                         }
                     },
@@ -534,6 +614,7 @@ fun HNumberField(
                             val nowFocused = state.isFocused
                             if (!focused && nowFocused) {
                                 committedOnDone = false
+                                didEdit = false
                             } else if (focused && !nowFocused) {
                                 if (!committedOnDone) {
                                     commitDraft()
@@ -556,8 +637,9 @@ fun HNumberField(
                 icon = HIconName.Add,
                 contentDescription = strings.increase,
                 onClick = {
-                    val base = parseHNumberDraft(draftText, min, max) ?: value
+                    val base = if (didEdit) parseHNumberDraft(draftText, min, max, activeLocale) ?: value else value
                     val next = clampAndStepHNumber(base, 1, step, min, max)
+                    didEdit = false
                     onValueChange(next)
                     onValueCommitted?.invoke(next)
                     draftText = formatValue(next)
