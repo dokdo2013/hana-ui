@@ -195,13 +195,14 @@ jobs:
               exit 1
             fi
             swift build
-            if test -d .build/debug/HanaUIBrandIcons.build; then
-              echo "ERROR: HanaUIBrandIcons.build must not be compiled for ChatOnlyConsumer"
+            if find .build -path '*HanaUIBrandIcons.build/*.o' | grep -q .; then
+              echo "ERROR: HanaUIBrandIcons object files must not be compiled for ChatOnlyConsumer"
+              find .build -path '*HanaUIBrandIcons.build/*.o'
               exit 1
             fi
-            if find .build -name 'HanaUIBrandIcons.swiftmodule' | grep -q .; then
-              echo "ERROR: HanaUIBrandIcons.swiftmodule must not be compiled for ChatOnlyConsumer"
-              find .build -name 'HanaUIBrandIcons.swiftmodule'
+            if find .build -name 'HanaUIBrandIcons.swiftmodule' -o -name '*HanaUIBrandIcons.bundle' | grep -q .; then
+              echo "ERROR: HanaUIBrandIcons module/bundle must not be built for ChatOnlyConsumer"
+              find .build -name 'HanaUIBrandIcons.swiftmodule' -o -name '*HanaUIBrandIcons.bundle'
               exit 1
             fi
           )
@@ -277,7 +278,14 @@ jobs:
               }
           }
           EOF
-          (cd /tmp/hana-full-consumer && swift build)
+          (
+            cd /tmp/hana-full-consumer
+            swift build
+            if ! find .build -name 'HanaUIBrandIcons.swiftmodule' | grep -q .; then
+              echo "ERROR: FullConsumer should have compiled HanaUIBrandIcons.swiftmodule"
+              exit 1
+            fi
+          )
       - name: Build SwiftPM for iOS device SDK (iphoneos)
         run: |
           for scheme in HanaUITokens HanaUIIcons HanaUIBrandIcons HanaUICore HanaUIChat HanaUIMedia HanaUICharts HanaUI; do
