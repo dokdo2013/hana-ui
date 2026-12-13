@@ -1,10 +1,83 @@
+import Foundation
 import SwiftUI
 import HanaUITokens
 import HanaUIIcons
 
+/// Pure math, clamping, formatting, and locale-aware parsing helpers for HNumberField.
+public enum HNumberFieldMath {
+    public static func clamp(_ value: Double, in range: ClosedRange<Double>?) -> Double {
+        guard value.isFinite else {
+            return range?.lowerBound ?? 0
+        }
+        guard let range else { return value }
+        return min(range.upperBound, max(range.lowerBound, value))
+    }
+
+    public static func stepValue(_ value: Double, delta: Double, in range: ClosedRange<Double>?) -> Double {
+        let base = value.isFinite ? value : (range?.lowerBound ?? 0)
+        return clamp(base + delta, in: range)
+    }
+
+    public static func parse(_ text: String, locale: Locale = .current) -> Double? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+
+        let lower = trimmed.lowercased()
+        if lower == "nan" || lower == "inf" || lower == "-inf" || lower == "+inf"
+            || lower == "infinity" || lower == "-infinity" || lower == "+infinity" {
+            return nil
+        }
+
+        let formatter = NumberFormatter()
+        formatter.locale = locale
+        formatter.numberStyle = .decimal
+        formatter.isLenient = false
+        if let number = formatter.number(from: trimmed) {
+            let parsed = number.doubleValue
+            if parsed.isFinite { return parsed }
+        }
+
+        let sep = locale.decimalSeparator ?? "."
+        if sep != ".", trimmed.contains(sep) {
+            let normalized = trimmed.replacingOccurrences(of: sep, with: ".")
+            if let parsed = Double(normalized), parsed.isFinite {
+                return parsed
+            }
+        }
+
+        if let parsed = Double(trimmed), parsed.isFinite {
+            return parsed
+        }
+
+        if !trimmed.contains("."), trimmed.filter({ $0 == "," }).count == 1 {
+            let commaNormalized = trimmed.replacingOccurrences(of: ",", with: ".")
+            if let parsed = Double(commaNormalized), parsed.isFinite {
+                return parsed
+            }
+        }
+
+        return nil
+    }
+
+    public static func format(_ value: Double, fractionDigits: Int, locale: Locale = .current) -> String {
+        let digits = max(0, fractionDigits)
+        let safe = value.isFinite ? value : 0
+        let formatter = NumberFormatter()
+        formatter.locale = locale
+        formatter.numberStyle = .decimal
+        formatter.usesGroupingSeparator = false
+        formatter.minimumFractionDigits = digits
+        formatter.maximumFractionDigits = digits
+        return formatter.string(from: NSNumber(value: safe)) ?? String(format: "%.\(digits)f", safe)
+    }
+}
+
 /// Numeric stepper input replacing SwiftUI Stepper with clamping, formatting, and direct keyboard input.
 public struct HNumberField: View {
     @Environment(\.hanaTheme) private var theme
+    @Environment(\.hanaStrings) private var strings
+    @Environment(\.isEnabled) private var envEnabled
+    @Environment(\.locale) private var locale
 
     @Binding private var value: Double
     private let label: String?
@@ -16,6 +89,7 @@ public struct HNumberField: View {
     private let unit: String?
     private let size: HanaControlSize?
     private let isDisabled: Bool
+    private let onValueCommitted: ((Double) -> Void)?
 
     @State private var draftText: String = ""
     @FocusState private var isFocused: Bool
@@ -30,7 +104,8 @@ public struct HNumberField: View {
         fractionDigits: Int = 0,
         unit: String? = nil,
         size: HanaControlSize? = nil,
-        disabled: Bool = false
+        disabled: Bool = false,
+        onValueCommitted: ((Double) -> Void)? = nil
     ) {
         self._value = value
         self.label = label
@@ -42,29 +117,37 @@ public struct HNumberField: View {
         self.unit = unit
         self.size = size
         self.isDisabled = disabled
+        self.onValueCommitted = onValueCommitted
     }
 
     private var effectiveSize: HanaControlSize {
         size ?? theme.defaultControlSize
     }
 
-    private func clamp(_ v: Double) -> Double {
-        guard let range else { return v }
-        return min(range.upperBound, max(range.lowerBound, v))
+    private var effectivelyDisabled: Bool {
+        isDisabled || !envEnabled
     }
 
     private func formatted(_ v: Double) -> String {
-        String(format: "%.\(fractionDigits)f", v)
+        HNumberFieldMath.format(v, fractionDigits: fractionDigits, locale: locale)
+    }
+
+    private var accessibilityValueText: String {
+        let numText = formatted(value)
+        if let unit, !unit.isEmpty {
+            return "\(numText) \(unit)"
+        }
+        return numText
     }
 
     private var canDecrement: Bool {
-        guard !isDisabled else { return false }
+        guard !effectivelyDisabled else { return false }
         if let range { return value > range.lowerBound }
         return true
     }
 
     private var canIncrement: Bool {
-        guard !isDisabled else { return false }
+        guard !effectivelyDisabled else { return false }
         if let range { return value < range.upperBound }
         return true
     }
@@ -74,9 +157,7 @@ public struct HNumberField: View {
         HField(label: label, description: description, error: error) {
             HStack(spacing: 0) {
                 Button {
-                    HanaHaptics.selection()
-                    value = clamp(value - step)
-                    draftText = formatted(value)
+                    applyStep(-step)
                 } label: {
                     HIcon(.remove, size: .sm, color: canDecrement ? theme.color.textPrimary : theme.color.textDisabled)
                         .frame(width: effectiveSize.height, height: effectiveSize.height)
@@ -84,7 +165,7 @@ public struct HNumberField: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(!canDecrement)
-                .accessibilityLabel("Decrease")
+                .accessibilityLabel(strings.decrease)
 
                 HDivider(orientation: .vertical)
                     .frame(height: effectiveSize.height * 0.6)
@@ -95,6 +176,7 @@ public struct HNumberField: View {
                         .multilineTextAlignment(.center)
                         .hanaText(effectiveSize.textStyle, tabular: true)
                         .foregroundStyle(theme.color.textPrimary)
+                        .disabled(effectivelyDisabled)
                         .focused($isFocused)
                         .onAppear { draftText = formatted(value) }
                         .onChange(of: value) { _, newValue in
@@ -118,9 +200,7 @@ public struct HNumberField: View {
                     .frame(height: effectiveSize.height * 0.6)
 
                 Button {
-                    HanaHaptics.selection()
-                    value = clamp(value + step)
-                    draftText = formatted(value)
+                    applyStep(step)
                 } label: {
                     HIcon(.add, size: .sm, color: canIncrement ? theme.color.textPrimary : theme.color.textDisabled)
                         .frame(width: effectiveSize.height, height: effectiveSize.height)
@@ -128,19 +208,46 @@ public struct HNumberField: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(!canIncrement)
-                .accessibilityLabel("Increase")
+                .accessibilityLabel(strings.increase)
             }
             .frame(height: effectiveSize.height)
             .background(theme.color.surface, in: shape)
             .overlay(shape.stroke(isFocused ? theme.color.focusRing : theme.color.borderControl, lineWidth: isFocused ? theme.border.thick : theme.border.thin))
-            .opacity(isDisabled ? 0.5 : 1)
+            .opacity(effectivelyDisabled ? 0.5 : 1)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(accessibilityValueText)
+        .accessibilityAdjustableAction { direction in
+            guard !effectivelyDisabled else { return }
+            switch direction {
+            case .increment:
+                applyStep(step)
+            case .decrement:
+                applyStep(-step)
+            @unknown default:
+                break
+            }
         }
     }
 
+    private func applyStep(_ delta: Double) {
+        guard !effectivelyDisabled else { return }
+        HanaHaptics.selection()
+        let next = HNumberFieldMath.stepValue(value, delta: delta, in: range)
+        value = next
+        draftText = formatted(next)
+        onValueCommitted?(next)
+    }
+
     private func commitDraft() {
-        if let parsed = Double(draftText.trimmingCharacters(in: .whitespacesAndNewlines)) {
-            value = clamp(parsed)
+        guard !effectivelyDisabled else { return }
+        if let parsed = HNumberFieldMath.parse(draftText, locale: locale), parsed.isFinite {
+            let clamped = HNumberFieldMath.clamp(parsed, in: range)
+            value = clamped
+            draftText = formatted(clamped)
+            onValueCommitted?(clamped)
+        } else {
+            draftText = formatted(value)
         }
-        draftText = formatted(value)
     }
 }

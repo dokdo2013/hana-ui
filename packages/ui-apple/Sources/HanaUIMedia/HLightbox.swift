@@ -20,6 +20,7 @@ public struct HLightboxItem: Identifiable, Sendable, Hashable {
 /// Fullscreen media lightbox using mediaScrimStrong, keyboard/arrow navigation, counter, zoom toggle, and dismiss.
 public struct HLightbox: View {
     @Environment(\.hanaTheme) private var theme
+    @Environment(\.hanaStrings) private var strings
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Binding private var isOpen: Bool
@@ -69,7 +70,7 @@ public struct HLightbox: View {
                         }
                         Spacer()
                         HButton(
-                            zoomed ? "Reset" : "Zoom",
+                            zoomed ? strings.resetZoom : strings.zoom,
                             variant: .ghost,
                             tone: .onMedia,
                             size: .sm,
@@ -79,7 +80,7 @@ public struct HLightbox: View {
                                 zoomed.toggle()
                             }
                         }
-                        HButton("Close", variant: .ghost, tone: .onMedia, size: .sm, icon: .close) {
+                        HButton(strings.close, variant: .ghost, tone: .onMedia, size: .sm, icon: .close) {
                             isOpen = false
                         }
                     }
@@ -120,12 +121,12 @@ public struct HLightbox: View {
                                 HButton("", variant: .ghost, tone: .onMedia, size: .sm, shape: .pill, icon: .chevronLeft) {
                                     goPrevious()
                                 }
-                                .accessibilityLabel("Previous")
+                                .accessibilityLabel(strings.previous)
                                 Spacer()
                                 HButton("", variant: .ghost, tone: .onMedia, size: .sm, shape: .pill, icon: .chevronRight) {
                                     goNext()
                                 }
-                                .accessibilityLabel("Next")
+                                .accessibilityLabel(strings.next)
                             }
                             .padding(.horizontal, theme.space.s5)
                         }

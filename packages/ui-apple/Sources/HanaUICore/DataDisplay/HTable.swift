@@ -73,6 +73,7 @@ public struct HTableColumn<Row: Identifiable & Sendable>: Identifiable {
 /// Multiplatform structured data table with sortable columns, density, and optional row selection.
 public struct HTable<Row: Identifiable & Sendable>: View where Row.ID: Hashable & Sendable {
     @Environment(\.hanaTheme) private var theme
+    @Environment(\.hanaStrings) private var strings
 
     private let rows: [Row]
     private let columns: [HTableColumn<Row>]
@@ -80,7 +81,7 @@ public struct HTable<Row: Identifiable & Sendable>: View where Row.ID: Hashable 
     private let sortState: Binding<HTableSortState?>?
     private let selectedIds: Binding<Set<Row.ID>>?
     private let onRowTap: ((Row) -> Void)?
-    private let emptyTitle: String
+    private let emptyTitle: String?
 
     @State private var hoveredRowId: Row.ID?
 
@@ -90,7 +91,7 @@ public struct HTable<Row: Identifiable & Sendable>: View where Row.ID: Hashable 
         density: HDensity = .md,
         sort: Binding<HTableSortState?>? = nil,
         selection: Binding<Set<Row.ID>>? = nil,
-        emptyTitle: String = "No data",
+        emptyTitle: String? = nil,
         onRowTap: ((Row) -> Void)? = nil
     ) {
         self.rows = rows
@@ -112,7 +113,7 @@ public struct HTable<Row: Identifiable & Sendable>: View where Row.ID: Hashable 
             headerRow
             HDivider()
             if rows.isEmpty {
-                HEmptyState(title: emptyTitle)
+                HEmptyState(title: emptyTitle ?? strings.noData)
             } else {
                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                     dataRow(row)

@@ -105,6 +105,135 @@ public struct HChart: View {
     }
 }
 
+public struct HBarChartBounds: Sendable, Equatable {
+    public let min: Double
+    public let max: Double
+
+    public var span: Double {
+        Swift.max(0.0001, max - min)
+    }
+
+    public init(min: Double, max: Double) {
+        self.min = min
+        self.max = max
+    }
+}
+
+public struct HBarSegmentLayout: Sendable, Equatable {
+    public let minY: CGFloat
+    public let height: CGFloat
+    public let isNegative: Bool
+
+    public init(minY: CGFloat, height: CGFloat, isNegative: Bool) {
+        self.minY = minY
+        self.height = height
+        self.isNegative = isNegative
+    }
+}
+
+/// Pure layout math for HBarChart supporting signed values, zero baseline, and stacked bars.
+public enum HBarChartLayoutMath {
+    public static func bounds(
+        series: [HChartSeries],
+        labelCount: Int,
+        stacked: Bool,
+        referenceValue: Double? = nil
+    ) -> HBarChartBounds {
+        var lo = 0.0
+        var hi = 0.0
+        if let ref = referenceValue, ref.isFinite {
+            lo = Swift.min(lo, ref)
+            hi = Swift.max(hi, ref)
+        }
+        if stacked {
+            let count = Swift.max(labelCount, series.map(\.values.count).max() ?? 0)
+            for idx in 0..<count {
+                var posSum = 0.0
+                var negSum = 0.0
+                for s in series where idx < s.values.count {
+                    let v = s.values[idx]
+                    guard v.isFinite else { continue }
+                    if v > 0 { posSum += v }
+                    else if v < 0 { negSum += v }
+                }
+                hi = Swift.max(hi, posSum)
+                lo = Swift.min(lo, negSum)
+            }
+        } else {
+            for s in series {
+                for v in s.values where v.isFinite {
+                    lo = Swift.min(lo, v)
+                    hi = Swift.max(hi, v)
+                }
+            }
+        }
+        if hi == lo {
+            return HBarChartBounds(min: 0, max: 1)
+        }
+        return HBarChartBounds(min: lo, max: hi)
+    }
+
+    public static func yPosition(
+        for value: Double,
+        bounds: HBarChartBounds,
+        plotHeight: CGFloat
+    ) -> CGFloat {
+        let safe = value.isFinite ? value : 0
+        let normalized = (safe - bounds.min) / bounds.span
+        return plotHeight * (1 - CGFloat(normalized))
+    }
+
+    public static func zeroBaselineY(
+        bounds: HBarChartBounds,
+        plotHeight: CGFloat
+    ) -> CGFloat {
+        yPosition(for: 0, bounds: bounds, plotHeight: plotHeight)
+    }
+
+    public static func barLayout(
+        value: Double,
+        bounds: HBarChartBounds,
+        plotHeight: CGFloat
+    ) -> HBarSegmentLayout {
+        let zy = zeroBaselineY(bounds: bounds, plotHeight: plotHeight)
+        guard value.isFinite, value != 0 else {
+            return HBarSegmentLayout(minY: zy, height: 0, isNegative: false)
+        }
+        let vy = yPosition(for: value, bounds: bounds, plotHeight: plotHeight)
+        if value > 0 {
+            return HBarSegmentLayout(minY: vy, height: Swift.max(0, zy - vy), isNegative: false)
+        } else {
+            return HBarSegmentLayout(minY: zy, height: Swift.max(0, vy - zy), isNegative: true)
+        }
+    }
+
+    public static func stackedBarLayouts(
+        values: [Double],
+        bounds: HBarChartBounds,
+        plotHeight: CGFloat
+    ) -> [HBarSegmentLayout] {
+        let zy = zeroBaselineY(bounds: bounds, plotHeight: plotHeight)
+        var posCursor = 0.0
+        var negCursor = 0.0
+        return values.map { raw in
+            guard raw.isFinite, raw != 0 else {
+                return HBarSegmentLayout(minY: zy, height: 0, isNegative: false)
+            }
+            if raw > 0 {
+                let startY = yPosition(for: posCursor, bounds: bounds, plotHeight: plotHeight)
+                posCursor += raw
+                let endY = yPosition(for: posCursor, bounds: bounds, plotHeight: plotHeight)
+                return HBarSegmentLayout(minY: endY, height: Swift.max(0, startY - endY), isNegative: false)
+            } else {
+                let startY = yPosition(for: negCursor, bounds: bounds, plotHeight: plotHeight)
+                negCursor += raw
+                let endY = yPosition(for: negCursor, bounds: bounds, plotHeight: plotHeight)
+                return HBarSegmentLayout(minY: startY, height: Swift.max(0, endY - startY), isNegative: true)
+            }
+        }
+    }
+}
+
 /// Native multiplatform bar chart using Hana data1..data8 tokens, reference line, legend, and tap/hover tooltip.
 public struct HBarChart: View {
     @Environment(\.hanaTheme) private var theme
@@ -156,19 +285,13 @@ public struct HBarChart: View {
         )
     }
 
-    private var maxValue: Double {
-        let refVal = referenceLine?.value ?? 0
-        if stacked {
-            var peak = refVal
-            for i in labels.indices {
-                let sum = series.reduce(0.0) { $0 + (i < $1.values.count ? max(0, $1.values[i]) : 0) }
-                peak = max(peak, sum)
-            }
-            return max(1, peak)
-        } else {
-            let all = series.flatMap(\.values)
-            return max(1, max(refVal, all.max() ?? 0))
-        }
+    private var valueBounds: HBarChartBounds {
+        HBarChartLayoutMath.bounds(
+            series: series,
+            labelCount: labels.count,
+            stacked: stacked,
+            referenceValue: referenceLine?.value
+        )
     }
 
     private func color(for item: HChartSeries, index: Int) -> Color {
@@ -183,6 +306,9 @@ public struct HBarChart: View {
 
             GeometryReader { geo in
                 let plotHeight = max(40, geo.size.height - 24)
+                let bounds = valueBounds
+                let zeroY = HBarChartLayoutMath.zeroBaselineY(bounds: bounds, plotHeight: plotHeight)
+
                 ZStack(alignment: .topLeading) {
                     if showGrid {
                         VStack(spacing: 0) {
@@ -196,8 +322,16 @@ public struct HBarChart: View {
                         .frame(height: plotHeight)
                     }
 
+                    if bounds.min < 0 {
+                        Path { path in
+                            path.move(to: CGPoint(x: 0, y: zeroY))
+                            path.addLine(to: CGPoint(x: geo.size.width, y: zeroY))
+                        }
+                        .stroke(theme.color.borderStrong, lineWidth: theme.border.thin)
+                    }
+
                     if let ref = referenceLine {
-                        let y = plotHeight * (1 - min(1, max(0, ref.value / maxValue)))
+                        let y = HBarChartLayoutMath.yPosition(for: ref.value, bounds: bounds, plotHeight: plotHeight)
                         ZStack(alignment: .topTrailing) {
                             Path { path in
                                 path.move(to: CGPoint(x: 0, y: y))
@@ -211,17 +345,17 @@ public struct HBarChart: View {
                                     .foregroundStyle(theme.color.toneForeground(ref.tone))
                                     .padding(.horizontal, theme.space.s2)
                                     .background(theme.color.surface, in: Capsule())
-                                    .offset(y: max(0, y - 16))
+                                    .offset(y: max(0, min(plotHeight - 16, y - 16)))
                             }
                         }
                     }
 
-                    HStack(alignment: .bottom, spacing: theme.space.s3) {
+                    HStack(alignment: .top, spacing: theme.space.s3) {
                         ForEach(Array(labels.enumerated()), id: \.offset) { idx, label in
                             let isHighlighted = activeIndex == nil || activeIndex == idx
                             VStack(spacing: theme.space.s2) {
-                                Spacer(minLength: 0)
-                                barCluster(index: idx, plotHeight: plotHeight)
+                                barCluster(index: idx, plotHeight: plotHeight, bounds: bounds)
+                                    .frame(height: plotHeight, alignment: .top)
                                     .opacity(isHighlighted ? 1 : 0.45)
 
                                 Text(label)
@@ -240,7 +374,7 @@ public struct HBarChart: View {
                             }
                         }
                     }
-                    .frame(height: geo.size.height)
+                    .frame(height: geo.size.height, alignment: .top)
                 }
             }
             .frame(height: height)
@@ -252,31 +386,49 @@ public struct HBarChart: View {
     }
 
     @ViewBuilder
-    private func barCluster(index: Int, plotHeight: CGFloat) -> some View {
+    private func barCluster(index: Int, plotHeight: CGFloat, bounds: HBarChartBounds) -> some View {
         if stacked {
-            VStack(spacing: 1) {
-                ForEach(Array(series.enumerated().reversed()), id: \.element.id) { sIdx, s in
-                    let val = index < s.values.count ? max(0, s.values[index]) : 0
-                    let h = max(0, plotHeight * (val / maxValue))
-                    if h > 0 {
+            let colValues = series.map { index < $0.values.count ? $0.values[index] : 0 }
+            let layouts = HBarChartLayoutMath.stackedBarLayouts(
+                values: colValues,
+                bounds: bounds,
+                plotHeight: plotHeight
+            )
+            ZStack(alignment: .top) {
+                ForEach(Array(series.enumerated()), id: \.element.id) { sIdx, s in
+                    let layout = layouts[sIdx]
+                    if layout.height > 0 {
                         RoundedRectangle(cornerRadius: 3, style: .continuous)
                             .fill(color(for: s, index: sIdx))
-                            .frame(height: h)
+                            .frame(maxWidth: 36)
+                            .frame(height: layout.height)
+                            .offset(y: layout.minY)
                     }
                 }
             }
-            .frame(maxWidth: 36)
+            .frame(maxWidth: 36, height: plotHeight, alignment: .top)
         } else {
-            HStack(alignment: .bottom, spacing: 2) {
+            HStack(alignment: .top, spacing: 2) {
                 ForEach(Array(series.enumerated()), id: \.element.id) { sIdx, s in
-                    let val = index < s.values.count ? max(0, s.values[index]) : 0
-                    let h = max(2, plotHeight * (val / maxValue))
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .fill(color(for: s, index: sIdx))
-                        .frame(maxWidth: 28)
-                        .frame(height: h)
+                    let val = index < s.values.count ? s.values[index] : 0
+                    let layout = HBarChartLayoutMath.barLayout(
+                        value: val,
+                        bounds: bounds,
+                        plotHeight: plotHeight
+                    )
+                    if layout.height > 0 {
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            .fill(color(for: s, index: sIdx))
+                            .frame(maxWidth: 28)
+                            .frame(height: layout.height)
+                            .offset(y: layout.minY)
+                    } else {
+                        Color.clear
+                            .frame(maxWidth: 28, height: 0)
+                    }
                 }
             }
+            .frame(height: plotHeight, alignment: .top)
         }
     }
 

@@ -31,16 +31,66 @@ jobs:
         run: |
           mkdir -p .tarballs
           for p in ui ui-react eslint-plugin; do (cd packages/$p && pnpm pack --pack-destination ../../.tarballs); done
-      - name: Tag matches package versions
+      - name: Tag matches package and Gradle versions
         if: startsWith(github.ref, 'refs/tags/')
         run: |
           v="${GITHUB_REF_NAME#v}"
           for p in ui ui-react eslint-plugin; do
             test "$(node -p "require('./packages/$p/package.json').version")" = "$v"
           done
+          gradle_ver=$(node -e "const s=require('fs').readFileSync('packages/ui-compose/build.gradle.kts','utf8'); const m=s.match(/hanaVersion[\\s\\S]*?\\?:\\s*\"([^\"]+)\"/); if(!m) process.exit(1); console.log(m[1]);")
+          test "$gradle_ver" = "$v"
       - name: Publish
         run: |
           dry="${{ github.event.inputs.dry_run == 'true' && '--dry-run' || '' }}"
           for t in .tarballs/dokdo2013-hana-ui-[0-9]*.tgz .tarballs/dokdo2013-hana-ui-react-*.tgz .tarballs/dokdo2013-hana-ui-eslint-*.tgz; do
             npm publish "$t" --access public --provenance $dry
           done
+
+  publish-android:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Resolve & verify release version sync
+        id: version
+        run: |
+          gradle_ver=$(node -e "const s=require('fs').readFileSync('packages/ui-compose/build.gradle.kts','utf8'); const m=s.match(/hanaVersion[\\s\\S]*?\\?:\\s*\"([^\"]+)\"/); if(!m) process.exit(1); console.log(m[1]);")
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            v="${GITHUB_REF_NAME#v}"
+            test "$gradle_ver" = "$v"
+            for p in ui ui-react eslint-plugin; do
+              test "$(node -p "require('./packages/$p/package.json').version")" = "$v"
+            done
+          else
+            v="$gradle_ver"
+          fi
+          echo "value=$v" >> "$GITHUB_OUTPUT"
+      - name: Publish Maven packages to GitHub Packages (or assembleRelease on dry-run)
+        working-directory: packages/ui-compose
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ./gradlew -PhanaVersion="${{ steps.version.outputs.value }}" assembleRelease
+          else
+            ./gradlew -PhanaVersion="${{ steps.version.outputs.value }}" \
+              :tokens:publishReleasePublicationToGitHubPackagesRepository \
+              :icons:publishReleasePublicationToGitHubPackagesRepository \
+              :brand-icons:publishReleasePublicationToGitHubPackagesRepository \
+              :core:publishReleasePublicationToGitHubPackagesRepository \
+              :chat:publishReleasePublicationToGitHubPackagesRepository \
+              :media:publishReleasePublicationToGitHubPackagesRepository \
+              :charts:publishReleasePublicationToGitHubPackagesRepository
+          fi

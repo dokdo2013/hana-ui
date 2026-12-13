@@ -13,19 +13,25 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,11 +41,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import com.dokdo2013.hana.ui.icons.HIcon
@@ -47,7 +57,9 @@ import com.dokdo2013.hana.ui.icons.HIconName
 import com.dokdo2013.hana.ui.tokens.HanaControlSize
 import com.dokdo2013.hana.ui.tokens.HanaTheme
 import com.dokdo2013.hana.ui.tokens.hanaShadow
+import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.round
 import kotlin.math.roundToInt
 
 enum class HSwitchSize {
@@ -83,12 +95,14 @@ fun HSwitch(
 
     Row(
         modifier = modifier
+            .hanaMinTouchTarget()
             .alpha(if (enabled) 1f else 0.45f)
-            .semantics {
-                role = Role.Switch
-                toggleableState = if (checked) ToggleableState.On else ToggleableState.Off
-            }
-            .hanaClickable(enabled = enabled, onClick = { onCheckedChange(!checked) }),
+            .toggleable(
+                value = checked,
+                enabled = enabled,
+                role = Role.Switch,
+                onValueChange = onCheckedChange,
+            ),
         horizontalArrangement = Arrangement.spacedBy(space.s4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -160,12 +174,14 @@ fun HTriStateCheckbox(
 
     Row(
         modifier = modifier
+            .hanaMinTouchTarget()
             .alpha(if (enabled) 1f else 0.45f)
-            .semantics {
-                role = Role.Checkbox
-                toggleableState = state
-            }
-            .hanaClickable(enabled = enabled, onClick = onClick),
+            .triStateToggleable(
+                state = state,
+                enabled = enabled,
+                role = Role.Checkbox,
+                onClick = onClick,
+            ),
         horizontalArrangement = Arrangement.spacedBy(space.s4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -296,7 +312,9 @@ fun HRadioGroup(
     val border = HanaTheme.border
 
     Column(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .selectableGroup(),
         verticalArrangement = Arrangement.spacedBy(space.s4),
     ) {
         if (!label.isNullOrBlank()) {
@@ -308,8 +326,13 @@ fun HRadioGroup(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .hanaMinTouchTarget()
                     .alpha(if (rowEnabled) 1f else 0.45f)
-                    .hanaClickable(enabled = rowEnabled, role = Role.RadioButton) {
+                    .selectable(
+                        selected = selected,
+                        enabled = rowEnabled,
+                        role = Role.RadioButton,
+                    ) {
                         onValueChange(option.value)
                     },
                 horizontalArrangement = Arrangement.spacedBy(space.s4),
@@ -346,16 +369,88 @@ fun HRadioGroup(
     }
 }
 
-/** Pure value snapping helper for [HSlider]. */
+/** Thumb identifier for range [HSlider] drag locking. */
+enum class HSliderThumb {
+    Start,
+    End,
+}
+
+/** Pure value snapping helper for [HSlider], snapping relative to `range.start`. */
 fun snapSliderValue(
     raw: Float,
     range: ClosedFloatingPointRange<Float>,
     step: Float = 0f,
 ): Float {
-    val clamped = raw.coerceIn(range.start, range.endInclusive)
-    if (step <= 0f) return clamped
-    val steps = ((clamped - range.start) / step).roundToInt()
-    return (range.start + steps * step).coerceIn(range.start, range.endInclusive)
+    val minValue = range.start
+    val maxValue = range.endInclusive.coerceAtLeast(minValue)
+    if (!raw.isFinite()) return minValue
+    val clamped = raw.coerceIn(minValue, maxValue)
+    if (step <= 0f || !step.isFinite()) return clamped
+    val steps = round((clamped - minValue) / step)
+    return (minValue + steps * step).coerceIn(minValue, maxValue)
+}
+
+/** Normalizes [value] into `[0f, 1f]` within [range]. */
+fun sliderFraction(
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+): Float {
+    val span = range.endInclusive - range.start
+    if (span <= 0f || !span.isFinite()) return 0f
+    return ((value - range.start) / span).coerceIn(0f, 1f)
+}
+
+/** Maps pointer X coordinate to a snapped slider value within [range]. */
+fun sliderValueFromX(
+    x: Float,
+    widthPx: Float,
+    thumbRadiusPx: Float = 0f,
+    range: ClosedFloatingPointRange<Float>,
+    step: Float = 0f,
+): Float {
+    val usableWidth = (widthPx - thumbRadiusPx * 2f).coerceAtLeast(1f)
+    val fraction = ((x - thumbRadiusPx) / usableWidth).coerceIn(0f, 1f)
+    val span = (range.endInclusive - range.start).coerceAtLeast(0f)
+    val raw = range.start + fraction * span
+    return snapSliderValue(raw, range, step)
+}
+
+/** Picks which thumb of a range slider is closest to [targetValue], handling overlapping thumbs cleanly. */
+fun pickActiveSliderThumb(
+    targetValue: Float,
+    currentRange: ClosedFloatingPointRange<Float>,
+): HSliderThumb {
+    if (currentRange.start == currentRange.endInclusive) {
+        return if (targetValue > currentRange.start) HSliderThumb.End else HSliderThumb.Start
+    }
+    val distStart = abs(targetValue - currentRange.start)
+    val distEnd = abs(targetValue - currentRange.endInclusive)
+    return if (distStart <= distEnd) HSliderThumb.Start else HSliderThumb.End
+}
+
+/** Applies a new [targetValue] to the locked [activeThumb] without crossing the opposite thumb. */
+fun updateSliderRange(
+    activeThumb: HSliderThumb,
+    targetValue: Float,
+    currentRange: ClosedFloatingPointRange<Float>,
+    valueRange: ClosedFloatingPointRange<Float>,
+    step: Float = 0f,
+): ClosedFloatingPointRange<Float> {
+    val snapped = snapSliderValue(targetValue, valueRange, step)
+    return when (activeThumb) {
+        HSliderThumb.Start -> snapped.coerceAtMost(currentRange.endInclusive)..currentRange.endInclusive
+        HSliderThumb.End -> currentRange.start..snapped.coerceAtLeast(currentRange.start)
+    }
+}
+
+/** Formats slider value using [Locale.US] so decimal formatting is locale-independent. */
+fun formatSliderValue(value: Float, step: Float): String {
+    if (!value.isFinite()) return "0"
+    return if (step >= 1f) {
+        value.roundToInt().toString()
+    } else {
+        String.format(Locale.US, "%.2f", value)
+    }
 }
 
 @Composable
@@ -372,8 +467,21 @@ fun HSlider(
     val colors = HanaTheme.color
     val space = HanaTheme.space
     val span = (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.0001f)
-    val fraction = ((value - valueRange.start) / span).coerceIn(0f, 1f)
-    var trackWidthPx by remember { mutableFloatStateOf(1f) }
+    val fraction = sliderFraction(value, valueRange)
+    val stepsCount = if (step > 0f && span > 0f) {
+        ((span / step).roundToInt() - 1).coerceAtLeast(0)
+    } else {
+        0
+    }
+    val formattedValue = formatSliderValue(value, step)
+    val thumbRadiusPx = with(LocalDensity.current) { space.s4.toPx() }
+    val safeMax = valueRange.endInclusive.coerceAtLeast(valueRange.start)
+    val safeRange = valueRange.start..safeMax
+    val currentValue by rememberUpdatedState(value)
+    val currentOnValueChange by rememberUpdatedState(onValueChange)
+    val currentValueRange by rememberUpdatedState(valueRange)
+    val currentStep by rememberUpdatedState(step)
+    val currentThumbRadiusPx by rememberUpdatedState(thumbRadiusPx)
 
     Column(
         modifier = modifier
@@ -385,11 +493,16 @@ fun HSlider(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                HText(text = label.orEmpty(), variant = HTextVariant.Label)
+                if (label != null) {
+                    HText(text = label, variant = HTextVariant.Label)
+                } else {
+                    Spacer(Modifier.width(space.s1))
+                }
                 if (showValue) {
                     HText(
-                        text = if (step >= 1f) value.roundToInt().toString() else "%.2f".format(value),
+                        text = formattedValue,
                         variant = HTextVariant.Caption,
                         tone = HTextTone.Secondary,
                         tabularNums = true,
@@ -398,26 +511,51 @@ fun HSlider(
             }
         }
 
-        fun updateFromX(x: Float) {
-            val f = (x / trackWidthPx).coerceIn(0f, 1f)
-            val mapped = valueRange.start + f * span
-            onValueChange(snapSliderValue(mapped, valueRange, step))
-        }
-
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(HanaTheme.size.controlSm)
-                .onSizeChanged { trackWidthPx = it.width.toFloat().coerceAtLeast(1f) }
-                .pointerInput(enabled, valueRange, step) {
-                    if (!enabled) return@pointerInput
-                    detectTapGestures { offset -> updateFromX(offset.x) }
+                .heightIn(min = HanaMinTouchTargetSize)
+                .semantics {
+                    if (!label.isNullOrBlank()) {
+                        contentDescription = label
+                    }
+                    stateDescription = formattedValue
+                    progressBarRangeInfo = ProgressBarRangeInfo(
+                        current = value.coerceIn(safeRange.start, safeRange.endInclusive),
+                        range = safeRange,
+                        steps = stepsCount,
+                    )
+                    if (!enabled) {
+                        disabled()
+                    }
+                    setProgress { target ->
+                        if (!enabled) return@setProgress false
+                        val snapped = snapSliderValue(target, currentValueRange, currentStep)
+                        if (snapped == currentValue) {
+                            false
+                        } else {
+                            currentOnValueChange(snapped)
+                            true
+                        }
+                    }
                 }
-                .pointerInput(enabled, valueRange, step) {
+                .pointerInput(enabled) {
+                    if (!enabled) return@pointerInput
+                    detectTapGestures { offset ->
+                        val widthPx = size.width.toFloat().coerceAtLeast(1f)
+                        currentOnValueChange(
+                            sliderValueFromX(offset.x, widthPx, currentThumbRadiusPx, currentValueRange, currentStep),
+                        )
+                    }
+                }
+                .pointerInput(enabled) {
                     if (!enabled) return@pointerInput
                     detectHorizontalDragGestures { change, _ ->
                         change.consume()
-                        updateFromX(change.position.x)
+                        val widthPx = size.width.toFloat().coerceAtLeast(1f)
+                        currentOnValueChange(
+                            sliderValueFromX(change.position.x, widthPx, currentThumbRadiusPx, currentValueRange, currentStep),
+                        )
                     }
                 },
         ) {
@@ -463,13 +601,27 @@ fun HSlider(
     step: Float = 0f,
     enabled: Boolean = true,
     label: String? = null,
+    showValue: Boolean = false,
 ) {
     val colors = HanaTheme.color
     val space = HanaTheme.space
     val span = (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.0001f)
-    val startF = ((values.start - valueRange.start) / span).coerceIn(0f, 1f)
-    val endF = ((values.endInclusive - valueRange.start) / span).coerceIn(0f, 1f)
-    var trackWidthPx by remember { mutableFloatStateOf(1f) }
+    val startF = sliderFraction(values.start, valueRange)
+    val endF = sliderFraction(values.endInclusive, valueRange)
+    val stepsCount = if (step > 0f && span > 0f) {
+        ((span / step).roundToInt() - 1).coerceAtLeast(0)
+    } else {
+        0
+    }
+    val formattedRange = "${formatSliderValue(values.start, step)} - ${formatSliderValue(values.endInclusive, step)}"
+    val thumbRadiusPx = with(LocalDensity.current) { space.s4.toPx() }
+    val safeMax = valueRange.endInclusive.coerceAtLeast(valueRange.start)
+    val safeRange = valueRange.start..safeMax
+    val currentValues by rememberUpdatedState(values)
+    val currentOnValuesChange by rememberUpdatedState(onValuesChange)
+    val currentValueRange by rememberUpdatedState(valueRange)
+    val currentStep by rememberUpdatedState(step)
+    val currentThumbRadiusPx by rememberUpdatedState(thumbRadiusPx)
 
     Column(
         modifier = modifier
@@ -477,35 +629,92 @@ fun HSlider(
             .alpha(if (enabled) 1f else 0.45f),
         verticalArrangement = Arrangement.spacedBy(space.s2),
     ) {
-        if (label != null) {
-            HText(text = label, variant = HTextVariant.Label)
-        }
-        fun updateRangeFromX(x: Float) {
-            val f = (x / trackWidthPx).coerceIn(0f, 1f)
-            val snapped = snapSliderValue(valueRange.start + f * span, valueRange, step)
-            val distStart = abs(snapped - values.start)
-            val distEnd = abs(snapped - values.endInclusive)
-            if (distStart <= distEnd) {
-                onValuesChange(snapped.coerceAtMost(values.endInclusive)..values.endInclusive)
-            } else {
-                onValuesChange(values.start..snapped.coerceAtLeast(values.start))
+        if (label != null || showValue) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (label != null) {
+                    HText(text = label, variant = HTextVariant.Label)
+                } else {
+                    Spacer(Modifier.width(space.s1))
+                }
+                if (showValue) {
+                    HText(
+                        text = formattedRange,
+                        variant = HTextVariant.Caption,
+                        tone = HTextTone.Secondary,
+                        tabularNums = true,
+                    )
+                }
             }
         }
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(HanaTheme.size.controlSm)
-                .onSizeChanged { trackWidthPx = it.width.toFloat().coerceAtLeast(1f) }
-                .pointerInput(enabled, values, valueRange, step) {
-                    if (!enabled) return@pointerInput
-                    detectTapGestures { offset -> updateRangeFromX(offset.x) }
-                }
-                .pointerInput(enabled, values, valueRange, step) {
-                    if (!enabled) return@pointerInput
-                    detectHorizontalDragGestures { change, _ ->
-                        change.consume()
-                        updateRangeFromX(change.position.x)
+                .heightIn(min = HanaMinTouchTargetSize)
+                .semantics {
+                    if (!label.isNullOrBlank()) {
+                        contentDescription = label
                     }
+                    stateDescription = formattedRange
+                    progressBarRangeInfo = ProgressBarRangeInfo(
+                        current = values.start.coerceIn(safeRange.start, safeRange.endInclusive),
+                        range = safeRange,
+                        steps = stepsCount,
+                    )
+                    if (!enabled) {
+                        disabled()
+                    }
+                    setProgress { target ->
+                        if (!enabled) return@setProgress false
+                        val thumb = pickActiveSliderThumb(target, currentValues)
+                        val updated = updateSliderRange(thumb, target, currentValues, currentValueRange, currentStep)
+                        if (updated == currentValues) {
+                            false
+                        } else {
+                            currentOnValuesChange(updated)
+                            true
+                        }
+                    }
+                }
+                .pointerInput(enabled) {
+                    if (!enabled) return@pointerInput
+                    detectTapGestures { offset ->
+                        val widthPx = size.width.toFloat().coerceAtLeast(1f)
+                        val target = sliderValueFromX(offset.x, widthPx, currentThumbRadiusPx, currentValueRange, currentStep)
+                        val thumb = pickActiveSliderThumb(target, currentValues)
+                        currentOnValuesChange(
+                            updateSliderRange(thumb, target, currentValues, currentValueRange, currentStep),
+                        )
+                    }
+                }
+                .pointerInput(enabled) {
+                    if (!enabled) return@pointerInput
+                    var activeThumb: HSliderThumb? = null
+                    detectHorizontalDragGestures(
+                        onDragStart = { offset ->
+                            val widthPx = size.width.toFloat().coerceAtLeast(1f)
+                            val target = sliderValueFromX(offset.x, widthPx, currentThumbRadiusPx, currentValueRange, currentStep)
+                            val thumb = pickActiveSliderThumb(target, currentValues)
+                            activeThumb = thumb
+                            currentOnValuesChange(
+                                updateSliderRange(thumb, target, currentValues, currentValueRange, currentStep),
+                            )
+                        },
+                        onDragEnd = { activeThumb = null },
+                        onDragCancel = { activeThumb = null },
+                        onHorizontalDrag = { change, _ ->
+                            change.consume()
+                            val thumb = activeThumb ?: return@detectHorizontalDragGestures
+                            val widthPx = size.width.toFloat().coerceAtLeast(1f)
+                            val target = sliderValueFromX(change.position.x, widthPx, currentThumbRadiusPx, currentValueRange, currentStep)
+                            currentOnValuesChange(
+                                updateSliderRange(thumb, target, currentValues, currentValueRange, currentStep),
+                            )
+                        },
+                    )
                 },
         ) {
             val centerY = size.height / 2f
@@ -564,6 +773,7 @@ fun HSegmentedControl(
             .alpha(if (enabled) 1f else 0.5f)
             .clip(containerShape)
             .background(colors.surfaceSecondary)
+            .selectableGroup()
             .padding(space.s1),
         horizontalArrangement = Arrangement.spacedBy(space.s1),
         verticalAlignment = Alignment.CenterVertically,
@@ -577,7 +787,11 @@ fun HSegmentedControl(
                     .then(if (selected) Modifier.hanaShadow(HanaTheme.shadow.sm, size.cornerRadius) else Modifier)
                     .clip(itemShape)
                     .background(if (selected) colors.surface else Color.Transparent)
-                    .hanaClickable(enabled = enabled && item.enabled, role = Role.Tab) {
+                    .selectable(
+                        selected = selected,
+                        enabled = enabled && item.enabled,
+                        role = Role.RadioButton,
+                    ) {
                         onValueChange(item.value)
                     },
                 horizontalArrangement = Arrangement.spacedBy(space.s2, Alignment.CenterHorizontally),

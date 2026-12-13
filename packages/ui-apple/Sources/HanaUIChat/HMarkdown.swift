@@ -14,6 +14,16 @@ public enum HMarkdownCalloutKind: String, CaseIterable, Sendable, Hashable {
         rawValue.capitalized
     }
 
+    public func title(strings: HanaStrings) -> String {
+        switch self {
+        case .note: strings.calloutNote
+        case .tip: strings.calloutTip
+        case .important: strings.calloutImportant
+        case .warning: strings.calloutWarning
+        case .caution: strings.calloutCaution
+        }
+    }
+
     public var tone: HTone {
         switch self {
         case .note: .info
@@ -286,6 +296,7 @@ public enum HMarkdownParser {
 /// Native SwiftUI rich Markdown renderer styled exclusively with HanaTheme tokens.
 public struct HMarkdown: View {
     @Environment(\.hanaTheme) private var theme
+    @Environment(\.hanaStrings) private var strings
 
     private let source: String
     private let blocks: [HMarkdownBlock]
@@ -333,7 +344,7 @@ public struct HMarkdown: View {
                     VStack(alignment: .leading, spacing: theme.space.s3) {
                         HStack(spacing: theme.space.s2) {
                             HIcon(callout.icon, size: .sm, weight: .fill, color: theme.color.toneForeground(callout.tone))
-                            Text(callout.title)
+                            Text(callout.title(strings: strings))
                                 .hanaText(theme.typography.label)
                                 .fontWeight(.semibold)
                                 .foregroundStyle(theme.color.toneForeground(callout.tone))

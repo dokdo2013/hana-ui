@@ -300,7 +300,9 @@ HLineChart(
         referenceLine = HChartReferenceLine(value = 20f, label = "Daily goal"),
     )
 }`,
-        'Selectable Stacked Bars': `var selectedIndex by remember { mutableStateOf<Int?>(null) }
+        'Selectable Stacked Bars': `// Note: Android Compose HChart/HBarChart renders multi-series as grouped bars
+// (stacked = true is currently Apple SwiftUI only).
+var selectedIndex by remember { mutableStateOf<Int?>(null) }
 
 HCard {
     HChart(
@@ -341,6 +343,10 @@ HCard {
         {
           en: 'Uncontrolled selection works out of the box on tap via pointerInput(detectTapGestures), or pass selectedIndex and onSelectIndex to synchronize with a detail card.',
           ko: 'pointerInput(detectTapGestures)으로 탭 선택이 기본 동작하며, selectedIndex와 onSelectIndex를 넘기면 외부 상세 카드와 상태를 동기화할 수 있습니다.',
+        },
+        {
+          en: 'Multi-series Compose HBarChart renders bars grouped side by side; stacked bars are currently available on Apple SwiftUI (stacked: true).',
+          ko: 'Compose HBarChart는 다중 시리즈를 나란히 묶은 그룹 막대로 렌더링하며, 누적 막대(stacked: true)는 현재 Apple SwiftUI에서만 지원됩니다.',
         },
       ],
     },
@@ -1133,6 +1139,15 @@ HMarkdown(
 )`,
         'Custom Renderers': `val blocks = remember(markdown) { HMarkdownParser.parse(markdown) }
 
+fun HMarkdownInline.plainText(): String = when (this) {
+    is HMarkdownInline.Text -> text
+    is HMarkdownInline.Code -> code
+    is HMarkdownInline.Link -> label
+    is HMarkdownInline.Bold -> children.joinToString("") { it.plainText() }
+    is HMarkdownInline.Italic -> children.joinToString("") { it.plainText() }
+    is HMarkdownInline.Strikethrough -> children.joinToString("") { it.plainText() }
+}
+
 Column(verticalArrangement = Arrangement.spacedBy(HanaTheme.space.s4)) {
     blocks.forEach { block ->
         when (block) {
@@ -1141,7 +1156,15 @@ Column(verticalArrangement = Arrangement.spacedBy(HanaTheme.space.s4)) {
                 language = block.language,
                 showLineNumbers = true,
             )
-            else -> HMarkdown(markdown = markdown)
+            is HMarkdownBlock.Heading -> HText(
+                text = block.inlines.joinToString("") { it.plainText() },
+                variant = if (block.level <= 2) HTextVariant.Title2 else HTextVariant.Headline,
+            )
+            is HMarkdownBlock.Paragraph -> HText(
+                text = block.inlines.joinToString("") { it.plainText() },
+            )
+            is HMarkdownBlock.HorizontalRule -> HDivider()
+            else -> Unit
         }
     }
 }`,
@@ -1271,12 +1294,19 @@ struct ReplyView: View {
 """)`,
         'Custom Renderers': `let blocks = HMarkdownParser.parse(source)
 
-VStack(alignment: .leading, spacing: 12) {
+VStack(alignment: .leading, spacing: theme.space.s4) {
     ForEach(Array(blocks.enumerated()), id: \\.offset) { _, block in
-        if case .codeBlock(let lang, let code) = block {
+        switch block {
+        case .codeBlock(let lang, let code):
             HCodeBlock(code: code, language: lang, showLineNumbers: true)
-        } else {
-            HMarkdown(source)
+        case .heading(let level, let text):
+            HMarkdown("\\(String(repeating: "#", count: level)) \\(text)")
+        case .paragraph(let text):
+            HMarkdown(text)
+        case .thematicBreak:
+            HDivider()
+        default:
+            EmptyView()
         }
     }
 }`,

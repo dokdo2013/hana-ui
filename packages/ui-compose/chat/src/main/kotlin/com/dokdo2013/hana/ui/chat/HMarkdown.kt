@@ -32,6 +32,7 @@ import com.dokdo2013.hana.ui.core.HText
 import com.dokdo2013.hana.ui.core.HTextTone
 import com.dokdo2013.hana.ui.core.HTextVariant
 import com.dokdo2013.hana.ui.core.HTone
+import com.dokdo2013.hana.ui.core.LocalHanaStrings
 import com.dokdo2013.hana.ui.core.toneColors
 import com.dokdo2013.hana.ui.icons.HIcon
 import com.dokdo2013.hana.ui.icons.HIconName
@@ -123,8 +124,16 @@ private fun MarkdownBlockView(
                     verticalArrangement = Arrangement.spacedBy(space.s2),
                 ) {
                     if (block.callout != null) {
+                        val strings = LocalHanaStrings.current
+                        val calloutTitle = when (block.callout) {
+                            HCalloutKind.Note -> strings.calloutNote
+                            HCalloutKind.Tip -> strings.calloutTip
+                            HCalloutKind.Important -> strings.calloutImportant
+                            HCalloutKind.Warning -> strings.calloutWarning
+                            HCalloutKind.Caution -> strings.calloutCaution
+                        }
                         HText(
-                            text = block.callout.name,
+                            text = calloutTitle,
                             variant = HTextVariant.Label,
                             color = toneColors.text,
                         )

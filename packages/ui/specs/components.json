@@ -160,7 +160,7 @@
       "nativeName": "HCommandPalette",
       "category": "Overlays",
       "module": "core",
-      "order": 430,
+      "order": 431,
       "primitive": "Autocomplete"
     },
     {
@@ -187,7 +187,7 @@
       "nativeName": "HConversation",
       "category": "Chat",
       "module": "chat",
-      "order": 410,
+      "order": 411,
       "primitive": null
     },
     {
@@ -254,21 +254,21 @@
       "primitive": null
     },
     {
-      "slug": "icon-button",
-      "name": "Icon Button",
-      "nativeName": "HIconButton",
-      "category": "Actions",
-      "module": "core",
-      "order": 10,
-      "primitive": null
-    },
-    {
       "slug": "icon",
       "name": "Icon",
       "nativeName": "HIcon",
       "category": "Data Display",
       "module": "icons",
       "order": 900,
+      "primitive": null
+    },
+    {
+      "slug": "icon-button",
+      "name": "Icon Button",
+      "nativeName": "HIconButton",
+      "category": "Actions",
+      "module": "core",
+      "order": 10,
       "primitive": null
     },
     {
@@ -340,7 +340,7 @@
       "nativeName": "HMediaCard",
       "category": "Media",
       "module": "media",
-      "order": 20,
+      "order": 21,
       "primitive": null
     },
     {
@@ -358,7 +358,7 @@
       "nativeName": "HMediaThumbnail",
       "category": "Media",
       "module": "media",
-      "order": 10,
+      "order": 11,
       "primitive": null
     },
     {
@@ -371,21 +371,21 @@
       "primitive": "Menu"
     },
     {
+      "slug": "message",
+      "name": "Message",
+      "nativeName": "HMessage",
+      "category": "Chat",
+      "module": "chat",
+      "order": 401,
+      "primitive": null
+    },
+    {
       "slug": "message-actions",
       "name": "Message Actions",
       "nativeName": "HMessageActions",
       "category": "Chat",
       "module": "chat",
       "order": 405,
-      "primitive": null
-    },
-    {
-      "slug": "message",
-      "name": "Message",
-      "nativeName": "HMessage",
-      "category": "Chat",
-      "module": "chat",
-      "order": 400,
       "primitive": null
     },
     {
@@ -448,7 +448,7 @@
       "nativeName": "HPromptInput",
       "category": "Chat",
       "module": "chat",
-      "order": 420,
+      "order": 421,
       "primitive": null
     },
     {
@@ -493,7 +493,7 @@
       "nativeName": "HSearchField",
       "category": "Forms",
       "module": "core",
-      "order": 60,
+      "order": 61,
       "primitive": null
     },
     {
@@ -565,7 +565,7 @@
       "nativeName": "HSlideToConfirm",
       "category": "Actions",
       "module": "core",
-      "order": 30,
+      "order": 31,
       "primitive": null
     },
     {
@@ -659,15 +659,6 @@
       "primitive": "Tabs"
     },
     {
-      "slug": "tag-input",
-      "name": "Tag Input",
-      "nativeName": "HTagInput",
-      "category": "Forms",
-      "module": "core",
-      "order": 45,
-      "primitive": null
-    },
-    {
       "slug": "tag",
       "name": "Tag",
       "nativeName": "HTag",
@@ -677,13 +668,13 @@
       "primitive": null
     },
     {
-      "slug": "text-field",
-      "name": "Text Field",
-      "nativeName": "HTextField",
+      "slug": "tag-input",
+      "name": "Tag Input",
+      "nativeName": "HTagInput",
       "category": "Forms",
       "module": "core",
-      "order": 40,
-      "primitive": "Field"
+      "order": 45,
+      "primitive": null
     },
     {
       "slug": "text",
@@ -695,12 +686,21 @@
       "primitive": null
     },
     {
+      "slug": "text-field",
+      "name": "Text Field",
+      "nativeName": "HTextField",
+      "category": "Forms",
+      "module": "core",
+      "order": 41,
+      "primitive": "Field"
+    },
+    {
       "slug": "textarea",
       "name": "Textarea",
       "nativeName": "HTextarea",
       "category": "Forms",
       "module": "core",
-      "order": 50,
+      "order": 51,
       "primitive": "Field"
     },
     {
@@ -713,15 +713,6 @@
       "primitive": "Toast"
     },
     {
-      "slug": "toggle-group",
-      "name": "Toggle Group",
-      "nativeName": "HToggleGroup",
-      "category": "Actions",
-      "module": "core",
-      "order": 16,
-      "primitive": "ToggleGroup"
-    },
-    {
       "slug": "toggle",
       "name": "Toggle",
       "nativeName": "HToggle",
@@ -729,6 +720,15 @@
       "module": "core",
       "order": 14,
       "primitive": "Toggle"
+    },
+    {
+      "slug": "toggle-group",
+      "name": "Toggle Group",
+      "nativeName": "HToggleGroup",
+      "category": "Actions",
+      "module": "core",
+      "order": 16,
+      "primitive": "ToggleGroup"
     },
     {
       "slug": "tool-steps",

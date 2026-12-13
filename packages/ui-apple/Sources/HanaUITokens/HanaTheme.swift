@@ -85,22 +85,93 @@ public struct HanaAccent: Sendable, Equatable {
         self.textOnAccentHex = textOnAccentHex
     }
 
-    func apply(to base: HanaColorScheme) -> HanaColorScheme {
-        let r = Double((hex >> 16) & 0xFF) / 255
-        let g = Double((hex >> 8) & 0xFF) / 255
-        let b = Double(hex & 0xFF) / 255
-        func lin(_ c: Double) -> Double { c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
-        let lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+    private static func rgbTuple(_ hex: UInt32) -> (Double, Double, Double) {
+        (
+            Double((hex >> 16) & 0xFF) / 255,
+            Double((hex >> 8) & 0xFF) / 255,
+            Double(hex & 0xFF) / 255
+        )
+    }
 
-        func mix(_ c1: (Double, Double, Double), _ c2: (Double, Double, Double), _ t: Double) -> Color {
-            Color(.sRGB, red: c1.0 + (c2.0 - c1.0) * t, green: c1.1 + (c2.1 - c1.1) * t, blue: c1.2 + (c2.2 - c1.2) * t, opacity: 1)
+    private static func mixTuple(
+        _ c1: (Double, Double, Double),
+        _ c2: (Double, Double, Double),
+        _ t: Double
+    ) -> (Double, Double, Double) {
+        (
+            c1.0 + (c2.0 - c1.0) * t,
+            c1.1 + (c2.1 - c1.1) * t,
+            c1.2 + (c2.2 - c1.2) * t
+        )
+    }
+
+    private static func color(from rgb: (Double, Double, Double)) -> Color {
+        Color(.sRGB, red: rgb.0, green: rgb.1, blue: rgb.2, opacity: 1)
+    }
+
+    /// WCAG 2.1 relative luminance for normalized sRGB channels in [0, 1].
+    public static func relativeLuminance(r: Double, g: Double, b: Double) -> Double {
+        func lin(_ c: Double) -> Double {
+            c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
         }
+        return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+    }
+
+    /// WCAG 2.1 relative luminance for a 24-bit RGB hex value.
+    public static func relativeLuminance(rgb hex: UInt32) -> Double {
+        let (r, g, b) = rgbTuple(hex)
+        return relativeLuminance(r: r, g: g, b: b)
+    }
+
+    /// WCAG 2.1 contrast ratio between two normalized sRGB colors (range 1...21).
+    public static func contrastRatio(
+        _ c1: (Double, Double, Double),
+        _ c2: (Double, Double, Double)
+    ) -> Double {
+        let l1 = relativeLuminance(r: c1.0, g: c1.1, b: c1.2)
+        let l2 = relativeLuminance(r: c2.0, g: c2.1, b: c2.2)
+        let lighter = max(l1, l2)
+        let darker = min(l1, l2)
+        return (lighter + 0.05) / (darker + 0.05)
+    }
+
+    /// WCAG 2.1 contrast ratio between two 24-bit RGB hex values (range 1...21).
+    public static func contrastRatio(_ hex1: UInt32, _ hex2: UInt32) -> Double {
+        contrastRatio(rgbTuple(hex1), rgbTuple(hex2))
+    }
+
+    /// Selects the accessible foreground hex (gray12 0x1C1917 vs gray0 0xFFFFFF) maximizing
+    /// the worst-case WCAG 2.1 contrast ratio across base, hover, and pressed accent states.
+    public static func accessibleForegroundHex(for hex: UInt32, isDark: Bool) -> UInt32 {
+        let base = rgbTuple(hex)
+        let hover = isDark ? mixTuple(base, (1, 1, 1), 0.12) : mixTuple(base, (0, 0, 0), 0.08)
+        let pressed = isDark ? mixTuple(base, (0, 0, 0), 0.12) : mixTuple(base, (0, 0, 0), 0.16)
+
+        let lightFgHex: UInt32 = 0xFFFFFF
+        let darkFgHex: UInt32 = 0x1C1917
+        let lightFg = rgbTuple(lightFgHex)
+        let darkFg = rgbTuple(darkFgHex)
+
+        let minLight = min(
+            contrastRatio(base, lightFg),
+            min(contrastRatio(hover, lightFg), contrastRatio(pressed, lightFg))
+        )
+        let minDark = min(
+            contrastRatio(base, darkFg),
+            min(contrastRatio(hover, darkFg), contrastRatio(pressed, darkFg))
+        )
+        return minDark >= minLight ? darkFgHex : lightFgHex
+    }
+
+    func apply(to base: HanaColorScheme) -> HanaColorScheme {
+        let rgb = Self.rgbTuple(hex)
 
         let fg: Color
         if let customFg = textOnAccentHex {
             fg = Color(hanaRGB: customFg)
         } else {
-            fg = lum > 0.36 ? HanaPrimitives.gray12 : HanaPrimitives.gray0
+            let fgHex = Self.accessibleForegroundHex(for: hex, isDark: base.isDark)
+            fg = fgHex == 0x1C1917 ? HanaPrimitives.gray12 : HanaPrimitives.gray0
         }
 
         var scheme = base
@@ -108,18 +179,36 @@ public struct HanaAccent: Sendable, Equatable {
         scheme.accent = accentColor
         scheme.textOnAccent = fg
         if base.isDark {
-            scheme.accentHover = mix((r, g, b), (1, 1, 1), 0.12)
-            scheme.accentPressed = mix((r, g, b), (0, 0, 0), 0.12)
-            scheme.accentText = mix((r, g, b), (1, 1, 1), 0.15)
-            scheme.accentSubtle = Color(.sRGB, red: r, green: g, blue: b, opacity: 0.22)
-            scheme.accentSubtleText = mix((r, g, b), (1, 1, 1), 0.45)
+            scheme.accentHover = Self.color(from: Self.mixTuple(rgb, (1, 1, 1), 0.12))
+            scheme.accentPressed = Self.color(from: Self.mixTuple(rgb, (0, 0, 0), 0.12))
+            let darkBg = Self.rgbTuple(0x2E2B29)
+            var accentTextRGB = Self.mixTuple(rgb, (1, 1, 1), 0.15)
+            for t in [0.15, 0.30, 0.45, 0.60, 0.75, 0.90] {
+                let candidate = Self.mixTuple(rgb, (1, 1, 1), t)
+                accentTextRGB = candidate
+                if Self.contrastRatio(candidate, darkBg) >= 4.5 { break }
+            }
+            scheme.accentText = Self.color(from: accentTextRGB)
+            scheme.accentSubtle = Color(.sRGB, red: rgb.0, green: rgb.1, blue: rgb.2, opacity: 0.22)
+            scheme.accentSubtleText = Self.color(from: Self.mixTuple(rgb, (1, 1, 1), 0.45))
             scheme.focusRing = accentColor
         } else {
-            scheme.accentHover = mix((r, g, b), (0, 0, 0), 0.08)
-            scheme.accentPressed = mix((r, g, b), (0, 0, 0), 0.16)
-            scheme.accentText = lum > 0.36 ? mix((r, g, b), (0, 0, 0), 0.42) : accentColor
-            scheme.accentSubtle = Color(.sRGB, red: r, green: g, blue: b, opacity: 0.14)
-            scheme.accentSubtleText = mix((r, g, b), (0, 0, 0), 0.48)
+            scheme.accentHover = Self.color(from: Self.mixTuple(rgb, (0, 0, 0), 0.08))
+            scheme.accentPressed = Self.color(from: Self.mixTuple(rgb, (0, 0, 0), 0.16))
+            let lightBg = Self.rgbTuple(0xF5F4F2)
+            if Self.contrastRatio(rgb, lightBg) >= 4.5 {
+                scheme.accentText = accentColor
+            } else {
+                var darkened = Self.mixTuple(rgb, (0, 0, 0), 0.42)
+                for t in [0.42, 0.52, 0.62, 0.72, 0.85, 1.0] {
+                    let candidate = Self.mixTuple(rgb, (0, 0, 0), t)
+                    darkened = candidate
+                    if Self.contrastRatio(candidate, lightBg) >= 4.5 { break }
+                }
+                scheme.accentText = Self.color(from: darkened)
+            }
+            scheme.accentSubtle = Color(.sRGB, red: rgb.0, green: rgb.1, blue: rgb.2, opacity: 0.14)
+            scheme.accentSubtleText = Self.color(from: Self.mixTuple(rgb, (0, 0, 0), 0.48))
         }
         return scheme
     }

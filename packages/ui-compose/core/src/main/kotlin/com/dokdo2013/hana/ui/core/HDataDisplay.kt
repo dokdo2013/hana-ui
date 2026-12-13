@@ -660,7 +660,7 @@ fun <T> HTable(
             if (emptyState != null) {
                 emptyState()
             } else {
-                HEmptyState(title = "No items")
+                HEmptyState(title = LocalHanaStrings.current.noData)
             }
         } else {
             rows.forEachIndexed { idx, row ->

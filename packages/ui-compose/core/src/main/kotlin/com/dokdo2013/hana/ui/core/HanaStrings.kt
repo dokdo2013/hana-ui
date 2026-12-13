@@ -1,0 +1,77 @@
+package com.dokdo2013.hana.ui.core
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.compositionLocalOf
+import java.util.Locale
+
+/**
+ * Localized UI strings for Hana UI Compose components.
+ * Defaults to Korean when the system locale language is `ko`, otherwise English.
+ */
+@Immutable
+data class HanaStrings(
+    val back: String = "Back",
+    val close: String = "Close",
+    val closeSheet: String = "Close sheet",
+    val closeDrawer: String = "Close drawer",
+    val cancel: String = "Cancel",
+    val confirm: String = "Confirm",
+    val dismiss: String = "Dismiss",
+    val loading: String = "Loading",
+    val noData: String = "No data",
+    val noItems: String = "No items",
+    val search: String = "Search",
+    val clearSearch: String = "Clear search",
+    val decrease: String = "Decrease",
+    val increase: String = "Increase",
+    val select: String = "Select",
+    val searchOrSelect: String = "Search or select",
+    val searchOptions: String = "Search options",
+    val noMatches: String = "No matches",
+    val searchCommands: String = "Search commands",
+    val noCommandsFound: String = "No commands found",
+    val addTag: String = "Add tag",
+    val calloutNote: String = "Note",
+    val calloutTip: String = "Tip",
+    val calloutImportant: String = "Important",
+    val calloutWarning: String = "Warning",
+    val calloutCaution: String = "Caution",
+) {
+    companion object {
+        val English = HanaStrings()
+
+        val Korean = HanaStrings(
+            back = "뒤로",
+            close = "닫기",
+            closeSheet = "시트 닫기",
+            closeDrawer = "서랍 닫기",
+            cancel = "취소",
+            confirm = "확인",
+            dismiss = "닫기",
+            loading = "불러오는 중",
+            noData = "데이터 없음",
+            noItems = "항목 없음",
+            search = "검색",
+            clearSearch = "검색어 지우기",
+            decrease = "감소",
+            increase = "증가",
+            select = "선택",
+            searchOrSelect = "검색 또는 선택",
+            searchOptions = "옵션 검색",
+            noMatches = "일치하는 항목 없음",
+            searchCommands = "명령 검색",
+            noCommandsFound = "일치하는 명령 없음",
+            addTag = "태그 추가",
+            calloutNote = "참고",
+            calloutTip = "팁",
+            calloutImportant = "중요",
+            calloutWarning = "주의",
+            calloutCaution = "경고",
+        )
+
+        fun forLocale(locale: Locale = Locale.getDefault()): HanaStrings =
+            if (locale.language.equals("ko", ignoreCase = true)) Korean else English
+    }
+}
+
+val LocalHanaStrings = compositionLocalOf { HanaStrings.forLocale(Locale.getDefault()) }

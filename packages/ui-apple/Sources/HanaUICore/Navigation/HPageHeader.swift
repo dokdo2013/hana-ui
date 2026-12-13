@@ -5,6 +5,7 @@ import HanaUIIcons
 /// Top page header with optional back button, title, subtitle, and trailing actions.
 public struct HPageHeader<Actions: View>: View {
     @Environment(\.hanaTheme) private var theme
+    @Environment(\.hanaStrings) private var strings
 
     private let title: String
     private let subtitle: String?
@@ -30,7 +31,7 @@ public struct HPageHeader<Actions: View>: View {
         VStack(spacing: 0) {
             HStack(spacing: theme.space.s4) {
                 if let onBack {
-                    HIconButton(icon: .arrowLeft, label: "Back", variant: .plain, size: .sm, action: onBack)
+                    HIconButton(icon: .arrowLeft, label: strings.back, variant: .plain, size: .sm, action: onBack)
                 }
 
                 VStack(alignment: .leading, spacing: theme.space.s1) {

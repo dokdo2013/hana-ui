@@ -18,15 +18,20 @@ export const ACTIONS_FORMS_NATIVE: Record<string, ComponentNativeEntry> = {
 }`),
       usage: tr(`import com.dokdo2013.hana.ui.core.HButton
 import com.dokdo2013.hana.ui.core.HButtonVariant
+import com.dokdo2013.hana.ui.core.HText
 import com.dokdo2013.hana.ui.icons.HIconName
 
+// Convenience string overload
 HButton(text = "«Save|저장»", onClick = { save() })
+
+// Custom composable content overload
 HButton(
-  text = "«Refresh|새로고침»",
+  onClick = { refresh() },
   variant = HButtonVariant.Outline,
   icon = HIconName.Refresh,
-  onClick = { refresh() },
-)`),
+) {
+  HText("«Refresh|새로고침»")
+}`),
       examples: {
         Variants: `FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
   HButton(text = "Primary", variant = HButtonVariant.Primary, onClick = {})
@@ -1762,7 +1767,8 @@ HNumberField(
   min = 16.0,
   max = 30.0,
   step = 0.5,
-  formatValue = { "%.1f°C".format(it) },
+  formatValue = { "%.1f".format(it) },
+  unit = "°C",
 )`),
       examples: {
         Stepper: tr(`var workers by remember { mutableStateOf(4.0) }
@@ -1812,7 +1818,9 @@ Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ['step', 'Double', '1.0', { en: 'Increment/decrement delta used by stepNumberValue()', ko: 'stepNumberValue()가 사용하는 증감 단위' }],
         ['enabled', 'Boolean', 'true', { en: 'Disables both stepper buttons and text editing when false', ko: 'false면 증감 버튼과 텍스트 입력 모두 비활성화' }],
         ['size', 'HanaControlSize', 'HanaTheme.defaultControlSize', { en: 'Control height scale', ko: '컨트롤 높이 스케일' }],
-        ['formatValue', '(Double) -> String', 'integer or toString()', { en: 'Formatter converting Double to displayed string', ko: 'Double을 표시 문자열로 바꾸는 포매터' }],
+        ['formatValue', '(Double) -> String', 'integer or toString()', { en: 'Formatter converting Double to displayed numeric string (keep units in the unit slot so direct typing stays parseable)', ko: 'Double을 표시 숫자 문자열로 바꾸는 포매터(직접 입력 파싱을 위해 단위는 unit 슬롯에 지정)' }],
+        ['unit', 'String?', 'null', { en: 'Optional trailing unit label rendered beside the numeric input (e.g. "°C", "ms", "%")', ko: '숫자 입력 오른쪽에 표시되는 선택적 단위 레이블(예: "°C", "ms", "%")' }],
+        ['onValueCommitted', '((Double) -> Unit)?', 'null', { en: 'Optional callback fired on step tap, IME Done, or focus loss after clamping', ko: '증감 버튼 탭, IME Done 또는 포커스 해제 시 범위 보정 후 호출되는 콜백' }],
       ],
       notes: [
         {

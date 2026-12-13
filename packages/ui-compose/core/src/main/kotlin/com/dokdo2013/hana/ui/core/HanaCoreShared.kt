@@ -2,8 +2,10 @@ package com.dokdo2013.hana.ui.core
 
 import android.provider.Settings
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
@@ -14,6 +16,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import com.dokdo2013.hana.ui.tokens.HanaColorScheme
 import com.dokdo2013.hana.ui.tokens.HanaControlSize
 import com.dokdo2013.hana.ui.tokens.HanaTheme
@@ -108,6 +111,12 @@ fun rememberReducedMotion(): Boolean {
     }
 }
 
+internal val HanaMinTouchTargetSize = 48.dp
+
+/** Ensures at least a 48dp minimum interactive touch target on small controls. */
+fun Modifier.hanaMinTouchTarget(): Modifier =
+    this.defaultMinSize(minWidth = HanaMinTouchTargetSize, minHeight = HanaMinTouchTargetSize)
+
 /**
  * Clickable modifier with optional haptic [onLongPress] matching Hana UI multi-platform conventions.
  */
@@ -118,13 +127,15 @@ fun Modifier.hanaClickable(
     interactionSource: MutableInteractionSource? = null,
     onClickLabel: String? = null,
     onLongPress: (() -> Unit)? = null,
+    showIndication: Boolean = true,
     onClick: () -> Unit,
 ): Modifier = composed {
     val haptics = LocalHapticFeedback.current
     val resolvedSource = interactionSource ?: remember { MutableInteractionSource() }
+    val indication = if (showIndication) LocalIndication.current else null
     this.combinedClickable(
         interactionSource = resolvedSource,
-        indication = null,
+        indication = indication,
         enabled = enabled,
         onClickLabel = onClickLabel,
         role = role,

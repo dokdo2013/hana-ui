@@ -63,6 +63,7 @@ fun HDialog(
     val space = HanaTheme.space
     val radius = HanaTheme.radius
     val border = HanaTheme.border
+    val strings = LocalHanaStrings.current
     val shape = RoundedCornerShape(radius.xl)
 
     Dialog(
@@ -77,7 +78,7 @@ fun HDialog(
             modifier = Modifier
                 .fillMaxSize()
                 .background(colors.scrim)
-                .hanaClickable(enabled = dismissOnBackdrop) { onOpenChange(false) }
+                .hanaClickable(enabled = dismissOnBackdrop, showIndication = false) { onOpenChange(false) }
                 .padding(space.s6),
             contentAlignment = Alignment.Center,
         ) {
@@ -89,7 +90,7 @@ fun HDialog(
                     .clip(shape)
                     .background(colors.surfaceOverlay)
                     .border(border.thin, hanaOverlayBorderColor(), shape)
-                    .hanaClickable(enabled = true) { /* absorb backdrop click */ }
+                    .hanaClickable(enabled = true, showIndication = false) { /* absorb backdrop click */ }
                     .padding(space.s7),
                 verticalArrangement = Arrangement.spacedBy(space.s5),
             ) {
@@ -113,7 +114,7 @@ fun HDialog(
                         if (showClose) {
                             HIconButton(
                                 icon = HIconName.Close,
-                                contentDescription = "Close",
+                                contentDescription = strings.close,
                                 onClick = { onOpenChange(false) },
                                 variant = HButtonVariant.Ghost,
                                 size = HanaControlSize.Sm,
@@ -121,7 +122,13 @@ fun HDialog(
                         }
                     }
                 }
-                content()
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState()),
+                    content = content,
+                )
                 if (footer != null) {
                     footer()
                 }
@@ -138,8 +145,8 @@ fun HConfirmDialog(
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
     description: String? = null,
-    confirmLabel: String = "Confirm",
-    cancelLabel: String = "Cancel",
+    confirmLabel: String = LocalHanaStrings.current.confirm,
+    cancelLabel: String = LocalHanaStrings.current.cancel,
     destructive: Boolean = false,
     loading: Boolean = false,
 ) {
@@ -196,6 +203,7 @@ fun HBottomSheet(
     val space = HanaTheme.space
     val radius = HanaTheme.radius
     val border = HanaTheme.border
+    val strings = LocalHanaStrings.current
     val shape = RoundedCornerShape(topStart = radius.xxl, topEnd = radius.xxl)
     var currentIdx by remember(detents, initialDetentIndex) {
         mutableIntStateOf(initialDetentIndex.coerceIn(0, (detents.size - 1).coerceAtLeast(0)))
@@ -218,7 +226,7 @@ fun HBottomSheet(
                 .clip(shape)
                 .background(colors.surfaceOverlay)
                 .border(border.thin, hanaOverlayBorderColor(), shape)
-                .hanaClickable(enabled = true) { /* absorb */ }
+                .hanaClickable(enabled = true, showIndication = false) { /* absorb */ }
                 .padding(bottom = space.s7),
         ) {
             if (showHandle) {
@@ -263,7 +271,7 @@ fun HBottomSheet(
                     HText(text = title, variant = HTextVariant.Headline)
                     HIconButton(
                         icon = HIconName.Close,
-                        contentDescription = "Close sheet",
+                        contentDescription = strings.closeSheet,
                         onClick = { onOpenChange(false) },
                         variant = HButtonVariant.Ghost,
                         size = HanaControlSize.Sm,
@@ -289,7 +297,7 @@ fun HBottomSheet(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(colors.scrim)
-                    .hanaClickable { onOpenChange(false) },
+                    .hanaClickable(showIndication = false) { onOpenChange(false) },
                 contentAlignment = Alignment.BottomCenter,
             ) {
                 SheetSurface()
@@ -323,7 +331,7 @@ fun HActionSheet(
     actions: List<HActionSheetItem>,
     modifier: Modifier = Modifier,
     title: String? = null,
-    cancelLabel: String = "Cancel",
+    cancelLabel: String = LocalHanaStrings.current.cancel,
 ) {
     val colors = HanaTheme.color
     val space = HanaTheme.space
@@ -383,6 +391,7 @@ fun HDrawer(
     if (!open) return
     val colors = HanaTheme.color
     val space = HanaTheme.space
+    val strings = LocalHanaStrings.current
     val align = if (edge == HDrawerEdge.Start) Alignment.CenterStart else Alignment.CenterEnd
 
     Dialog(
@@ -393,7 +402,7 @@ fun HDrawer(
             modifier = Modifier
                 .fillMaxSize()
                 .background(colors.scrim)
-                .hanaClickable { onOpenChange(false) },
+                .hanaClickable(showIndication = false) { onOpenChange(false) },
             contentAlignment = align,
         ) {
             Column(
@@ -401,7 +410,7 @@ fun HDrawer(
                     .fillMaxHeight()
                     .widthIn(min = space.s12 * 4, max = space.s12 * 5)
                     .background(colors.surfaceOverlay)
-                    .hanaClickable(enabled = true) { /* absorb */ },
+                    .hanaClickable(enabled = true, showIndication = false) { /* absorb */ },
             ) {
                 if (!title.isNullOrBlank()) {
                     Row(
@@ -414,7 +423,7 @@ fun HDrawer(
                         HText(text = title, variant = HTextVariant.Headline)
                         HIconButton(
                             icon = HIconName.Close,
-                            contentDescription = "Close drawer",
+                            contentDescription = strings.closeDrawer,
                             onClick = { onOpenChange(false) },
                             variant = HButtonVariant.Ghost,
                             size = HanaControlSize.Sm,
@@ -646,8 +655,8 @@ fun HCommandPalette(
     onOpenChange: (Boolean) -> Unit,
     groups: List<HCommandGroup>,
     modifier: Modifier = Modifier,
-    placeholder: String = "Search commands",
-    emptyText: String = "No commands found",
+    placeholder: String = LocalHanaStrings.current.searchCommands,
+    emptyText: String = LocalHanaStrings.current.noCommandsFound,
 ) {
     if (!open) return
     val colors = HanaTheme.color
@@ -666,7 +675,7 @@ fun HCommandPalette(
             modifier = Modifier
                 .fillMaxSize()
                 .background(colors.scrim)
-                .hanaClickable { onOpenChange(false) }
+                .hanaClickable(showIndication = false) { onOpenChange(false) }
                 .padding(horizontal = space.s6, vertical = space.s11),
             contentAlignment = Alignment.TopCenter,
         ) {
@@ -678,7 +687,7 @@ fun HCommandPalette(
                     .clip(shape)
                     .background(colors.surfaceOverlay)
                     .border(border.thin, hanaOverlayBorderColor(), shape)
-                    .hanaClickable(enabled = true) { /* absorb */ },
+                    .hanaClickable(enabled = true, showIndication = false) { /* absorb */ },
             ) {
                 Box(modifier = Modifier.padding(space.s4)) {
                     HSearchField(

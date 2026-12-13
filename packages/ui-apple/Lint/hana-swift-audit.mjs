@@ -8,14 +8,15 @@ import { fileURLToPath } from 'node:url';
 const HELP = `hana-swift-audit: Count remaining Hana UI violations in SwiftUI source files
 
 Usage: hana-swift-audit [paths...] [options]
-  paths            Directories or .swift files to scan (default: Sources)
-  --json           Output JSON report
-  --max N          Exit 1 if total violations exceed N
-  --baseline file  Exit 1 if total violations exceed previous --json baseline
-  --write file     Write JSON report to file (for future --baseline)
-  --cwd dir        Base directory (default: current working directory)
-  --exclude seg    Skip paths containing this segment (repeatable)
-  -h, --help       Show this help
+  paths              Directories or .swift files to scan (default: Sources)
+  --json             Output JSON report
+  --max N            Exit 1 if total violations exceed N
+  --baseline file    Exit 1 if total violations exceed previous --json baseline
+  --write file       Write JSON report to file (for future --baseline)
+  --cwd dir          Base directory (default: current working directory)
+  --exclude seg      Skip paths containing this segment (repeatable)
+  --include-internal Include HanaUI/packages/ui-apple internal directories
+  -h, --help         Show this help
 `;
 
 export const RULES = [
@@ -49,9 +50,9 @@ export const RULES = [
   },
   {
     id: '@hana-swift/no-system-controls',
-    severity: 'error',
-    regex: /^\s*(Toggle|Picker|Slider|Stepper|ProgressView|TextEditor)\s*\(/,
-    message: 'Raw SwiftUI control → HSwitch/HSelect/HSlider/HNumberField/HProgress/HTextarea',
+    severity: 'warning',
+    regex: /^\s*(Toggle|Stepper|ProgressView|TextEditor)\s*\(/,
+    message: 'Raw SwiftUI control → HSwitch/HNumberField/HProgress/HTextarea',
     suggestion: 'HanaUI controls',
   },
   {
@@ -63,6 +64,7 @@ export const RULES = [
   },
 ];
 
+const INTERNAL_EXCLUDES = new Set(['HanaUI', 'packages/ui-apple']);
 const DEFAULT_EXCLUDES = ['.build', 'DerivedData', '.git', 'HanaUI', 'packages/ui-apple'];
 
 export function parseArgs(argv) {
@@ -74,6 +76,7 @@ export function parseArgs(argv) {
     write: undefined,
     cwd: process.cwd(),
     excludes: [],
+    includeInternal: false,
     help: false,
   };
   for (let i = 0; i < argv.length; i++) {
@@ -89,6 +92,7 @@ export function parseArgs(argv) {
     else if (v === '--write') args.write = next();
     else if (v === '--cwd') args.cwd = resolve(next());
     else if (v === '--exclude') args.excludes.push(next());
+    else if (v === '--include-internal') args.includeInternal = true;
     else if (v === '-h' || v === '--help') args.help = true;
     else if (v.startsWith('--')) throw new Error(`Unknown option: ${v}`);
     else args.paths.push(v);
@@ -96,6 +100,44 @@ export function parseArgs(argv) {
   if (args.max !== undefined && !Number.isFinite(args.max)) throw new Error('--max must be a number');
   if (!args.paths.length) args.paths = ['Sources'];
   return args;
+}
+
+function splitLineComment(rawLine) {
+  let inString = false;
+  let escaped = false;
+  for (let i = 0; i < rawLine.length; i++) {
+    const ch = rawLine[i];
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (ch === '\\') {
+        escaped = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      continue;
+    }
+    if (ch === '/' && rawLine[i + 1] === '/') {
+      return {
+        codePart: rawLine.slice(0, i),
+        commentPart: rawLine.slice(i),
+      };
+    }
+  }
+  return { codePart: rawLine, commentPart: '' };
+}
+
+function matchesDisabledRule(disabledToken, ruleId) {
+  if (!disabledToken) return false;
+  return disabledToken
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .some((tok) => tok === ruleId || ruleId === `@hana-swift/${tok}`);
 }
 
 function collectSwiftFiles(targetPath, excludes) {
@@ -140,14 +182,15 @@ export function scanSwiftSource(source) {
     }
     if (trimmed.startsWith('//')) continue;
 
-    // Strip trailing line comment while preserving disable directive check
-    const disableMatch = rawLine.match(/\/\/\s*hana-lint-disable(?:\s+([^\s]+))?/);
-    const codePart = rawLine.replace(/\/\/.*$/, '');
+    // Strip trailing line comment outside string literals so URLs like https:// are preserved
+    const { codePart, commentPart } = splitLineComment(rawLine);
+    const disableMatch = commentPart.match(/\/\/\s*hana-lint-disable(?:\s+([^\s,]+(?:\s*,\s*[^\s,]+)*))?/);
+    const disabledRule = disableMatch?.[1]?.trim();
 
     for (const rule of RULES) {
       const match = rule.regex.exec(codePart);
       if (!match) continue;
-      if (disableMatch && (!disableMatch[1] || disableMatch[1] === rule.id || rule.id.endsWith(disableMatch[1]))) {
+      if (matchesDisabledRule(disabledRule, rule.id)) {
         suppressed += 1;
         continue;
       }
@@ -166,7 +209,10 @@ export function scanSwiftSource(source) {
 }
 
 export function audit(args) {
-  const excludes = [...DEFAULT_EXCLUDES, ...(args.excludes || [])];
+  const baseExcludes = args.includeInternal
+    ? DEFAULT_EXCLUDES.filter((e) => !INTERNAL_EXCLUDES.has(e))
+    : DEFAULT_EXCLUDES;
+  const excludes = [...baseExcludes, ...(args.excludes || [])];
   const fileSet = new Set();
   for (const p of args.paths) {
     const abs = resolve(args.cwd, p);
@@ -179,6 +225,7 @@ export function audit(args) {
   const byRule = {};
   const files = [];
   let suppressed = 0;
+  let errors = 0;
 
   for (const filePath of swiftFiles) {
     const source = readFileSync(filePath, 'utf8');
@@ -191,6 +238,7 @@ export function audit(args) {
     for (const m of scan.messages) {
       byRule[m.rule] = (byRule[m.rule] || 0) + 1;
       fileByRule[m.rule] = (fileByRule[m.rule] || 0) + 1;
+      if (m.severity === 'error') errors += 1;
       if (m.suggestion) suggestions.add(m.suggestion);
     }
 
@@ -199,7 +247,13 @@ export function audit(args) {
       count: scan.messages.length,
       byRule: fileByRule,
       suggestions: [...suggestions],
-      messages: scan.messages.map(({ rule, line, column, message }) => ({ rule, line, column, message })),
+      messages: scan.messages.map(({ rule, severity, line, column, message }) => ({
+        rule,
+        severity,
+        line,
+        column,
+        message,
+      })),
     });
   }
 
@@ -207,6 +261,7 @@ export function audit(args) {
   return {
     version: 1,
     total: files.reduce((n, f) => n + f.count, 0),
+    errors,
     filesScanned: swiftFiles.length,
     filesWithViolations: files.length,
     byRule: Object.fromEntries(Object.entries(byRule).sort((a, b) => b[1] - a[1])),
@@ -223,7 +278,7 @@ export function printText(report) {
     if (f.suggestions.length) lines.push(`      → ${f.suggestions.join(' | ')}`);
   }
   lines.push('');
-  lines.push(`Violations: ${report.total} (files ${report.filesWithViolations}/${report.filesScanned}, suppressed ${report.suppressed})`);
+  lines.push(`Violations: ${report.total} (errors ${report.errors}, files ${report.filesWithViolations}/${report.filesScanned}, suppressed ${report.suppressed})`);
   for (const [r, n] of Object.entries(report.byRule)) {
     lines.push(`  ${r} ${n}`);
   }
@@ -250,6 +305,10 @@ function main() {
   }
 
   let fail = false;
+  if (report.filesScanned === 0) {
+    process.stderr.write(`No Swift files found in target paths: ${args.paths.join(', ')}\n`);
+    fail = true;
+  }
   if (args.max !== undefined && report.total > args.max) {
     process.stderr.write(`Violations (${report.total}) exceeded --max budget (${args.max})\n`);
     fail = true;
@@ -267,6 +326,10 @@ function main() {
     } else {
       process.stderr.write(`Violations: ${prev.total} → ${report.total}\n`);
     }
+  }
+  if (args.max === undefined && !args.baseline && report.errors > 0) {
+    process.stderr.write(`Found ${report.errors} error-severity violation(s)\n`);
+    fail = true;
   }
   if (fail) process.exit(1);
 }

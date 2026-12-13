@@ -59,6 +59,19 @@ enum class HanaWindowClass {
     }
 }
 
+/** Computes WCAG 2.1 relative luminance in [0.0, 1.0] for an sRGB [Color]. */
+fun relativeLuminance(color: Color): Double {
+    fun lin(c: Float): Double = if (c <= 0.04045f) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)
+    return 0.2126 * lin(color.red) + 0.7152 * lin(color.green) + 0.0722 * lin(color.blue)
+}
+
+/** Computes WCAG 2.1 contrast ratio in [1.0, 21.0] between two colors. */
+fun contrastRatio(a: Color, b: Color): Double {
+    val l1 = relativeLuminance(a)
+    val l2 = relativeLuminance(b)
+    return (maxOf(l1, l2) + 0.05) / (minOf(l1, l2) + 0.05)
+}
+
 /** Custom product accent override with automatic WCAG contrast foreground & hover/pressed/subtle calculation. */
 @Immutable
 data class HanaAccent(
@@ -66,8 +79,6 @@ data class HanaAccent(
     val textOnAccent: Color? = null,
 ) {
     fun applyTo(base: HanaColorScheme): HanaColorScheme {
-        fun lin(c: Float): Double = if (c <= 0.03928f) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)
-        val lum = 0.2126 * lin(color.red) + 0.7152 * lin(color.green) + 0.0722 * lin(color.blue)
         fun mix(a: Color, b: Color, t: Float): Color = Color(
             red = a.red + (b.red - a.red) * t,
             green = a.green + (b.green - a.green) * t,
@@ -75,12 +86,19 @@ data class HanaAccent(
             alpha = 1f,
         )
 
-        val fg = textOnAccent ?: if (lum > 0.36) HanaPrimitives.gray12 else HanaPrimitives.gray0
+        val hover = if (base.isDark) mix(color, Color.White, 0.12f) else mix(color, Color.Black, 0.08f)
+        val pressed = mix(color, Color.Black, if (base.isDark) 0.12f else 0.16f)
+        val states = listOf(color, hover, pressed)
+        val fg = textOnAccent ?: run {
+            val worstLight = states.minOf { contrastRatio(it, HanaPrimitives.gray0) }
+            val worstDark = states.minOf { contrastRatio(it, HanaPrimitives.gray12) }
+            if (worstLight >= worstDark) HanaPrimitives.gray0 else HanaPrimitives.gray12
+        }
         return if (base.isDark) {
             base.copy(
                 accent = color,
-                accentHover = mix(color, Color.White, 0.12f),
-                accentPressed = mix(color, Color.Black, 0.12f),
+                accentHover = hover,
+                accentPressed = pressed,
                 textOnAccent = fg,
                 accentText = mix(color, Color.White, 0.15f),
                 accentSubtle = color.copy(alpha = 0.22f),
@@ -88,12 +106,17 @@ data class HanaAccent(
                 focusRing = color,
             )
         } else {
+            val lightAccentText = if (contrastRatio(color, base.surface) < 4.5) {
+                mix(color, Color.Black, 0.42f)
+            } else {
+                color
+            }
             base.copy(
                 accent = color,
-                accentHover = mix(color, Color.Black, 0.08f),
-                accentPressed = mix(color, Color.Black, 0.16f),
+                accentHover = hover,
+                accentPressed = pressed,
                 textOnAccent = fg,
-                accentText = if (lum > 0.36) mix(color, Color.Black, 0.42f) else color,
+                accentText = lightAccentText,
                 accentSubtle = color.copy(alpha = 0.14f),
                 accentSubtleText = mix(color, Color.Black, 0.48f),
             )

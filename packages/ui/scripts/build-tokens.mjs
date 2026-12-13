@@ -227,6 +227,11 @@ const textStyle = (s) => {
   return { size, lh: resolve(get('lh'), baseMap), ls: resolve(get('ls'), baseMap).value, weight: resolve(get('weight'), baseMap) };
 };
 const byGroup = (g) => base.filter((t) => t.path[0] === g);
+const requireToken = (name) => {
+  const tok = base.find((t) => t.name === name);
+  if (!tok) throw new Error(`build-tokens: missing required token "${name}"`);
+  return tok;
+};
 const PRIMITIVE_COLOR = base.filter((t) => t.type === 'color');
 const DIM_GROUPS = ['space', 'radius', 'border-width', 'focus-ring-width', 'size', 'breakpoint', 'container'];
 const dims = base.filter((t) => t.type === 'dimension' && DIM_GROUPS.includes(t.path[0]) && resolve(t, baseMap).unit === 'px');
@@ -271,7 +276,7 @@ ${textStyles.map((s) => { const x = textStyle(s); return `    val text${pascal(s
     // 움직임: 시간(ms)·곡선
 ${byGroup('duration').map((t) => `    const val ${camel(t.name)}: Int = ${resolve(t, baseMap).unit === 's' ? resolve(t, baseMap).value * 1000 : resolve(t, baseMap).value}`).join('\n')}
 ${byGroup('easing').map((t) => `    val ${camel(t.name)} = CubicBezierEasing(${resolve(t, baseMap).map(ktF).join(', ')})`).join('\n')}
-    const val scalePressed: Float = ${ktF(resolve(base.find((t) => t.name === 'scale-pressed'), baseMap))}
+    const val scalePressed: Float = ${ktF(resolve(requireToken('scale-pressed'), baseMap))}
 
     // 쌓임 순서
 ${byGroup('z-index').map((t) => `    const val ${camel(t.name)}: Float = ${ktF(resolve(t, baseMap))}`).join('\n')}
@@ -303,7 +308,22 @@ writeFileSync(join(ROOT, 'dist', 'compose', 'HanaTokens.kt'), kt);
 const swNum = (n) => num(n);
 const swRGB = (c) => `0x${c.hex.slice(1).toUpperCase()}`;
 const swColor = (c) => `Color(hanaRGB: ${swRGB(c)}, alpha: ${swNum(c.alpha ?? 1)})`;
-const weightName = (w) => ({ 100: 'ultraLight', 200: 'thin', 300: 'light', 400: 'regular', 500: 'medium', 600: 'semibold', 700: 'bold', 800: 'heavy', 900: 'black' })[w] ?? 'regular';
+const WEIGHT_NAMES = {
+  100: 'ultraLight',
+  200: 'thin',
+  300: 'light',
+  400: 'regular',
+  500: 'medium',
+  600: 'semibold',
+  700: 'bold',
+  800: 'heavy',
+  900: 'black',
+};
+const weightName = (w) => {
+  const name = WEIGHT_NAMES[w];
+  if (!name) throw new Error(`build-tokens: unknown fontWeight ${JSON.stringify(w)}`);
+  return name;
+};
 const swShadow = (t, th) => `[${resolveShadow(resolve(t, themeMaps[th]), themeMaps[th], t).map((l) => `HanaShadowLayer(x: ${swNum(l.offsetX.value)}, y: ${swNum(l.offsetY.value)}, blur: ${swNum(l.blur.value)}, spread: ${swNum(l.spread?.value ?? 0)}, color: ${swColor(l.color)})`).join(', ')}]`;
 const swift = `${header('//')}
 import SwiftUI
@@ -331,7 +351,7 @@ ${textStyles.map((s) => { const x = textStyle(s); return `    public static let 
     // 움직임: 시간(초)·곡선
 ${byGroup('duration').map((t) => { const d = resolve(t, baseMap); return `    public static let ${camel(t.name)}: TimeInterval = ${swNum(d.unit === 'ms' ? d.value / 1000 : d.value)}`; }).join('\n')}
 ${byGroup('easing').map((t) => `    public static let ${camel(t.name)} = HanaCubicBezier(${resolve(t, baseMap).map((v, i) => `${['x1', 'y1', 'x2', 'y2'][i]}: ${swNum(v)}`).join(', ')})`).join('\n')}
-    public static let scalePressed: CGFloat = ${swNum(resolve(base.find((t) => t.name === 'scale-pressed'), baseMap))}
+    public static let scalePressed: CGFloat = ${swNum(resolve(requireToken('scale-pressed'), baseMap))}
 
     // 쌓임 순서
 ${byGroup('z-index').map((t) => `    public static let ${camel(t.name)}: Double = ${swNum(resolve(t, baseMap))}`).join('\n')}
@@ -410,7 +430,7 @@ const easingTokens = byGroup('easing');
 const zIndexTokens = byGroup('z-index');
 const breakpointTokens = byGroup('breakpoint');
 const containerTokens = byGroup('container');
-const scalePressedToken = base.find((t) => t.name === 'scale-pressed');
+const scalePressedToken = requireToken('scale-pressed');
 
 const radiusProp = (key) => (key === '2xl' ? 'xxl' : camel(key));
 const swiftTextStyleRel = (s) =>

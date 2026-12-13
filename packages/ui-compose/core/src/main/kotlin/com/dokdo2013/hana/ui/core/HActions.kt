@@ -217,6 +217,7 @@ fun HButton(
                 role = Role.Button,
                 interactionSource = interactionSource,
                 onLongPress = onLongPress,
+                showIndication = false,
                 onClick = onClick,
             )
             .padding(resolvedPadding),
@@ -358,6 +359,7 @@ fun HIconButton(
                     role = Role.Button,
                     interactionSource = interactionSource,
                     onLongPress = onLongPress,
+                    showIndication = false,
                     onClick = onClick,
                 ),
             contentAlignment = Alignment.Center,
