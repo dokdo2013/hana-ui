@@ -3,6 +3,7 @@
     "$type": "color",
     "background": { "$value": "{gray.2}" },
     "surface": { "$value": "{gray.0}" },
+    "surface-subtle": { "$value": "{gray.1}", "$description": "Whisper-tinted surface between pure white surface and warm canvas background. Used for quiet chrome, secondary panes, or soft contrast shells." },
     "surface-secondary": { "$value": "{gray.3}" },
     "surface-tertiary": { "$value": "{gray.4}" },
     "surface-overlay": { "$value": "{gray.0}" },

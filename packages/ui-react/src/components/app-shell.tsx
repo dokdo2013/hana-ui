@@ -22,6 +22,16 @@ export const useAppShell = () => React.useContext(AppShellContext);
 const BREAKPOINTS = { compact: 600, medium: 840, expanded: 1200 } as const;
 const WIDTHS = { narrow: 'var(--container-narrow)', wide: 'var(--container-wide)', full: 'none' } as const;
 
+export type AppShellSurfaceTone = 'canvas' | 'subtle' | 'surface';
+export type AppShellSurfacePreset = 'canvas' | 'workspace' | 'editorial' | 'clean';
+
+const SURFACE_PRESETS: Record<AppShellSurfacePreset, { chrome: AppShellSurfaceTone; main: AppShellSurfaceTone }> = {
+  canvas: { chrome: 'canvas', main: 'canvas' },
+  workspace: { chrome: 'canvas', main: 'surface' },
+  editorial: { chrome: 'subtle', main: 'canvas' },
+  clean: { chrome: 'subtle', main: 'surface' },
+};
+
 function useFlag(value: boolean | undefined, initial: boolean, onChange?: (v: boolean) => void): [boolean, (v: boolean) => void] {
   const [inner, setInner] = React.useState(initial);
   const cur = value ?? inner;
@@ -52,6 +62,14 @@ export type AppShellProps = {
   bottomBar?: React.ReactNode;
   /** 본문 최대 폭: narrow 720, wide 1120, full, 또는 px */
   maxWidth?: 'narrow' | 'wide' | 'full' | number;
+  /** 표면 위계 프리셋: canvas(카드 대시보드), workspace(크롬 바탕+본문 화이트), editorial(연한 크롬+따뜻한 본문), clean(연한 크롬+화이트 본문) */
+  surface?: AppShellSurfacePreset;
+  /** 위 바·사이드바 표면 톤 직접 지정 */
+  chromeSurface?: AppShellSurfaceTone;
+  /** 본문 영역 표면 톤 직접 지정 */
+  mainSurface?: AppShellSurfaceTone;
+  /** 본문 바깥 여백과 최대 폭을 비워 SplitView·워크스페이스를 가장자리까지 채운다 */
+  flush?: boolean;
   /** 건너뛰기 링크 글 */
   skipLabel?: string;
   /** 창 대신 틀 안에서 스크롤한다(부모가 높이를 정할 때) */
@@ -74,6 +92,10 @@ function AppShellRoot({
   onDrawerOpenChange,
   bottomBar,
   maxWidth = 'wide',
+  surface = 'canvas',
+  chromeSurface,
+  mainSurface,
+  flush,
   skipLabel = 'Skip to content',
   contained,
   className,
@@ -110,6 +132,9 @@ function AppShellRoot({
   };
 
   const width = typeof maxWidth === 'number' ? `${maxWidth}px` : WIDTHS[maxWidth];
+  const preset = SURFACE_PRESETS[surface] ?? SURFACE_PRESETS.canvas;
+  const resolvedChrome = chromeSurface ?? preset.chrome;
+  const resolvedMain = mainSurface ?? preset.main;
   return (
     <AppShellContext.Provider value={api}>
       <div
@@ -119,6 +144,10 @@ function AppShellRoot({
         data-contained={contained || undefined}
         data-sidebar-open={sidebar && sOpen ? '' : undefined}
         data-breakpoint={sidebarBreakpoint}
+        data-chrome-surface={resolvedChrome}
+        data-main-surface={resolvedMain}
+        data-surface-split={resolvedChrome !== resolvedMain ? '' : undefined}
+        data-flush={flush ? '' : undefined}
       >
         <a className="h-shell-skip" href={`#${mainId}`}>
           {skipLabel}

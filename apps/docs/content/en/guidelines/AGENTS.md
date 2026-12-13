@@ -1,4 +1,4 @@
-<!-- translated-from: packages/ui/guidelines/AGENTS.md sha1:8298c6c35cde -->
+<!-- translated-from: packages/ui/guidelines/AGENTS.md sha1:e83340770497 -->
 # AI working rules
 
 These are the rules AI follows when writing UI code in an app. Point your app repository's `AGENTS.md` or `CLAUDE.md` at this file (or at `/llms.txt` at the root of the docs site). The same rules apply to humans.
@@ -64,6 +64,17 @@ Each platform has its own screen grammar. Follow [Multi-platform](./multi-platfo
 ## Building a screen
 
 When you combine several components into one screen, follow the screen patterns on the docs site (`#/patterns/<pattern>`): Settings, Dashboard, Search & Filter, Form Validation, Loading, Empty & Error, Destructive Actions, AI Conversation, Responsive Navigation. Each pattern gives the order of components, spacing tokens, button positions, and Do/Don't.
+
+### Surface Hierarchy and Canvas Contrast (`AppShell` surface & `--color-surface-subtle`)
+
+- **Do not paint every screen wall-to-wall with the warm beige canvas (`--color-background`).** Choose the contrast between chrome (top bar and sidebar) and the main area based on the product's character and information density.
+- **Pick an `AppShell` `surface` preset or combine `chromeSurface` and `mainSurface` deliberately:**
+  - `surface="workspace"` (warm `--color-background` chrome + crisp white `--color-surface` main): Use for high-density tools such as tables, master-detail `SplitView` workspaces, vaults, editors, and admin consoles. The main canvas stays crisp white (elevated surface in dark) while navigation chrome carries the warm Hana tint.
+  - `surface="canvas"` (default, `--color-background` for both chrome and main): Use for card-grid dashboards and grouped settings where white `Card` surfaces float over the warm canvas.
+  - `surface="editorial"` (light `--color-surface-subtle` chrome + warm `--color-background` main): Use for reading, documentation, or writing surfaces where chrome recedes and the main canvas holds the warm paper tone.
+  - `surface="clean"` (light `--color-surface-subtle` chrome + white `--color-surface` main): Use for minimal, high-clarity utilities.
+  - Override `chromeSurface` and `mainSurface` (`'canvas' | 'subtle' | 'surface'`) individually when a product needs a custom tonal balance.
+- **Pair full-bleed `SplitView` workspaces with `flush` on `AppShell`** so the panes sit edge-to-edge without wasted outer padding.
 
 ### Page Header Rules (`PageHeader` vs Mobile `HLargeHeader`)
 

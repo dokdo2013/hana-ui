@@ -59,6 +59,44 @@ function MenuButton() {
 </AppShell>`,
   examples: [
     {
+      title: 'Workspace Surface (White Main + Tinted Chrome)',
+      description: '정보 밀도가 높은 보관함·표·편집기 화면은 surface="workspace"로 본문을 화이트(--color-surface)로 두고 크롬만 따뜻한 톤으로 유지합니다. surface="editorial"이나 chromeSurface/mainSurface 조합으로 대비를 유연하게 바꿀 수 있습니다.',
+      align: 'stretch',
+      code: `function Demo() {
+  const [mode, setMode] = useState('workspace');
+  return (
+    <div style={{ width: '100%', height: 300, borderRadius: 16, overflow: 'hidden', boxShadow: 'inset 0 0 0 1px var(--color-border)' }}>
+      <AppShell
+        contained
+        surface={mode}
+        bar={
+          <AppShell.Bar
+            start={<Text variant="headline">Vault</Text>}
+            end={
+              <SegmentedControl
+                size="sm"
+                value={mode}
+                onValueChange={setMode}
+                items={[
+                  { value: 'workspace', label: 'Workspace' },
+                  { value: 'canvas', label: 'Canvas' },
+                  { value: 'editorial', label: 'Editorial' },
+                  { value: 'clean', label: 'Clean' },
+                ]}
+              />
+            }
+          />
+        }
+        sidebar={<Sidebar value="all" onValueChange={() => {}} groups={[{ items: [{ value: 'all', label: '전체 항목', icon: <Folder /> }, { value: 'otp', label: '인증기', icon: <Key /> }] }]} />}
+      >
+        <PageHeader title="전체 항목" />
+        <Text color="secondary">제품 성격에 따라 크롬과 본문 표면 대비를 선택합니다.</Text>
+      </AppShell>
+    </div>
+  );
+}`,
+    },
+    {
       title: 'Bar Only',
       description: 'AppShell.Bar는 따로 써도 됩니다. 창이 스크롤되면 그림자와 흐림이 생깁니다.',
       align: 'stretch',
@@ -141,6 +179,8 @@ function DrawerButton() {
   guidelines: [
     { kind: 'do', text: '앱마다 AppShell 하나를 맨 바깥에 둡니다.' },
     { kind: 'do', text: '메뉴 버튼은 useAppShell().toggleSidebar를 부릅니다. 넓으면 사이드바, 좁으면 드로어를 엽니다.' },
+    { kind: 'do', text: '정보 밀도가 높은 작업 공간은 surface="workspace"나 surface="clean"으로 본문을 화이트로 두고, 카드 중심 화면은 surface="canvas", 읽기 중심 화면은 surface="editorial"을 선택합니다.' },
+    { kind: 'dont', text: '모든 제품 화면을 무조건 따뜻한 베이지(--color-background) 한 톤으로만 채우지 않습니다.' },
     { kind: 'dont', text: '바에 동작을 많이 두지 않습니다. 검색, 알림, 프로필 정도.' },
     { kind: 'dont', text: '사이드바와 아래 탭을 같은 폭에서 함께 보이지 않게 합니다(TabBar hideAbove).' },
   ],
@@ -153,6 +193,10 @@ function DrawerButton() {
     ['drawerOpen / onDrawerOpenChange', 'boolean', 'false', '드로어 열림'],
     ['bottomBar', 'ReactNode', '', '아래 바(TabBar)'],
     ['maxWidth', "'narrow' | 'wide' | 'full' | number", "'wide'", '본문 최대 폭(720, 1120)'],
+    ['surface', "'canvas' | 'workspace' | 'editorial' | 'clean'", "'canvas'", '크롬·본문 표면 위계 프리셋'],
+    ['chromeSurface', "'canvas' | 'subtle' | 'surface'", '', '상단 바·사이드바 표면 톤 직접 지정'],
+    ['mainSurface', "'canvas' | 'subtle' | 'surface'", '', '본문 영역 표면 톤 직접 지정'],
+    ['flush', 'boolean', 'false', '본문 바깥 여백과 최대 폭 제거(SplitView 워크스페이스용)'],
     ['skipLabel', 'string', "'Skip to content'", ''],
     ['contained', 'boolean', 'false', '창 대신 틀 안에서 스크롤'],
     ['AppShell.Bar start / center / end', 'ReactNode', '', '바 슬롯'],
@@ -160,7 +204,7 @@ function DrawerButton() {
   ],
   keyboard: [['Tab (처음)', '본문으로 건너뛰기 링크가 나타납니다.']],
   accessibility: ['header, aside, main 랜드마크를 씁니다.', '건너뛰기 링크는 main으로 포커스를 옮깁니다.', '위·아래·옆 safe-area 여백을 넣습니다.'],
-  tokens: ['--color-background', '--color-border', '--shadow-sm', '--container-narrow', '--container-wide', '--z-index-nav'],
+  tokens: ['--color-background', '--color-surface', '--color-surface-subtle', '--color-border', '--shadow-sm', '--container-narrow', '--container-wide', '--z-index-nav'],
 };
 
 export default doc;

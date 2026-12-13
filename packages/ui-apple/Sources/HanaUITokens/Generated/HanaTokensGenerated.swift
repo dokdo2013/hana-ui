@@ -151,6 +151,7 @@ public struct HanaShadowScheme: Sendable, Equatable {
 public struct HanaColorScheme: Sendable, Equatable {
     public var background: Color
     public var surface: Color
+    public var surfaceSubtle: Color
     public var surfaceSecondary: Color
     public var surfaceTertiary: Color
     public var surfaceOverlay: Color
@@ -217,6 +218,7 @@ public struct HanaColorScheme: Sendable, Equatable {
     public init(
         background: Color,
         surface: Color,
+        surfaceSubtle: Color,
         surfaceSecondary: Color,
         surfaceTertiary: Color,
         surfaceOverlay: Color,
@@ -282,6 +284,7 @@ public struct HanaColorScheme: Sendable, Equatable {
     ) {
         self.background = background
         self.surface = surface
+        self.surfaceSubtle = surfaceSubtle
         self.surfaceSecondary = surfaceSecondary
         self.surfaceTertiary = surfaceTertiary
         self.surfaceOverlay = surfaceOverlay
@@ -349,6 +352,7 @@ public struct HanaColorScheme: Sendable, Equatable {
     public static let light = HanaColorScheme(
         background: Color(hanaRGB: 0xF5F4F2, alpha: 1),
         surface: Color(hanaRGB: 0xFFFFFF, alpha: 1),
+        surfaceSubtle: Color(hanaRGB: 0xFBFAF9, alpha: 1),
         surfaceSecondary: Color(hanaRGB: 0xF0EFED, alpha: 1),
         surfaceTertiary: Color(hanaRGB: 0xE8E6E3, alpha: 1),
         surfaceOverlay: Color(hanaRGB: 0xFFFFFF, alpha: 1),
@@ -416,6 +420,7 @@ public struct HanaColorScheme: Sendable, Equatable {
     public static let dark = HanaColorScheme(
         background: Color(hanaRGB: 0x2E2B29, alpha: 1),
         surface: Color(hanaRGB: 0x383633, alpha: 1),
+        surfaceSubtle: Color(hanaRGB: 0x33302D, alpha: 1),
         surfaceSecondary: Color(hanaRGB: 0x46423F, alpha: 1),
         surfaceTertiary: Color(hanaRGB: 0x4F4B47, alpha: 1),
         surfaceOverlay: Color(hanaRGB: 0x484441, alpha: 1),
@@ -655,6 +660,7 @@ public struct HanaLayout: Sendable, Equatable {
 public extension Color {
     static let hanaBackground = Color.hanaDynamic(light: 0xF5F4F2, lightAlpha: 1, dark: 0x2E2B29, darkAlpha: 1)
     static let hanaSurface = Color.hanaDynamic(light: 0xFFFFFF, lightAlpha: 1, dark: 0x383633, darkAlpha: 1)
+    static let hanaSurfaceSubtle = Color.hanaDynamic(light: 0xFBFAF9, lightAlpha: 1, dark: 0x33302D, darkAlpha: 1)
     static let hanaSurfaceSecondary = Color.hanaDynamic(light: 0xF0EFED, lightAlpha: 1, dark: 0x46423F, darkAlpha: 1)
     static let hanaSurfaceTertiary = Color.hanaDynamic(light: 0xE8E6E3, lightAlpha: 1, dark: 0x4F4B47, darkAlpha: 1)
     static let hanaSurfaceOverlay = Color.hanaDynamic(light: 0xFFFFFF, lightAlpha: 1, dark: 0x484441, darkAlpha: 1)

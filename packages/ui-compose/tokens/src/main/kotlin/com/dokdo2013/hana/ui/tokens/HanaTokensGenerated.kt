@@ -136,6 +136,7 @@ data class HanaShadowScheme(
 data class HanaColorScheme(
     val background: Color,
     val surface: Color,
+    val surfaceSubtle: Color,
     val surfaceSecondary: Color,
     val surfaceTertiary: Color,
     val surfaceOverlay: Color,
@@ -203,6 +204,7 @@ data class HanaColorScheme(
 val HanaLightColorScheme = HanaColorScheme(
     background = Color(0xFFF5F4F2),
     surface = Color(0xFFFFFFFF),
+    surfaceSubtle = Color(0xFFFBFAF9),
     surfaceSecondary = Color(0xFFF0EFED),
     surfaceTertiary = Color(0xFFE8E6E3),
     surfaceOverlay = Color(0xFFFFFFFF),
@@ -270,6 +272,7 @@ val HanaLightColorScheme = HanaColorScheme(
 val HanaDarkColorScheme = HanaColorScheme(
     background = Color(0xFF2E2B29),
     surface = Color(0xFF383633),
+    surfaceSubtle = Color(0xFF33302D),
     surfaceSecondary = Color(0xFF46423F),
     surfaceTertiary = Color(0xFF4F4B47),
     surfaceOverlay = Color(0xFF484441),
