@@ -9,7 +9,7 @@ export const MOBILE_MACOS_NATIVE: Record<string, ComponentNativeEntry> = {
       preview: tr(`HSwipeActions(
   leadingAction = HSwipeAction(
     label = "«Pin|고정»",
-    icon = HIconName.Pin,
+    icon = HIconName.Star,
     tone = HSwipeActionTone.Primary,
     onAction = { pinItem() },
   ),
@@ -66,7 +66,7 @@ HSwipeActions(
       HSwipeActionItem(title: "«Delete|삭제»", icon: .delete, tone: .danger, destructive: true) {
         deleteItem()
       },
-      HSwipeActionItem(title: "«Pin|고정»", icon: .pin, tone: .accent) {
+      HSwipeActionItem(title: "«Pin|고정»", icon: .star, tone: .accent) {
         pinItem()
       },
     ])
@@ -528,7 +528,7 @@ Box(modifier = Modifier.fillMaxSize()) {
       usage: tr(`import HanaUICore
 
 ScrollView {
-  HTextField(label: "«Amount|금액»", text: $amount)
+  HTextField(label: "«Amount|금액»", value: $amount)
 }
 .hanaKeyboardAccessory(
   doneLabel: "«Done|완료»",
@@ -835,10 +835,10 @@ DetailView()
     title: "«Workspace|워크스페이스»",
     subtitle: "«Synced|동기화됨»",
     leading: {
-      HIconButton(icon: .sidebar, label: "Toggle Sidebar") { toggleSidebar() }
+      HIconButton(icon: .menuOpen, label: "Toggle Sidebar") { toggleSidebar() }
     },
     principal: {
-      HSegmentedControl(selection: $mode, items: modes)
+      HSegmentedControl(options: modes, selection: $mode)
     },
     trailing: {
       HButton("«Export|내보내기»", size: .sm) { export() }
@@ -934,7 +934,7 @@ RootView()
   .hanaCommandRegistry(registry)
 
 // 3. Reuse the exact same registry in HCommandPalette
-HCommandPalette(open: $paletteOpen, items: registry.toCommandItems())`),
+HCommandPalette(isOpen: $paletteOpen, items: registry.toCommandItems())`),
       props: [
         ['HMenuCommand.title', 'String', '-', { en: 'Command label shown in macOS Menu Bar and HCommandPalette', ko: 'macOS 메뉴 막대와 HCommandPalette에 표시되는 명령 이름' }],
         ['HMenuCommand.group', 'String', '"Actions"', { en: 'Section group name preserving first-seen order', ko: '처음 등장한 순서를 유지하는 섹션 그룹 이름' }],

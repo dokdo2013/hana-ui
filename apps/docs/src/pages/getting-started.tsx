@@ -44,8 +44,8 @@ export function Introduction() {
           [
             <a href="#/components">Components</a>,
             L(
-              `${COMPONENTS.length} components across Actions, Forms, Navigation, Layout, Data Display, Media, Feedback, Overlays and Chat on Web, Compose, and SwiftUI`,
-              `Web·Compose·SwiftUI 전 플랫폼에 ${COMPONENTS.length}개 컴포넌트(Actions, Forms, Navigation, Layout, Data Display, Media, Feedback, Overlays, Chat)`,
+              `${COMPONENTS.length} components (84 shared/adapted across Web, Compose, and SwiftUI + 15 native-only Mobile & macOS components) across Actions, Forms, Navigation, Layout, Data Display, Media, Feedback, Overlays and Chat`,
+              `총 ${COMPONENTS.length}개 컴포넌트(Web·Compose·SwiftUI 공통·적응형 84개 + Mobile·macOS 네이티브 전용 15개 · Actions, Forms, Navigation, Layout, Data Display, Media, Feedback, Overlays, Chat)`,
             ),
           ],
           [

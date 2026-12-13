@@ -84,12 +84,14 @@ jobs:
             test -s "$dir/${art}-0.4.0.aar"
             test -s "$dir/${art}-0.4.0.pom"
           done
-          chat_pom="$m2_base/hana-ui-chat/0.4.0/hana-ui-chat-0.4.0.pom"
-          if grep -q "hana-ui-brand-icons" "$chat_pom"; then
-            echo "ERROR: hana-ui-chat-0.4.0.pom must not depend on hana-ui-brand-icons"
-            cat "$chat_pom"
-            exit 1
-          fi
+          for decoupled_art in hana-ui-chat hana-ui-core hana-ui-tokens hana-ui-icons; do
+            pom="$m2_base/$decoupled_art/0.4.0/${decoupled_art}-0.4.0.pom"
+            if grep -q "hana-ui-brand-icons" "$pom"; then
+              echo "ERROR: ${decoupled_art}-0.4.0.pom must not depend on hana-ui-brand-icons"
+              cat "$pom"
+              exit 1
+            fi
+          done
           brand_aar="$m2_base/hana-ui-brand-icons/0.4.0/hana-ui-brand-icons-0.4.0.aar"
           if ! unzip -l "$brand_aar" | grep -q "META-INF/HANA_BRAND_ICONS_NOTICE.md"; then
             unzip -p "$brand_aar" classes.jar > /tmp/hana-brand-classes.jar
@@ -131,17 +133,19 @@ jobs:
           fi
       - name: Test SwiftPM on macOS
         run: swift test
-      - name: External SwiftPM consumer build (decoupled Chat + umbrella Liquid Glass & macOS/Mobile)
+      - name: External SwiftPM consumer build (isolated ChatOnlyConsumer + FullConsumer)
         run: |
-          rm -rf /tmp/hana-external-swift-consumer
-          mkdir -p /tmp/hana-external-swift-consumer/Sources/ChatOnlyConsumer /tmp/hana-external-swift-consumer/Sources/FullConsumer
+          rm -rf /tmp/hana-chat-only-consumer /tmp/hana-full-consumer
+          mkdir -p /tmp/hana-chat-only-consumer/Sources/ChatOnlyConsumer
+          mkdir -p /tmp/hana-full-consumer/Sources/FullConsumer
           PKG_ID=$(basename "$GITHUB_WORKSPACE")
-          cat <<EOF > /tmp/hana-external-swift-consumer/Package.swift
+
+          cat <<EOF > /tmp/hana-chat-only-consumer/Package.swift
           // swift-tools-version: 6.0
           import PackageDescription
 
           let package = Package(
-              name: "HanaExternalConsumer",
+              name: "HanaChatOnlyConsumer",
               platforms: [
                   .iOS(.v17),
                   .macOS(.v14),
@@ -157,16 +161,10 @@ jobs:
                           .product(name: "HanaUITokens", package: "$PKG_ID"),
                       ]
                   ),
-                  .target(
-                      name: "FullConsumer",
-                      dependencies: [
-                          .product(name: "HanaUI", package: "$PKG_ID"),
-                      ]
-                  ),
               ]
           )
           EOF
-          cat <<'EOF' > /tmp/hana-external-swift-consumer/Sources/ChatOnlyConsumer/ChatOnlyConsumer.swift
+          cat <<'EOF' > /tmp/hana-chat-only-consumer/Sources/ChatOnlyConsumer/ChatOnlyConsumer.swift
           import SwiftUI
           import HanaUITokens
           import HanaUIChat
@@ -189,7 +187,49 @@ jobs:
               }
           }
           EOF
-          cat <<'EOF' > /tmp/hana-external-swift-consumer/Sources/FullConsumer/FullConsumer.swift
+          (
+            cd /tmp/hana-chat-only-consumer
+            if swift package show-dependencies | grep -q "HanaUIBrandIcons"; then
+              echo "ERROR: ChatOnlyConsumer dependency graph must not reference HanaUIBrandIcons"
+              swift package show-dependencies
+              exit 1
+            fi
+            swift build
+            if test -d .build/debug/HanaUIBrandIcons.build; then
+              echo "ERROR: HanaUIBrandIcons.build must not be compiled for ChatOnlyConsumer"
+              exit 1
+            fi
+            if find .build -name 'HanaUIBrandIcons.swiftmodule' | grep -q .; then
+              echo "ERROR: HanaUIBrandIcons.swiftmodule must not be compiled for ChatOnlyConsumer"
+              find .build -name 'HanaUIBrandIcons.swiftmodule'
+              exit 1
+            fi
+          )
+
+          cat <<EOF > /tmp/hana-full-consumer/Package.swift
+          // swift-tools-version: 6.0
+          import PackageDescription
+
+          let package = Package(
+              name: "HanaFullConsumer",
+              platforms: [
+                  .iOS(.v17),
+                  .macOS(.v14),
+              ],
+              dependencies: [
+                  .package(path: "$GITHUB_WORKSPACE"),
+              ],
+              targets: [
+                  .target(
+                      name: "FullConsumer",
+                      dependencies: [
+                          .product(name: "HanaUI", package: "$PKG_ID"),
+                      ]
+                  ),
+              ]
+          )
+          EOF
+          cat <<'EOF' > /tmp/hana-full-consumer/Sources/FullConsumer/FullConsumer.swift
           import SwiftUI
           import HanaUI
 
@@ -237,7 +277,7 @@ jobs:
               }
           }
           EOF
-          (cd /tmp/hana-external-swift-consumer && swift build)
+          (cd /tmp/hana-full-consumer && swift build)
       - name: Build SwiftPM for iOS device SDK (iphoneos)
         run: |
           for scheme in HanaUITokens HanaUIIcons HanaUIBrandIcons HanaUICore HanaUIChat HanaUIMedia HanaUICharts HanaUI; do

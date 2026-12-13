@@ -318,12 +318,14 @@ import ${appleProduct}`;
 export function ComponentsIndex() {
   const t = useT();
   const L = useL();
+  const nativeCount = NATIVE_ONLY_COMPONENTS.length;
+  const sharedCount = COMPONENTS.length - nativeCount;
   return (
     <DocPage
       title={t(S.components)}
       description={L(
-        `${COMPONENTS.length} components available across Web (React), Android (Jetpack Compose), and Apple (iOS & macOS SwiftUI). Every component uses semantic tokens only, so Light/Dark themes and custom accents apply uniformly.`,
-        `Web(React), Android(Jetpack Compose), Apple(iOS·macOS SwiftUI) 세 플랫폼을 모두 지원하는 컴포넌트 ${COMPONENTS.length}개입니다. 모든 컴포넌트는 시맨틱 토큰만 쓰므로 라이트·다크 테마와 커스텀 액센트가 동일하게 적용됩니다.`,
+        `${COMPONENTS.length} components in total (${sharedCount} shared or adapted across Web (React), Android (Jetpack Compose), and Apple (iOS & macOS SwiftUI), plus ${nativeCount} native-only Mobile & macOS components). Every component uses semantic tokens only, so Light/Dark themes and custom accents apply uniformly.`,
+        `총 ${COMPONENTS.length}개 컴포넌트(Web(React)·Android(Jetpack Compose)·Apple(iOS·macOS SwiftUI) 공통·적응형 ${sharedCount}개 + Mobile·macOS 네이티브 전용 ${nativeCount}개)입니다. 모든 컴포넌트는 시맨틱 토큰만 쓰므로 라이트·다크 테마와 커스텀 액센트가 동일하게 적용됩니다.`,
       )}
     >
       {CATEGORIES.map((cat) => (

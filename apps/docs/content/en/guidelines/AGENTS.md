@@ -1,11 +1,22 @@
-<!-- translated-from: packages/ui/guidelines/AGENTS.md sha1:6ee71b79e687 -->
+<!-- translated-from: packages/ui/guidelines/AGENTS.md sha1:9c18fdc34cdd -->
 # AI working rules
 
-These are the rules AI follows when it writes UI code in an app. Point your app repository's `AGENTS.md` or `CLAUDE.md` at this file (or at `/llms.txt` at the root of the docs site). The same rules apply to humans.
+These are the rules AI follows when writing UI code in an app. Point your app repository's `AGENTS.md` or `CLAUDE.md` at this file (or at `/llms.txt` at the root of the docs site). The same rules apply to humans.
 
 ## Summary
 
-Build screens only from `@dokdo2013/hana-ui-react` components and semantic tokens. If a component doesn't exist, don't build one: stop and report it.
+Build screens only from Hana UI components (Web `@dokdo2013/hana-ui-react`, Android `com.dokdo2013.hana:hana-ui-*`, Apple `HanaUI`) and semantic tokens. When writing mobile or macOS screens, do not mimic Web UI; choose the native component suited to that platform. If a component does not exist, do not build one: stop and report it.
+
+## 4-Tier Platform Rules and Native Components
+
+Each platform has its own screen grammar. Follow [Multi-platform](./multi-platform.md) for full details.
+
+- **Tier 1 (Core Primitives)**: `HButton`, `HTextField`, `HCard`, `HListRow`, `HText`, `HIcon`, and chat core (`HConversation`, `HMessage`, `HPromptInput`) share the same names and tokens across Web, Android, iOS, and macOS.
+- **Tier 2 (Mobile-First / Mobile-Only)**: On mobile screens, use native mobile components instead of Web patterns: `HSwipeActions`, `HBottomActionBar`, `HLargeHeader`, `HDatePicker`, `HTimePicker`, `HOTPInput`, `HKeyboardAccessoryBar`, `HFloatingActionButton` (Android), `HCarousel`, `HPermissionPrompt`, `HShareAction`, `HBottomSheet`, `HActionSheet`, `HTabBar`, `HDrawer`, `HPullToRefresh`, and `HSlideToConfirm`.
+- **Tier 3 (Web & Desktop-Only / Mobile-Adapted)**: Do not force desktop layouts for `Table`, `Tooltip`, `Kbd`, `CommandPalette`, `SplitView`, `Popover`, `Pagination`, `Sidebar`, or `Combobox` onto mobile; use mobile-adapted patterns such as `HListRow`, `HBottomSheet`, `HInfiniteScroll`, and `HTabBar`.
+- **Tier 4 (macOS-Native)**: On macOS apps, use `HWindowToolbar`, `HInspector`, `HanaMenuCommands` (`HCommandRegistry`), `HNativeTable`, and `NavigationSplitView`.
+- **Apple Liquid Glass Coexistence**: Content cards (`HCard`, `role: .card`) always remain `.solid` to preserve hierarchy clarity. Floating chrome, top/bottom bars, `HBottomActionBar`, and overlays use `.hanaChromeSurface(in:role:tint:interactive:)` and `HanaSurfaceStyle` (`.adaptive` by default) to automatically follow Liquid Glass on iOS/macOS 26+, `.ultraThinMaterial` on earlier OS versions, and `.solid` when Reduce Transparency is enabled.
+- **Locale, Insets, Decoupled Chat**: For built-in Korean/English strings, use `@Environment(\.hanaStrings)` (`HanaStrings`) on Apple and `LocalHanaStrings` on Android. Android `HAppShell` handles `LocalHanaShellManagesInsets`, `BackHandler`, and `HanaWindowPosture` by default. In chat `HModelSelector`, connect brand logos only when needed via the `providerIcon` slot or `HModelSelector.withBrandIcons(...)` from the umbrella package.
 
 ## How to choose a component
 
@@ -52,9 +63,9 @@ Build screens only from `@dokdo2013/hana-ui-react` components and semantic token
 
 ## Building a screen
 
-When you combine several components into one screen, follow the screen patterns on the docs site (`#/patterns/<pattern>`): Settings, Dashboard, Search & Filter, Form Validation, Loading, Empty & Error, Destructive Actions, AI Conversation, Responsive Navigation. Each pattern gives the order of components, spacing tokens, button positions and Do/Don't.
+When you combine several components into one screen, follow the screen patterns on the docs site (`#/patterns/<pattern>`): Settings, Dashboard, Search & Filter, Form Validation, Loading, Empty & Error, Destructive Actions, AI Conversation, Responsive Navigation. Each pattern gives the order of components, spacing tokens, button positions, and Do/Don't.
 
-Pick the control size from how dense the screen is, not per component. Information-dense screens (admin, tables, developer tools) use `size="sm"` (32px), regular web screens use `md` (40px) and phone screens use `lg` (52px). Every input component (Button, TextField, SearchField, Select, Combobox, NumberField) has the same sm, md and lg heights, so mixed controls in one row line up. Use one size per toolbar or form, and pair `Table density="sm"` with sm controls. There is no separate density setting.
+Pick the control size from how dense the screen is, not per component. Information-dense screens (admin, tables, developer tools) use `size="sm"` (32px), regular web screens use `md` (40px), and phone screens use `lg` (52px). Every input component (Button, TextField, SearchField, Select, Combobox, NumberField) has the same sm, md, and lg heights, so mixed controls in one row line up. Use one size per toolbar or form, and pair `Table density="sm"` with sm controls. There is no separate density setting.
 
 ## What not to do
 
@@ -70,13 +81,13 @@ Pick the control size from how dense the screen is, not per component. Informati
 
 ## On top of photos and video
 
-Text, buttons and tags over an image use the same dark glass whether the image is light or dark, and whether the theme is Light or Dark. Use the components' media variants: `Tag variant="overlay"`, `Button tone="on-media"`, and the `duration` and `progress` slots of `MediaThumbnail`. When you style something yourself, use only the media tokens: background `--color-surface-on-media` (`-hover` on hover), text and icons `--color-text-on-media` (`-secondary` for weaker text), borders and progress tracks `--color-border-on-media`, `--color-media-scrim` to darken a whole image, and `--color-media-scrim-strong` behind a full-screen viewer. Don't add `data-theme="dark"` to borrow dark colors (the components inside switch to the dark theme too, and menu and tooltip colors go wrong). Keep one short overlay per corner.
+Text, buttons, and tags over an image use the same dark glass whether the image is light or dark, and whether the theme is Light or Dark. Use the components' media variants: `Tag variant="overlay"`, `Button tone="on-media"`, and the `duration` and `progress` slots of `MediaThumbnail`. When you style something yourself, use only the media tokens: background `--color-surface-on-media` (`-hover` on hover), text and icons `--color-text-on-media` (`-secondary` for weaker text), borders and progress tracks `--color-border-on-media`, `--color-media-scrim` to darken a whole image, and `--color-media-scrim-strong` behind a full-screen viewer. Don't add `data-theme="dark"` to borrow dark colors (the components inside switch to the dark theme too, and menu and tooltip colors go wrong). Keep one short overlay per corner.
 
 ## Check before you finish
 
-- **Web**: `pnpm eslint .` passes with no `@hana/*` violations and `pnpm hana-ui-audit src` has not grown.
-- **Android (Compose)**: use only `HanaTheme.color/space/radius/typography` and `H*` components, with no direct `androidx.compose.material3.*`, `Color(0x...)`, or numeric `.dp`/`.sp`; `./gradlew lint detekt` passes.
-- **Apple (iOS / macOS SwiftUI)**: use only `@Environment(\.hanaTheme)` and `H*` components, with no `Color(red:/hex:)`, system colors (`.blue`, `.red`), `.font(.system(size:))`, or raw controls (`Toggle`, `Picker`, `Slider`, `TextEditor`); `hana-swift-audit` has not grown.
+- **Web**: `pnpm eslint .` passes and `pnpm hana-ui-audit src` has not grown.
+- **Android (Compose)**: Use `HanaTheme.color/space/radius/typography` tokens and `H*` components, with no direct `androidx.compose.material3.*`, `Color(0x...)`, or numeric `.dp`/`.sp` outside the allowed structural primitives (`Scaffold`, `ModalBottomSheet`, `TopAppBar`, `SwipeToDismissBox`, `DatePicker`, `TimePicker`, `pulltorefresh`, `adaptive`), and `./gradlew lint detekt` passes.
+- **Apple (iOS & macOS SwiftUI)**: Use `@Environment(\.hanaTheme)` tokens and `H*` components, with no raw controls (`Toggle`, `Stepper`, `ProgressView`, `TextEditor`), `Image(systemName:)`, `Color(red:/hex:)`, system colors (`.blue`, `.red`), `.font(.system(size:))`, or numeric padding outside the allowed native primitives (`NavigationSplitView`, `TabView`, `Picker`, `DatePicker`, `Slider`, `ShareLink`, `PhotosPicker`, `Table`, `.glassEffect`, `.ultraThinMaterial`), and `hana-swift-audit` has not grown.
 - The screen uses token colors in both light and dark (this holds automatically if there are no hardcoded colors).
 
 ## Reference docs
