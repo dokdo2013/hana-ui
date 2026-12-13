@@ -65,12 +65,79 @@ public indirect enum HMarkdownBlock: Sendable, Equatable {
     case thematicBreak
 }
 
+public struct HMarkdownBlockNode: Identifiable, Sendable, Equatable {
+    public let id: String
+    public let block: HMarkdownBlock
+
+    public init(id: String, block: HMarkdownBlock) {
+        self.id = id
+        self.block = block
+    }
+}
+
 /// Pure-Swift CommonMark / GFM block parser used by HMarkdown.
 public enum HMarkdownParser {
     public static func parse(_ source: String) -> [HMarkdownBlock] {
         let normalized = source.replacingOccurrences(of: "\r\n", with: "\n")
         let lines = normalized.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
         return parseLines(lines)
+    }
+
+    /// Parses Markdown into identifiable block nodes with stable, deterministic content-based IDs.
+    public static func parseNodes(_ source: String) -> [HMarkdownBlockNode] {
+        makeNodes(from: parse(source))
+    }
+
+    public static func makeNodes(from blocks: [HMarkdownBlock]) -> [HMarkdownBlockNode] {
+        var counts: [String: Int] = [:]
+        return blocks.map { block in
+            let sig = stableSignature(for: block)
+            let occurrence = counts[sig, default: 0]
+            counts[sig] = occurrence + 1
+            return HMarkdownBlockNode(id: "\(sig)#\(occurrence)", block: block)
+        }
+    }
+
+    private static func stableSignature(for block: HMarkdownBlock) -> String {
+        var raw = ""
+        appendSignature(of: block, into: &raw)
+        return String(fnv1a64(raw), radix: 16)
+    }
+
+    private static func appendSignature(of block: HMarkdownBlock, into out: inout String) {
+        switch block {
+        case .heading(let level, let text):
+            out.append("h\(level):\(text);")
+        case .paragraph(let text):
+            out.append("p:\(text);")
+        case .codeBlock(let language, let code):
+            out.append("c:\(language ?? ""):\(code);")
+        case .blockquote(let callout, let blocks):
+            out.append("q:\(callout?.rawValue ?? ""):")
+            for child in blocks {
+                appendSignature(of: child, into: &out)
+            }
+            out.append(";")
+        case .list(let ordered, let items):
+            out.append("l:\(ordered):")
+            for item in items {
+                out.append("\(item.checked.map(String.init) ?? "-"):\(item.text)|")
+            }
+            out.append(";")
+        case .table(let headers, let rows):
+            out.append("t:\(headers.joined(separator: ",")):\(rows.map { $0.joined(separator: ",") }.joined(separator: "|"));")
+        case .thematicBreak:
+            out.append("hr;")
+        }
+    }
+
+    private static func fnv1a64(_ string: String) -> UInt64 {
+        var hash: UInt64 = 0xcbf29ce484222325
+        for byte in string.utf8 {
+            hash ^= UInt64(byte)
+            hash &*= 0x100000001b3
+        }
+        return hash
     }
 
     private static func parseLines(_ lines: [String]) -> [HMarkdownBlock] {
@@ -220,7 +287,6 @@ public enum HMarkdownParser {
     }
 
     private static func parseListLine(_ line: String) -> (ordered: Bool, item: HMarkdownListItem)? {
-        // Unordered: -, *, +
         if line.count >= 2, let first = line.first, (first == "-" || first == "*" || first == "+") {
             let after = line.dropFirst()
             if after.first == " " {
@@ -234,7 +300,6 @@ public enum HMarkdownParser {
                 return (false, HMarkdownListItem(text: body))
             }
         }
-        // Ordered: 1. item
         var digits = 0
         for ch in line {
             if ch.isNumber { digits += 1 } else { break }
@@ -296,168 +361,178 @@ public enum HMarkdownParser {
 /// Native SwiftUI rich Markdown renderer styled exclusively with HanaTheme tokens.
 public struct HMarkdown: View {
     @Environment(\.hanaTheme) private var theme
-    @Environment(\.hanaStrings) private var strings
 
     private let source: String
-    private let blocks: [HMarkdownBlock]
+    @State private var cachedSource: String = ""
+    @State private var cachedNodes: [HMarkdownBlockNode] = []
 
     public init(_ source: String) {
         self.source = source
-        self.blocks = HMarkdownParser.parse(source)
+    }
+
+    private var nodes: [HMarkdownBlockNode] {
+        cachedSource == source ? cachedNodes : HMarkdownParser.parseNodes(source)
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: theme.space.s4) {
-            ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
-                renderBlock(block)
+        LazyVStack(alignment: .leading, spacing: theme.space.s4) {
+            ForEach(nodes) { node in
+                HMarkdownBlockView(block: node.block)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .onAppear {
+            syncCacheIfNeeded()
+        }
+        .onChange(of: source) { _, _ in
+            syncCacheIfNeeded()
+        }
     }
 
-    private func renderBlock(_ block: HMarkdownBlock) -> AnyView {
+    private func syncCacheIfNeeded() {
+        guard cachedSource != source else { return }
+        cachedSource = source
+        cachedNodes = HMarkdownParser.parseNodes(source)
+    }
+}
+
+private struct HMarkdownBlockView: View {
+    @Environment(\.hanaTheme) private var theme
+    @Environment(\.hanaStrings) private var strings
+
+    let block: HMarkdownBlock
+
+    @ViewBuilder
+    var body: some View {
         switch block {
         case .heading(let level, let text):
-            return AnyView(
-                Text(HMarkdownParser.inlineAttributedString(text, theme: theme))
-                    .hanaText(headingStyle(level))
-                    .foregroundStyle(theme.color.textPrimary)
-                    .textSelection(.enabled)
-                    .padding(.top, level <= 2 ? theme.space.s3 : theme.space.s2)
-            )
+            Text(HMarkdownParser.inlineAttributedString(text, theme: theme))
+                .hanaText(headingStyle(level))
+                .foregroundStyle(theme.color.textPrimary)
+                .textSelection(.enabled)
+                .padding(.top, level <= 2 ? theme.space.s3 : theme.space.s2)
 
         case .paragraph(let text):
-            return AnyView(
-                Text(HMarkdownParser.inlineAttributedString(text, theme: theme))
-                    .hanaText(theme.typography.bodyLg)
-                    .foregroundStyle(theme.color.textPrimary)
-                    .textSelection(.enabled)
-            )
+            Text(HMarkdownParser.inlineAttributedString(text, theme: theme))
+                .hanaText(theme.typography.bodyLg)
+                .foregroundStyle(theme.color.textPrimary)
+                .textSelection(.enabled)
 
         case .codeBlock(let language, let code):
-            return AnyView(HCodeBlock(code: code, language: language))
+            HCodeBlock(code: code, language: language)
 
         case .blockquote(let callout, let innerBlocks):
+            let childNodes = HMarkdownParser.makeNodes(from: innerBlocks)
             if let callout {
                 let shape = RoundedRectangle(cornerRadius: theme.radius.md, style: .continuous)
-                return AnyView(
-                    VStack(alignment: .leading, spacing: theme.space.s3) {
-                        HStack(spacing: theme.space.s2) {
-                            HIcon(callout.icon, size: .sm, weight: .fill, color: theme.color.toneForeground(callout.tone))
-                            Text(callout.title(strings: strings))
-                                .hanaText(theme.typography.label)
-                                .fontWeight(.semibold)
-                                .foregroundStyle(theme.color.toneForeground(callout.tone))
-                        }
-                        ForEach(Array(innerBlocks.enumerated()), id: \.offset) { _, child in
-                            renderBlock(child)
-                        }
+                VStack(alignment: .leading, spacing: theme.space.s3) {
+                    HStack(spacing: theme.space.s2) {
+                        HIcon(callout.icon, size: .sm, weight: .fill, color: theme.color.toneForeground(callout.tone))
+                        Text(callout.title(strings: strings))
+                            .hanaText(theme.typography.label)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(theme.color.toneForeground(callout.tone))
                     }
-                    .padding(theme.space.s4)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(theme.color.toneSubtleBackground(callout.tone), in: shape)
-                    .overlay(shape.stroke(theme.color.toneBorder(callout.tone).opacity(0.3), lineWidth: theme.border.thin))
-                )
+                    ForEach(childNodes) { child in
+                        HMarkdownBlockView(block: child.block)
+                    }
+                }
+                .padding(theme.space.s4)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(theme.color.toneSubtleBackground(callout.tone), in: shape)
+                .overlay(shape.stroke(theme.color.toneBorder(callout.tone).opacity(0.3), lineWidth: theme.border.thin))
             } else {
-                return AnyView(
-                    HStack(alignment: .top, spacing: theme.space.s4) {
-                        Rectangle()
-                            .fill(theme.color.borderStrong)
-                            .frame(width: 3)
-                        VStack(alignment: .leading, spacing: theme.space.s3) {
-                            ForEach(Array(innerBlocks.enumerated()), id: \.offset) { _, child in
-                                renderBlock(child)
-                            }
+                HStack(alignment: .top, spacing: theme.space.s4) {
+                    Rectangle()
+                        .fill(theme.color.borderStrong)
+                        .frame(width: 3)
+                    VStack(alignment: .leading, spacing: theme.space.s3) {
+                        ForEach(childNodes) { child in
+                            HMarkdownBlockView(block: child.block)
                         }
-                        .foregroundStyle(theme.color.textSecondary)
                     }
-                    .padding(.vertical, theme.space.s1)
-                )
+                    .foregroundStyle(theme.color.textSecondary)
+                }
+                .padding(.vertical, theme.space.s1)
             }
 
         case .list(let ordered, let items):
-            return AnyView(
-                VStack(alignment: .leading, spacing: theme.space.s2) {
-                    ForEach(Array(items.enumerated()), id: \.offset) { idx, item in
-                        HStack(alignment: .top, spacing: theme.space.s3) {
-                            if let checked = item.checked {
-                                HIcon(
-                                    checked ? .checkCircle : .circle,
-                                    size: .sm,
-                                    weight: checked ? .fill : .regular,
-                                    color: checked ? theme.color.successText : theme.color.textTertiary
-                                )
-                                .padding(.top, 2)
-                            } else if ordered {
-                                Text("\(idx + 1).")
-                                    .hanaText(theme.typography.body, tabular: true)
-                                    .foregroundStyle(theme.color.textSecondary)
-                                    .frame(minWidth: 20, alignment: .trailing)
-                            } else {
-                                Text("•")
-                                    .hanaText(theme.typography.body)
-                                    .foregroundStyle(theme.color.textTertiary)
-                                    .frame(width: 14, alignment: .center)
-                            }
-
-                            Text(HMarkdownParser.inlineAttributedString(item.text, theme: theme))
-                                .hanaText(theme.typography.bodyLg)
-                                .foregroundStyle(theme.color.textPrimary)
-                                .textSelection(.enabled)
-                                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: theme.space.s2) {
+                ForEach(Array(items.enumerated()), id: \.offset) { idx, item in
+                    HStack(alignment: .top, spacing: theme.space.s3) {
+                        if let checked = item.checked {
+                            HIcon(
+                                checked ? .checkCircle : .circle,
+                                size: .sm,
+                                weight: checked ? .fill : .regular,
+                                color: checked ? theme.color.successText : theme.color.textTertiary
+                            )
+                            .padding(.top, 2)
+                        } else if ordered {
+                            Text("\(idx + 1).")
+                                .hanaText(theme.typography.body, tabular: true)
+                                .foregroundStyle(theme.color.textSecondary)
+                                .frame(minWidth: 20, alignment: .trailing)
+                        } else {
+                            Text("•")
+                                .hanaText(theme.typography.body)
+                                .foregroundStyle(theme.color.textTertiary)
+                                .frame(width: 14, alignment: .center)
                         }
+
+                        Text(HMarkdownParser.inlineAttributedString(item.text, theme: theme))
+                            .hanaText(theme.typography.bodyLg)
+                            .foregroundStyle(theme.color.textPrimary)
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
-            )
+            }
 
         case .table(let headers, let rows):
             let shape = RoundedRectangle(cornerRadius: theme.radius.md, style: .continuous)
-            return AnyView(
-                ScrollView(.horizontal, showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 0) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 0) {
+                        ForEach(Array(headers.enumerated()), id: \.offset) { _, head in
+                            Text(HMarkdownParser.inlineAttributedString(head, theme: theme))
+                                .hanaText(theme.typography.caption)
+                                .fontWeight(.semibold)
+                                .foregroundStyle(theme.color.textSecondary)
+                                .padding(.horizontal, theme.space.s4)
+                                .padding(.vertical, theme.space.s3)
+                                .frame(minWidth: 100, alignment: .leading)
+                        }
+                    }
+                    .background(theme.color.surfaceSecondary)
+
+                    HDivider()
+
+                    ForEach(Array(rows.enumerated()), id: \.offset) { rIdx, row in
                         HStack(spacing: 0) {
-                            ForEach(Array(headers.enumerated()), id: \.offset) { _, head in
-                                Text(HMarkdownParser.inlineAttributedString(head, theme: theme))
-                                    .hanaText(theme.typography.caption)
-                                    .fontWeight(.semibold)
-                                    .foregroundStyle(theme.color.textSecondary)
+                            ForEach(Array(headers.indices), id: \.self) { cIdx in
+                                let cell = cIdx < row.count ? row[cIdx] : ""
+                                Text(HMarkdownParser.inlineAttributedString(cell, theme: theme))
+                                    .hanaText(theme.typography.callout)
+                                    .foregroundStyle(theme.color.textPrimary)
                                     .padding(.horizontal, theme.space.s4)
                                     .padding(.vertical, theme.space.s3)
                                     .frame(minWidth: 100, alignment: .leading)
                             }
                         }
-                        .background(theme.color.surfaceSecondary)
-
-                        HDivider()
-
-                        ForEach(Array(rows.enumerated()), id: \.offset) { rIdx, row in
-                            HStack(spacing: 0) {
-                                ForEach(Array(headers.indices), id: \.self) { cIdx in
-                                    let cell = cIdx < row.count ? row[cIdx] : ""
-                                    Text(HMarkdownParser.inlineAttributedString(cell, theme: theme))
-                                        .hanaText(theme.typography.callout)
-                                        .foregroundStyle(theme.color.textPrimary)
-                                        .padding(.horizontal, theme.space.s4)
-                                        .padding(.vertical, theme.space.s3)
-                                        .frame(minWidth: 100, alignment: .leading)
-                                }
-                            }
-                            if rIdx < rows.count - 1 {
-                                HDivider()
-                            }
+                        if rIdx < rows.count - 1 {
+                            HDivider()
                         }
                     }
-                    .background(theme.color.surface, in: shape)
-                    .overlay(shape.stroke(theme.color.border, lineWidth: theme.border.thin))
-                    .clipShape(shape)
                 }
-            )
+                .background(theme.color.surface, in: shape)
+                .overlay(shape.stroke(theme.color.border, lineWidth: theme.border.thin))
+                .clipShape(shape)
+            }
 
         case .thematicBreak:
-            return AnyView(
-                HDivider()
-                    .padding(.vertical, theme.space.s2)
-            )
+            HDivider()
+                .padding(.vertical, theme.space.s2)
         }
     }
 

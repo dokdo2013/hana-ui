@@ -756,4 +756,121 @@ final class HanaUIComponentsTests: XCTestCase {
         XCTAssertEqual(HMarkdownCalloutKind.warning.title(strings: .korean), "주의")
         XCTAssertEqual(HMarkdownCalloutKind.note.title(strings: .korean), "참고")
     }
+
+    // MARK: - Wave 2A Unit Tests
+    func testTableSelectionMathToggleSelectAllVisibleVsAll() {
+        // Off-page selection "p2-1" must be preserved when toggling .visible on page 1
+        let page1Ids = ["p1-1", "p1-2"]
+        let initialSelected: Set<String> = ["p2-1"]
+
+        let afterSelectVisible = HTableSelectionMath.toggleSelectAll(
+            selected: initialSelected,
+            visibleIds: page1Ids,
+            scope: .visible
+        )
+        XCTAssertEqual(afterSelectVisible, Set(["p1-1", "p1-2", "p2-1"]))
+
+        let afterDeselectVisible = HTableSelectionMath.toggleSelectAll(
+            selected: afterSelectVisible,
+            visibleIds: page1Ids,
+            scope: .visible
+        )
+        XCTAssertEqual(afterDeselectVisible, Set(["p2-1"]))
+
+        // .all scope clears everything when all visible rows are selected
+        let afterDeselectAll = HTableSelectionMath.toggleSelectAll(
+            selected: afterSelectVisible,
+            visibleIds: page1Ids,
+            scope: .all
+        )
+        XCTAssertTrue(afterDeselectAll.isEmpty)
+
+        // Empty visible list is a safe no-op for both .visible and .all scopes
+        XCTAssertEqual(
+            HTableSelectionMath.toggleSelectAll(selected: initialSelected, visibleIds: [], scope: .visible),
+            initialSelected
+        )
+        XCTAssertEqual(
+            HTableSelectionMath.toggleSelectAll(selected: initialSelected, visibleIds: [], scope: .all),
+            initialSelected
+        )
+    }
+
+    func testMarkdownParserStableContentBasedIds() {
+        let md = """
+        # Title
+
+        Same paragraph
+
+        Same paragraph
+
+        ---
+        """
+        let first = HMarkdownParser.parseNodes(md)
+        let second = HMarkdownParser.parseNodes(md)
+        XCTAssertEqual(first.count, 4)
+        XCTAssertEqual(first.map(\.id), second.map(\.id))
+        XCTAssertEqual(Set(first.map(\.id)).count, 4)
+        XCTAssertNotEqual(first[1].id, first[2].id)
+    }
+
+    func testAppShellSevenDestinationsAndGenericBuilder() {
+        let destinations = (1...7).map { idx in
+            HAppShellDestination(
+                value: "dest-\(idx)",
+                label: "Tab \(idx)",
+                icon: .home,
+                badgeCount: idx == 2 ? 4 : nil,
+                group: idx <= 4 ? "Primary" : "Secondary"
+            )
+        }
+        XCTAssertEqual(destinations.count, 7)
+
+        let shell = HAppShell(
+            destinations: destinations,
+            selection: .constant("dest-1"),
+            sidebarHeader: { HText("Header") },
+            sidebarFooter: { HText("Footer") }
+        ) {
+            HText("Detail")
+        }
+        XCTAssertNotNil(shell)
+    }
+
+    func testBottomSheetModifierAndGenericCardListRow() {
+        let sheetView = HText("Host")
+            .hanaBottomSheet(
+                isOpen: .constant(false),
+                title: "Inspector",
+                detents: [.fraction(0.4), .large],
+                showDragIndicator: true,
+                interactiveDismissDisabled: true,
+                nonModalUpThrough: .medium
+            ) {
+                HText("Body")
+            }
+        XCTAssertNotNil(sheetView)
+
+        let genericCard = HCard(
+            title: "Generic",
+            trailing: { HTag("New") },
+            footer: { HText("Footer") }
+        ) {
+            HText("Body")
+        }
+        let genericRow = HListRow(
+            title: "Row",
+            description: "Desc",
+            showChevron: true,
+            leading: { HIcon(.folder, size: .md) },
+            trailing: { HBadge(count: 3) }
+        )
+        let brandSelector = HModelSelector.withBrandIcons(
+            models: [HModelOption(id: "gpt", name: "GPT-5", provider: "OpenAI", brandSlug: "openai")],
+            selectedModelId: .constant("gpt")
+        )
+        XCTAssertNotNil(genericCard)
+        XCTAssertNotNil(genericRow)
+        XCTAssertNotNil(brandSelector)
+    }
 }

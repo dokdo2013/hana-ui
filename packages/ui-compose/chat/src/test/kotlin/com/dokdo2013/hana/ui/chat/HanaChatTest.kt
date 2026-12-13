@@ -1,6 +1,7 @@
 package com.dokdo2013.hana.ui.chat
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -90,6 +91,35 @@ class HanaChatTest {
         )
         assertEquals(listOf("claude-sonnet"), filterModelOptions(models, "anthropic").map { it.id })
         assertEquals(listOf("gemini-pro"), filterModelOptions(models, "gem").map { it.id })
+    }
+
+    @Test
+    fun modelOptionCarriesOptionalBrandSlugWithoutBrandIconsModule() {
+        // :chat no longer depends on :brand-icons; brand identity travels as a plain slug.
+        val plain = HModelOption("claude-sonnet", "Claude Sonnet", "Anthropic")
+        assertNull(plain.brandSlug)
+
+        val branded = HModelOption(
+            id = "claude-opus",
+            label = "Claude Opus",
+            provider = "Anthropic",
+            brandSlug = "claude",
+            badge = "Pro",
+            description = "Deep reasoning",
+        )
+        assertEquals("claude", branded.brandSlug)
+        assertEquals("Pro", branded.badge)
+        assertEquals("Anthropic", branded.provider)
+        assertTrue(branded.enabled)
+    }
+
+    @Test
+    fun modelProviderInitialsFallBackToInitialBadge() {
+        assertEquals("AN", modelProviderInitials("Anthropic"))
+        assertEquals("GO", modelProviderInitials("Google"))
+        assertEquals("OA", modelProviderInitials("OpenAI"))
+        assertEquals("OH", modelProviderInitials("  Open  Huawei  "))
+        assertEquals("", modelProviderInitials("   "))
     }
 
     @Test

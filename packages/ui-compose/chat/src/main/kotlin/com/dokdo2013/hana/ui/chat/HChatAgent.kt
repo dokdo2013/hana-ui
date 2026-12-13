@@ -57,9 +57,6 @@ import com.dokdo2013.hana.ui.core.hanaClickable
 import com.dokdo2013.hana.ui.core.rememberReducedMotion
 import com.dokdo2013.hana.ui.icons.HIcon
 import com.dokdo2013.hana.ui.icons.HIconName
-import com.dokdo2013.hana.ui.icons.brand.HBrandIcon
-import com.dokdo2013.hana.ui.icons.brand.HBrandIconName
-import com.dokdo2013.hana.ui.icons.brand.resolveBrandIcon
 import com.dokdo2013.hana.ui.tokens.HanaControlSize
 import com.dokdo2013.hana.ui.tokens.HanaTheme
 
@@ -68,11 +65,34 @@ data class HModelOption(
     val id: String,
     val label: String,
     val provider: String,
-    val brandIcon: HBrandIconName? = null,
+    val brandSlug: String? = null,
     val badge: String? = null,
     val description: String? = null,
     val enabled: Boolean = true,
 )
+
+/**
+ * Pure fallback for model provider badges when no brand icon pack is linked.
+ *
+ * Returns up to two uppercase characters from the provider name so `HModelSelector` can draw a
+ * tinted initial badge without depending on `:brand-icons`.
+ */
+fun modelProviderInitials(provider: String): String {
+    val trimmed = provider.trim()
+    if (trimmed.isEmpty()) return ""
+    val words = trimmed.split(Regex("\\s+")).filter { it.isNotEmpty() }
+    return if (words.size == 1) {
+        val word = words[0]
+        val innerCaps = word.drop(1).filter { it.isUpperCase() }
+        if (innerCaps.isNotEmpty()) {
+            (word.first() + innerCaps).take(2).uppercase()
+        } else {
+            word.take(2).uppercase()
+        }
+    } else {
+        "${words.first().first()}${words.last().first()}".uppercase()
+    }
+}
 
 /** Pure search filter for [HModelSelector]. */
 fun filterModelOptions(models: List<HModelOption>, query: String): List<HModelOption> {
@@ -86,6 +106,32 @@ fun filterModelOptions(models: List<HModelOption>, query: String): List<HModelOp
     }
 }
 
+/** Default provider badge used when the host passes no `providerIcon` slot. */
+@Composable
+private fun DefaultProviderBadge(provider: String) {
+    val colors = HanaTheme.color
+    val initials = modelProviderInitials(provider)
+    Box(
+        modifier = Modifier
+            .size(HanaTheme.size.iconLg)
+            .clip(CircleShape)
+            .background(colors.surfaceSecondary),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (initials.isEmpty()) {
+            HIcon(name = HIconName.Sparkle, size = HanaTheme.size.iconSm, tint = colors.iconSecondary)
+        } else {
+            HText(
+                text = initials,
+                variant = HTextVariant.Caption2,
+                tone = HTextTone.Secondary,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
 @Composable
 fun HModelSelector(
     models: List<HModelOption>,
@@ -95,6 +141,7 @@ fun HModelSelector(
     placeholder: String = "Select model",
     searchPlaceholder: String = "Search models",
     enabled: Boolean = true,
+    providerIcon: (@Composable (HModelOption) -> Unit)? = null,
 ) {
     val colors = HanaTheme.color
     val space = HanaTheme.space
@@ -106,6 +153,9 @@ fun HModelSelector(
     val filtered = remember(models, query) { filterModelOptions(models, query) }
     val grouped = remember(filtered) { filtered.groupBy { it.provider } }
     val triggerShape = RoundedCornerShape(radius.full)
+    val iconSlot: @Composable (HModelOption) -> Unit = providerIcon ?: { opt ->
+        DefaultProviderBadge(opt.provider)
+    }
 
     HPopover(
         open = open,
@@ -123,10 +173,7 @@ fun HModelSelector(
                 horizontalArrangement = Arrangement.spacedBy(space.s2),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                val brand = selected?.brandIcon ?: selected?.provider?.let { resolveBrandIcon(it) }
-                if (brand != null) {
-                    HBrandIcon(name = brand, size = HanaTheme.size.iconSm)
-                }
+                if (selected != null) iconSlot(selected)
                 HText(
                     text = selected?.label ?: placeholder,
                     variant = HTextVariant.Callout,
@@ -165,7 +212,6 @@ fun HModelSelector(
                         )
                         items.forEach { opt ->
                             val isSelected = opt.id == value
-                            val brand = opt.brandIcon ?: resolveBrandIcon(opt.provider)
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -180,9 +226,7 @@ fun HModelSelector(
                                 horizontalArrangement = Arrangement.spacedBy(space.s3),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                if (brand != null) {
-                                    HBrandIcon(name = brand, size = HanaTheme.size.iconSm)
-                                }
+                                iconSlot(opt)
                                 Column(modifier = Modifier.weight(1f)) {
                                     HText(
                                         text = opt.label,

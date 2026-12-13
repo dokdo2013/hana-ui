@@ -1,40 +1,53 @@
 package com.dokdo2013.hana.ui.core
 
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -188,6 +201,144 @@ enum class HBottomSheetDetent(val heightFraction: Float) {
     Fit(0f),
 }
 
+/**
+ * Hana wrapper around Material3 [SheetState] so screens can hoist and drive a sheet
+ * programmatically (expand, partialExpand, hide) without importing Material3 themselves.
+ *
+ * Material3 remains an implementation detail of `:core`: only [androidx.compose.material3.ModalBottomSheet]
+ * and [SheetState] are used here as native structural primitives, with every colour, shape and
+ * typography value coming from Hana tokens.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+class HBottomSheetState internal constructor(
+    internal val sheetState: SheetState,
+) {
+    internal var onDismissRequested: (() -> Unit)? = null
+
+    /** Whether the sheet is currently visible (not hidden). */
+    val isVisible: Boolean get() = sheetState.isVisible
+
+    /** Current detent as the Hana detent list index semantics: Expanded / PartiallyExpanded / Hidden. */
+    val currentDetent: HanaSheetDetentValue
+        get() = when (sheetState.currentValue) {
+            SheetValue.Hidden -> HanaSheetDetentValue.Hidden
+            SheetValue.PartiallyExpanded -> HanaSheetDetentValue.Partial
+            SheetValue.Expanded -> HanaSheetDetentValue.Expanded
+            else -> HanaSheetDetentValue.Hidden
+        }
+
+    /** Whether a partially expanded (half) detent exists for this sheet. */
+    val hasPartialDetent: Boolean get() = sheetState.hasPartiallyExpandedState
+
+    /** Animates to the expanded detent. */
+    suspend fun expand() {
+        sheetState.expand()
+    }
+
+    /** Animates to the partially expanded (half) detent. No-op when the sheet has none. */
+    suspend fun partialExpand() {
+        if (sheetState.hasPartiallyExpandedState) sheetState.partialExpand()
+    }
+
+    /** Animates off screen and notifies the host `onOpenChange(false)` callback. */
+    suspend fun hide() {
+        try {
+            sheetState.hide()
+        } finally {
+            onDismissRequested?.invoke()
+        }
+    }
+}
+
+/** Resolved visible state of an [HBottomSheetState]. */
+enum class HanaSheetDetentValue {
+    Hidden,
+    Partial,
+    Expanded,
+}
+
+/**
+ * Remembers a hoisted [HBottomSheetState]. Pass [skipPartiallyExpanded] = true when the caller
+ * wants a full-height sheet with no half detent (single-detent usage).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun rememberHBottomSheetState(skipPartiallyExpanded: Boolean = false): HBottomSheetState {
+    val state = rememberModalBottomSheetState(skipPartiallyExpanded = skipPartiallyExpanded)
+    return remember(state) { HBottomSheetState(state) }
+}
+
+@Composable
+private fun HanaSheetDragHandle(modifier: Modifier = Modifier) {
+    val colors = HanaTheme.color
+    val space = HanaTheme.space
+    val radius = HanaTheme.radius
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = space.s4),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .width(space.s10)
+                .height(space.s2)
+                .clip(RoundedCornerShape(radius.full))
+                .background(colors.borderStrong),
+        )
+    }
+}
+
+/** Shared sheet body: title row + Hana-padded content column. */
+@Composable
+private fun HBottomSheetBody(
+    title: String?,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val space = HanaTheme.space
+    val strings = LocalHanaStrings.current
+    Column(modifier = modifier.fillMaxWidth()) {
+        if (!title.isNullOrBlank()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = space.s6, vertical = space.s2),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                HText(text = title, variant = HTextVariant.Headline)
+                HIconButton(
+                    icon = HIconName.Close,
+                    contentDescription = strings.closeSheet,
+                    onClick = onClose,
+                    variant = HButtonVariant.Ghost,
+                    size = HanaControlSize.Sm,
+                )
+            }
+            HDivider()
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = space.s6, vertical = space.s4),
+            content = content,
+        )
+    }
+}
+
+/**
+ * Bottom sheet with a native Material3 [ModalBottomSheet] underneath.
+ *
+ * Keeps the historical Hana signature (`open`, `onOpenChange`, `title`, `modal`, `detents`, …) and
+ * adds [sheetState] so callers can hoist and drive the sheet programmatically.
+ *
+ * When `modal = false` the sheet is rendered inline by [HPersistentSheet] instead of a modal
+ * window: it participates in the host layout, keeps focus behaviour sane, and still honours the
+ * system Back key through [onOpenChange].
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HBottomSheet(
     open: Boolean,
@@ -198,120 +349,136 @@ fun HBottomSheet(
     detents: List<HBottomSheetDetent> = listOf(HBottomSheetDetent.Fit),
     initialDetentIndex: Int = 0,
     showHandle: Boolean = true,
+    sheetState: HBottomSheetState = rememberHBottomSheetState(
+        skipPartiallyExpanded = !(detents.contains(HBottomSheetDetent.Half) &&
+            detents.any { it != HBottomSheetDetent.Half }),
+    ),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    if (!open) return
+    if (!modal) {
+        HPersistentSheet(
+            open = open,
+            onOpenChange = onOpenChange,
+            modifier = modifier,
+            title = title,
+            showHandle = showHandle,
+            onDismiss = { onOpenChange(false) },
+            content = content,
+        )
+        return
+    }
+
+    val currentOnOpenChange by rememberUpdatedState(onOpenChange)
+    DisposableEffect(sheetState) {
+        sheetState.onDismissRequested = { currentOnOpenChange(false) }
+        onDispose {
+            sheetState.onDismissRequested = null
+        }
+    }
+
+    var shouldRender by remember { mutableStateOf(open) }
+    LaunchedEffect(open, sheetState) {
+        if (open) {
+            shouldRender = true
+        } else if (shouldRender) {
+            try {
+                sheetState.sheetState.hide()
+            } finally {
+                shouldRender = false
+            }
+        }
+    }
+    if (!shouldRender) return
+
     val colors = HanaTheme.color
+    val radius = HanaTheme.radius
     val space = HanaTheme.space
+    val shape = RoundedCornerShape(topStart = radius.xxl, topEnd = radius.xxl)
+    val targetDetent = detents.getOrNull(initialDetentIndex) ?: detents.firstOrNull()
+
+    // `supportsPartial` inspects actual detent values so `[Half, Large]` enables partial expand
+    // while `[Large]` or `[Fit]` skips it; `targetDetent` then positions the visible sheet.
+    LaunchedEffect(open, shouldRender, initialDetentIndex, sheetState) {
+        if (!open || !shouldRender) return@LaunchedEffect
+        when (targetDetent) {
+            HBottomSheetDetent.Large -> sheetState.expand()
+            HBottomSheetDetent.Half -> if (sheetState.hasPartialDetent) sheetState.partialExpand()
+            HBottomSheetDetent.Fit -> if (sheetState.hasPartialDetent) sheetState.expand()
+            null -> Unit
+        }
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = { onOpenChange(false) },
+        modifier = modifier,
+        sheetState = sheetState.sheetState,
+        containerColor = colors.surfaceOverlay,
+        contentColor = colors.textPrimary,
+        scrimColor = colors.scrim,
+        tonalElevation = space.s0,
+        shape = shape,
+        dragHandle = if (showHandle) {
+            { HanaSheetDragHandle() }
+        } else {
+            null
+        },
+        contentWindowInsets = { WindowInsets.navigationBars.union(WindowInsets.ime) },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = space.s2),
+        ) {
+            HBottomSheetBody(title = title, onClose = { onOpenChange(false) }, content = content)
+        }
+    }
+}
+
+/**
+ * Genuine inline (non-modal) sheet rendered inside the host screen's layout.
+ *
+ * Unlike a `Popup(focusable = false)` this is a real layout node: it clips its own rounded top
+ * corners, animates visibility, participates in the parent `Column`/`Box`, and handles the system
+ * Back key via [onDismiss] so it behaves like a first-class surface.
+ */
+@Composable
+fun HPersistentSheet(
+    open: Boolean,
+    onOpenChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    showHandle: Boolean = true,
+    onDismiss: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    if (LocalOnBackPressedDispatcherOwner.current != null) {
+        BackHandler(enabled = open && onDismiss != null) { onDismiss?.invoke() }
+    }
+    val colors = HanaTheme.color
     val radius = HanaTheme.radius
     val border = HanaTheme.border
-    val strings = LocalHanaStrings.current
     val shape = RoundedCornerShape(topStart = radius.xxl, topEnd = radius.xxl)
-    var currentIdx by remember(detents, initialDetentIndex) {
-        mutableIntStateOf(initialDetentIndex.coerceIn(0, (detents.size - 1).coerceAtLeast(0)))
-    }
-    var dragAccum by remember { mutableFloatStateOf(0f) }
-    val detent = detents.getOrElse(currentIdx) { HBottomSheetDetent.Fit }
 
-    @Composable
-    fun SheetSurface() {
-        val heightMod = if (detent.heightFraction > 0f) {
-            Modifier.fillMaxHeight(detent.heightFraction)
-        } else {
-            Modifier
-        }
+    AnimatedVisibility(
+        visible = open,
+        enter = expandVertically(expandFrom = Alignment.Bottom) + fadeIn(),
+        exit = shrinkVertically(shrinkTowards = Alignment.Bottom) + fadeOut(),
+    ) {
         Column(
             modifier = modifier
                 .fillMaxWidth()
-                .then(heightMod)
-                .hanaShadow(HanaTheme.shadow.lg, radius.xxl)
                 .clip(shape)
                 .background(colors.surfaceOverlay)
                 .border(border.thin, hanaOverlayBorderColor(), shape)
                 .hanaClickable(enabled = true, showIndication = false) { /* absorb */ }
-                .padding(bottom = space.s7),
+                .padding(bottom = HanaTheme.space.s7),
         ) {
-            if (showHandle) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .draggable(
-                            orientation = Orientation.Vertical,
-                            state = rememberDraggableState { delta -> dragAccum += delta },
-                            onDragStopped = {
-                                when {
-                                    dragAccum > 120f -> {
-                                        if (currentIdx > 0) currentIdx -= 1 else onOpenChange(false)
-                                    }
-                                    dragAccum < -120f -> {
-                                        if (currentIdx < detents.lastIndex) currentIdx += 1
-                                    }
-                                }
-                                dragAccum = 0f
-                            },
-                        )
-                        .padding(vertical = space.s4),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .width(space.s10)
-                            .height(space.s2)
-                            .clip(RoundedCornerShape(radius.full))
-                            .background(colors.borderStrong),
-                    )
-                }
-            }
-            if (!title.isNullOrBlank()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = space.s6, vertical = space.s2),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    HText(text = title, variant = HTextVariant.Headline)
-                    HIconButton(
-                        icon = HIconName.Close,
-                        contentDescription = strings.closeSheet,
-                        onClick = { onOpenChange(false) },
-                        variant = HButtonVariant.Ghost,
-                        size = HanaControlSize.Sm,
-                    )
-                }
-                HDivider()
-            }
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = space.s6, vertical = space.s4),
+            if (showHandle) HanaSheetDragHandle()
+            HBottomSheetBody(
+                title = title,
+                onClose = { onOpenChange(false) },
                 content = content,
             )
-        }
-    }
-
-    if (modal) {
-        Dialog(
-            onDismissRequest = { onOpenChange(false) },
-            properties = DialogProperties(usePlatformDefaultWidth = false),
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(colors.scrim)
-                    .hanaClickable(showIndication = false) { onOpenChange(false) },
-                contentAlignment = Alignment.BottomCenter,
-            ) {
-                SheetSurface()
-            }
-        }
-    } else {
-        Popup(
-            alignment = Alignment.BottomCenter,
-            onDismissRequest = { onOpenChange(false) },
-            properties = PopupProperties(focusable = false),
-        ) {
-            SheetSurface()
         }
     }
 }

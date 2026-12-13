@@ -1,14 +1,13 @@
 import SwiftUI
 import HanaUITokens
 import HanaUIIcons
-import HanaUIBrandIcons
 import HanaUICore
 
 public struct HModelOption: Identifiable, Sendable, Hashable {
     public let id: String
     public let name: String
     public let provider: String
-    public let brand: HBrandIconName?
+    public let brandSlug: String?
     public let description: String?
     public let badge: String?
     public let disabled: Bool
@@ -17,7 +16,7 @@ public struct HModelOption: Identifiable, Sendable, Hashable {
         id: String,
         name: String,
         provider: String,
-        brand: HBrandIconName? = nil,
+        brandSlug: String? = nil,
         description: String? = nil,
         badge: String? = nil,
         disabled: Bool = false
@@ -25,14 +24,14 @@ public struct HModelOption: Identifiable, Sendable, Hashable {
         self.id = id
         self.name = name
         self.provider = provider
-        self.brand = brand ?? HBrandIconName.resolve(provider)
+        self.brandSlug = brandSlug ?? provider.lowercased()
         self.description = description
         self.badge = badge
         self.disabled = disabled
     }
 }
 
-/// Searchable grouped AI model selector displaying provider brand icons via HBrandIcon.
+/// Searchable grouped AI model selector with injectable provider icons (defaults to `HIcon(.sparkle)`).
 public struct HModelSelector: View {
     @Environment(\.hanaTheme) private var theme
 
@@ -40,6 +39,7 @@ public struct HModelSelector: View {
     @Binding private var selectedModelId: String
     private let placeholder: String
     private let disabled: Bool
+    private let providerIcon: (@MainActor (HModelOption) -> AnyView)?
 
     @State private var isOpen = false
     @State private var query = ""
@@ -48,12 +48,14 @@ public struct HModelSelector: View {
         models: [HModelOption],
         selectedModelId: Binding<String>,
         placeholder: String = "Select model",
-        disabled: Bool = false
+        disabled: Bool = false,
+        providerIcon: (@MainActor (HModelOption) -> AnyView)? = nil
     ) {
         self.models = models
         self._selectedModelId = selectedModelId
         self.placeholder = placeholder
         self.disabled = disabled
+        self.providerIcon = providerIcon
     }
 
     private var selectedModel: HModelOption? {
@@ -80,6 +82,15 @@ public struct HModelSelector: View {
         return order.map { ($0, map[$0] ?? []) }
     }
 
+    @ViewBuilder
+    private func iconView(for option: HModelOption?) -> some View {
+        if let option, let providerIcon {
+            providerIcon(option)
+        } else {
+            HIcon(.sparkle, size: .sm, color: theme.color.iconSecondary)
+        }
+    }
+
     public var body: some View {
         Button {
             guard !disabled else { return }
@@ -87,11 +98,7 @@ public struct HModelSelector: View {
             isOpen.toggle()
         } label: {
             HStack(spacing: theme.space.s3) {
-                if let brand = selectedModel?.brand {
-                    HBrandIcon(brand, size: .sm)
-                } else {
-                    HIcon(.sparkle, size: .sm, color: theme.color.iconSecondary)
-                }
+                iconView(for: selectedModel)
 
                 Text(selectedModel?.name ?? placeholder)
                     .hanaText(theme.typography.label)
@@ -137,11 +144,7 @@ public struct HModelSelector: View {
                                             isOpen = false
                                         } label: {
                                             HStack(spacing: theme.space.s3) {
-                                                if let brand = model.brand {
-                                                    HBrandIcon(brand, size: .sm)
-                                                } else {
-                                                    HIcon(.sparkle, size: .sm, color: theme.color.iconSecondary)
-                                                }
+                                                iconView(for: model)
                                                 VStack(alignment: .leading, spacing: 2) {
                                                     HStack(spacing: theme.space.s2) {
                                                         Text(model.name)

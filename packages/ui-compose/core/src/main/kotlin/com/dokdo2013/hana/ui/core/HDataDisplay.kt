@@ -10,15 +10,20 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -521,6 +526,38 @@ enum class HTableDensity {
     Md,
 }
 
+/** How the header "select all" checkbox treats rows that are not currently visible. */
+enum class HTableSelectionScope {
+    /** Select-all affects only the rows currently passed to [HTable]; off-page selections survive. */
+    Visible,
+
+    /**
+     * Select-all replaces the whole selection set (off-page keys are dropped) when the current
+     * page has rows; an empty page leaves existing selections untouched.
+     */
+    All,
+}
+
+/**
+ * Pure header select-all toggle for [HTable].
+ *
+ * When [visibleKeys] is empty, [selectedKeys] is returned unchanged in both modes so an empty
+ * page never wipes off-page selections. In [HTableSelectionScope.Visible] mode a fully selected
+ * visible page clears only those visible keys, preserving off-page selections.
+ */
+fun toggleTableSelectAll(
+    selectedKeys: Set<String>,
+    visibleKeys: Set<String>,
+    scope: HTableSelectionScope = HTableSelectionScope.Visible,
+): Set<String> {
+    if (visibleKeys.isEmpty()) return selectedKeys
+    val allVisibleSelected = selectedKeys.containsAll(visibleKeys)
+    return when (scope) {
+        HTableSelectionScope.All -> if (allVisibleSelected) emptySet() else visibleKeys
+        HTableSelectionScope.Visible -> if (allVisibleSelected) selectedKeys - visibleKeys else selectedKeys + visibleKeys
+    }
+}
+
 enum class HSortDirection {
     Asc,
     Desc,
@@ -580,6 +617,81 @@ fun <T> HTable(
     onSelectionChange: ((Set<String>) -> Unit)? = null,
     onRowClick: ((T) -> Unit)? = null,
     emptyState: (@Composable () -> Unit)? = null,
+    selectionScope: HTableSelectionScope = HTableSelectionScope.Visible,
+    adaptToCompact: Boolean = true,
+    virtualizedHeight: Dp? = null,
+) {
+    val layout = HanaTheme.layout
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val stacked = adaptToCompact && maxWidth < layout.compact && columns.size > 2
+        if (stacked) {
+            HStackedTable(
+                columns = columns,
+                rows = rows,
+                rowKey = rowKey,
+                density = density,
+                sort = sort,
+                onSortChange = onSortChange,
+                selectable = selectable,
+                selectedKeys = selectedKeys,
+                onSelectionChange = onSelectionChange,
+                onRowClick = onRowClick,
+                emptyState = emptyState,
+                selectionScope = selectionScope,
+                virtualizedHeight = virtualizedHeight,
+            )
+        } else {
+            HGridTable(
+                columns = columns,
+                rows = rows,
+                rowKey = rowKey,
+                density = density,
+                sort = sort,
+                onSortChange = onSortChange,
+                selectable = selectable,
+                selectedKeys = selectedKeys,
+                onSelectionChange = onSelectionChange,
+                onRowClick = onRowClick,
+                emptyState = emptyState,
+                selectionScope = selectionScope,
+                virtualizedHeight = virtualizedHeight,
+            )
+        }
+    }
+}
+
+/**
+ * Column modifier shared by header and body cells.
+ *
+ * [HTableColumn.weight] is honoured whenever the table fits: when every column omits an explicit
+ * [HTableColumn.width] the columns divide the available width by weight instead of being frozen at
+ * a hardcoded fallback. Explicit widths keep the table horizontally scrollable.
+ */
+private fun <T> RowScope.hanaTableColumnModifier(
+    column: HTableColumn<T>,
+    useWeights: Boolean,
+    fallbackWidth: Dp,
+): Modifier = when {
+    column.width != null -> Modifier.width(column.width)
+    useWeights -> Modifier.weight(column.weight)
+    else -> Modifier.width(fallbackWidth)
+}
+
+@Composable
+private fun <T> HGridTable(
+    columns: List<HTableColumn<T>>,
+    rows: List<T>,
+    rowKey: (T) -> String,
+    density: HTableDensity,
+    sort: HTableSort?,
+    onSortChange: ((HTableSort) -> Unit)?,
+    selectable: Boolean,
+    selectedKeys: Set<String>,
+    onSelectionChange: ((Set<String>) -> Unit)?,
+    onRowClick: ((T) -> Unit)?,
+    emptyState: (@Composable () -> Unit)?,
+    selectionScope: HTableSelectionScope,
+    virtualizedHeight: Dp?,
 ) {
     val colors = HanaTheme.color
     val space = HanaTheme.space
@@ -587,14 +699,20 @@ fun <T> HTable(
     val border = HanaTheme.border
     val rowPaddingV = if (density == HTableDensity.Sm) space.s3 else space.s5
     val shape = RoundedCornerShape(radius.md)
+    val useWeights = columns.isNotEmpty() && columns.all { it.width == null }
+    val fallbackWidth = space.s12 + space.s12
+    val showSelection = selectable && onSelectionChange != null
+    val visibleKeys = rows.map(rowKey).toSet()
+
+    val scrollMod = if (useWeights) Modifier else Modifier.horizontalScroll(rememberScrollState())
 
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
             .background(colors.surface)
             .border(border.thin, colors.border, shape)
-            .horizontalScroll(rememberScrollState()),
+            .then(scrollMod),
     ) {
         // Header row
         Row(
@@ -605,20 +723,18 @@ fun <T> HTable(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(space.s4),
         ) {
-            if (selectable && onSelectionChange != null) {
-                val allKeys = rows.map(rowKey).toSet()
-                val allSelected = allKeys.isNotEmpty() && selectedKeys.containsAll(allKeys)
+            if (showSelection && onSelectionChange != null) {
+                val allSelected = visibleKeys.isNotEmpty() && selectedKeys.containsAll(visibleKeys)
                 HCheckbox(
                     checked = allSelected,
-                    onCheckedChange = { checked ->
-                        onSelectionChange(if (checked) allKeys else emptySet())
+                    onCheckedChange = {
+                        onSelectionChange(toggleTableSelectAll(selectedKeys, visibleKeys, selectionScope))
                     },
                 )
             }
             columns.forEach { col ->
-                val colMod = if (col.width != null) Modifier.width(col.width) else Modifier.width(space.s12 + space.s12)
                 Row(
-                    modifier = colMod.then(
+                    modifier = hanaTableColumnModifier(col, useWeights, fallbackWidth).then(
                         if (col.sortable && onSortChange != null) {
                             Modifier.hanaClickable(role = Role.Button) {
                                 val nextDir = if (sort?.columnKey == col.key && sort.direction == HSortDirection.Asc) {
@@ -663,10 +779,11 @@ fun <T> HTable(
                 HEmptyState(title = LocalHanaStrings.current.noData)
             }
         } else {
-            rows.forEachIndexed { idx, row ->
+            // Each row is a self-contained Row so LazyColumn and eager layout share one cell impl.
+            @Composable
+            fun TableRow(row: T) {
                 val key = rowKey(row)
                 val isSelected = key in selectedKeys
-                if (idx > 0) HDivider()
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -682,7 +799,7 @@ fun <T> HTable(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(space.s4),
                 ) {
-                    if (selectable && onSelectionChange != null) {
+                    if (showSelection && onSelectionChange != null) {
                         HCheckbox(
                             checked = isSelected,
                             onCheckedChange = { checked ->
@@ -691,14 +808,191 @@ fun <T> HTable(
                         )
                     }
                     columns.forEach { col ->
-                        val colMod = if (col.width != null) Modifier.width(col.width) else Modifier.width(space.s12 + space.s12)
                         Box(
-                            modifier = colMod,
+                            modifier = hanaTableColumnModifier(col, useWeights, fallbackWidth),
                             contentAlignment = if (col.alignEnd) Alignment.CenterEnd else Alignment.CenterStart,
                         ) {
                             col.cell(row)
                         }
                     }
+                }
+            }
+
+            if (virtualizedHeight != null) {
+                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = virtualizedHeight)) {
+                    items(rows, key = { rowKey(it) }) { row ->
+                        TableRow(row)
+                        HDivider()
+                    }
+                }
+            } else {
+                rows.forEachIndexed { idx, row ->
+                    if (idx > 0) HDivider()
+                    TableRow(row)
+                }
+            }
+        }
+    }
+}
+
+/** Compact (below [HanaTheme.layout.compact]) rendering: one crisp card per row with key/value lines. */
+@Composable
+private fun <T> HStackedTable(
+    columns: List<HTableColumn<T>>,
+    rows: List<T>,
+    rowKey: (T) -> String,
+    density: HTableDensity,
+    sort: HTableSort?,
+    onSortChange: ((HTableSort) -> Unit)?,
+    selectable: Boolean,
+    selectedKeys: Set<String>,
+    onSelectionChange: ((Set<String>) -> Unit)?,
+    onRowClick: ((T) -> Unit)?,
+    emptyState: (@Composable () -> Unit)?,
+    selectionScope: HTableSelectionScope,
+    virtualizedHeight: Dp?,
+) {
+    val colors = HanaTheme.color
+    val space = HanaTheme.space
+    val radius = HanaTheme.radius
+    val border = HanaTheme.border
+    val shape = RoundedCornerShape(radius.md)
+    val showSelection = selectable && onSelectionChange != null
+    val visibleKeys = rows.map(rowKey).toSet()
+    val sortableColumns = columns.filter { it.sortable }
+    val showSortBar = onSortChange != null && sortableColumns.isNotEmpty()
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(colors.surface)
+            .border(border.thin, colors.border, shape),
+    ) {
+        if (showSelection && onSelectionChange != null) {
+            val allSelected = visibleKeys.isNotEmpty() && selectedKeys.containsAll(visibleKeys)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(colors.surfaceSecondary)
+                    .padding(horizontal = space.s5, vertical = space.s3),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                HCheckbox(
+                    checked = allSelected,
+                    onCheckedChange = {
+                        onSelectionChange(toggleTableSelectAll(selectedKeys, visibleKeys, selectionScope))
+                    },
+                )
+            }
+        }
+
+        if (showSortBar && onSortChange != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(colors.surfaceSecondary)
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = space.s5, vertical = space.s3),
+                horizontalArrangement = Arrangement.spacedBy(space.s2),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                sortableColumns.forEach { col ->
+                    val isActive = sort?.columnKey == col.key
+                    val icon = when {
+                        !isActive -> HIconName.ChevronUpDown
+                        sort?.direction == HSortDirection.Asc -> HIconName.ChevronUp
+                        else -> HIconName.ChevronDown
+                    }
+                    HChip(
+                        label = col.header,
+                        selected = isActive,
+                        icon = icon,
+                        onClick = {
+                            val nextDir = if (isActive && sort?.direction == HSortDirection.Asc) {
+                                HSortDirection.Desc
+                            } else {
+                                HSortDirection.Asc
+                            }
+                            onSortChange(HTableSort(col.key, nextDir))
+                        },
+                    )
+                }
+            }
+            HDivider()
+        }
+
+        if (rows.isEmpty()) {
+            if (emptyState != null) {
+                emptyState()
+            } else {
+                HEmptyState(title = LocalHanaStrings.current.noData)
+            }
+        } else {
+            @Composable
+            fun StackedRow(row: T) {
+                val key = rowKey(row)
+                val isSelected = key in selectedKeys
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(if (isSelected) colors.accentSubtle.copy(alpha = 0.35f) else Color.Transparent)
+                        .then(
+                            if (onRowClick != null) {
+                                Modifier.hanaClickable(onClick = { onRowClick(row) })
+                            } else {
+                                Modifier
+                            },
+                        )
+                        .padding(horizontal = space.s5, vertical = if (density == HTableDensity.Sm) space.s3 else space.s4),
+                    horizontalArrangement = Arrangement.spacedBy(space.s3),
+                ) {
+                    if (showSelection && onSelectionChange != null) {
+                        HCheckbox(
+                            checked = isSelected,
+                            onCheckedChange = { checked ->
+                                onSelectionChange(if (checked) selectedKeys + key else selectedKeys - key)
+                            },
+                        )
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(space.s2),
+                    ) {
+                        columns.forEach { col ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(space.s3),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                HText(
+                                    text = col.header,
+                                    variant = HTextVariant.Caption2,
+                                    tone = HTextTone.Tertiary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(0.4f),
+                                )
+                                Box(modifier = Modifier.weight(0.6f)) {
+                                    col.cell(row)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (virtualizedHeight != null) {
+                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = virtualizedHeight)) {
+                    items(rows, key = { rowKey(it) }) { row ->
+                        StackedRow(row)
+                        HDivider()
+                    }
+                }
+            } else {
+                rows.forEachIndexed { idx, row ->
+                    if (idx > 0) HDivider()
+                    StackedRow(row)
                 }
             }
         }

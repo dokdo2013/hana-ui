@@ -3,13 +3,15 @@ import HanaUITokens
 import HanaUIIcons
 
 /// Standard interactive or static list row with leading slot, title, description, trailing slot, chevron, and long-press.
-public struct HListRow: View {
+public struct HListRow<Leading: View, Trailing: View>: View {
     @Environment(\.hanaTheme) private var theme
 
     private let title: String
     private let description: String?
-    private let leading: AnyView?
-    private let trailing: AnyView?
+    private let hasLeading: Bool
+    private let hasTrailing: Bool
+    private let leading: Leading
+    private let trailing: Trailing
     private let showChevron: Bool
     private let destructive: Bool
     private let disabled: Bool
@@ -19,11 +21,13 @@ public struct HListRow: View {
 
     @State private var isHovered = false
 
-    public init(
+    fileprivate init(
         title: String,
         description: String? = nil,
-        leading: AnyView? = nil,
-        trailing: AnyView? = nil,
+        hasLeading: Bool,
+        hasTrailing: Bool,
+        leading: Leading,
+        trailing: Trailing,
         showChevron: Bool = false,
         destructive: Bool = false,
         disabled: Bool = false,
@@ -33,6 +37,8 @@ public struct HListRow: View {
     ) {
         self.title = title
         self.description = description
+        self.hasLeading = hasLeading
+        self.hasTrailing = hasTrailing
         self.leading = leading
         self.trailing = trailing
         self.showChevron = showChevron
@@ -46,20 +52,22 @@ public struct HListRow: View {
     public init(
         title: String,
         description: String? = nil,
-        icon: HIconName,
-        trailingText: String? = nil,
         showChevron: Bool = false,
         destructive: Bool = false,
         disabled: Bool = false,
         selected: Bool = false,
         onTap: (() -> Void)? = nil,
-        onLongPress: (() -> Void)? = nil
+        onLongPress: (() -> Void)? = nil,
+        @ViewBuilder leading: () -> Leading,
+        @ViewBuilder trailing: () -> Trailing
     ) {
         self.init(
             title: title,
             description: description,
-            leading: AnyView(HListRowLeadingIcon(icon: icon, destructive: destructive)),
-            trailing: trailingText.map { AnyView(HText($0, style: .callout, tone: .secondary)) },
+            hasLeading: Leading.self != EmptyView.self,
+            hasTrailing: Trailing.self != EmptyView.self,
+            leading: leading(),
+            trailing: trailing(),
             showChevron: showChevron,
             destructive: destructive,
             disabled: disabled,
@@ -71,7 +79,7 @@ public struct HListRow: View {
 
     public var body: some View {
         let rowContent = HStack(spacing: theme.space.s4) {
-            if let leading {
+            if hasLeading {
                 leading
             }
 
@@ -91,7 +99,7 @@ public struct HListRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            if let trailing {
+            if hasTrailing {
                 trailing
             }
 
@@ -127,6 +135,177 @@ public struct HListRow: View {
         .opacity(disabled ? 0.45 : 1)
         .onHover { isHovered = $0 }
         .hanaLongPress(onLongPress)
+    }
+}
+
+public extension HListRow where Leading == EmptyView, Trailing == EmptyView {
+    init(
+        title: String,
+        description: String? = nil,
+        showChevron: Bool = false,
+        destructive: Bool = false,
+        disabled: Bool = false,
+        selected: Bool = false,
+        onTap: (() -> Void)? = nil,
+        onLongPress: (() -> Void)? = nil
+    ) {
+        self.init(
+            title: title,
+            description: description,
+            hasLeading: false,
+            hasTrailing: false,
+            leading: EmptyView(),
+            trailing: EmptyView(),
+            showChevron: showChevron,
+            destructive: destructive,
+            disabled: disabled,
+            selected: selected,
+            onTap: onTap,
+            onLongPress: onLongPress
+        )
+    }
+}
+
+public extension HListRow where Trailing == EmptyView {
+    init(
+        title: String,
+        description: String? = nil,
+        showChevron: Bool = false,
+        destructive: Bool = false,
+        disabled: Bool = false,
+        selected: Bool = false,
+        onTap: (() -> Void)? = nil,
+        onLongPress: (() -> Void)? = nil,
+        @ViewBuilder leading: () -> Leading
+    ) {
+        self.init(
+            title: title,
+            description: description,
+            hasLeading: Leading.self != EmptyView.self,
+            hasTrailing: false,
+            leading: leading(),
+            trailing: EmptyView(),
+            showChevron: showChevron,
+            destructive: destructive,
+            disabled: disabled,
+            selected: selected,
+            onTap: onTap,
+            onLongPress: onLongPress
+        )
+    }
+}
+
+public extension HListRow where Leading == EmptyView {
+    init(
+        title: String,
+        description: String? = nil,
+        showChevron: Bool = false,
+        destructive: Bool = false,
+        disabled: Bool = false,
+        selected: Bool = false,
+        onTap: (() -> Void)? = nil,
+        onLongPress: (() -> Void)? = nil,
+        @ViewBuilder trailing: () -> Trailing
+    ) {
+        self.init(
+            title: title,
+            description: description,
+            hasLeading: false,
+            hasTrailing: Trailing.self != EmptyView.self,
+            leading: EmptyView(),
+            trailing: trailing(),
+            showChevron: showChevron,
+            destructive: destructive,
+            disabled: disabled,
+            selected: selected,
+            onTap: onTap,
+            onLongPress: onLongPress
+        )
+    }
+}
+
+public extension HListRow where Leading == AnyView, Trailing == AnyView {
+    init(
+        title: String,
+        description: String? = nil,
+        leading: AnyView?,
+        trailing: AnyView? = nil,
+        showChevron: Bool = false,
+        destructive: Bool = false,
+        disabled: Bool = false,
+        selected: Bool = false,
+        onTap: (() -> Void)? = nil,
+        onLongPress: (() -> Void)? = nil
+    ) {
+        self.init(
+            title: title,
+            description: description,
+            hasLeading: leading != nil,
+            hasTrailing: trailing != nil,
+            leading: leading ?? AnyView(EmptyView()),
+            trailing: trailing ?? AnyView(EmptyView()),
+            showChevron: showChevron,
+            destructive: destructive,
+            disabled: disabled,
+            selected: selected,
+            onTap: onTap,
+            onLongPress: onLongPress
+        )
+    }
+
+    init(
+        title: String,
+        description: String? = nil,
+        icon: HIconName,
+        trailingText: String? = nil,
+        showChevron: Bool = false,
+        destructive: Bool = false,
+        disabled: Bool = false,
+        selected: Bool = false,
+        onTap: (() -> Void)? = nil,
+        onLongPress: (() -> Void)? = nil
+    ) {
+        self.init(
+            title: title,
+            description: description,
+            leading: AnyView(HListRowLeadingIcon(icon: icon, destructive: destructive)),
+            trailing: trailingText.map { AnyView(HText($0, style: .callout, tone: .secondary)) },
+            showChevron: showChevron,
+            destructive: destructive,
+            disabled: disabled,
+            selected: selected,
+            onTap: onTap,
+            onLongPress: onLongPress
+        )
+    }
+}
+
+public extension HListRow where Leading == EmptyView, Trailing == AnyView {
+    init(
+        title: String,
+        description: String? = nil,
+        trailing: AnyView?,
+        showChevron: Bool = false,
+        destructive: Bool = false,
+        disabled: Bool = false,
+        selected: Bool = false,
+        onTap: (() -> Void)? = nil,
+        onLongPress: (() -> Void)? = nil
+    ) {
+        self.init(
+            title: title,
+            description: description,
+            hasLeading: false,
+            hasTrailing: trailing != nil,
+            leading: EmptyView(),
+            trailing: trailing ?? AnyView(EmptyView()),
+            showChevron: showChevron,
+            destructive: destructive,
+            disabled: disabled,
+            selected: selected,
+            onTap: onTap,
+            onLongPress: onLongPress
+        )
     }
 }
 

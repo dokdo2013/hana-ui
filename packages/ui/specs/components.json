@@ -318,7 +318,7 @@
         "list-row",
         "select"
       ],
-      "notes": "Inline filtered panel on pointer platforms; Android and iOS open a picker sheet instead of an anchored list so the keyboard does not cover it."
+      "notes": "Inline filtered panel on Web and macOS; Compose and iOS currently render an inline expandable filtered list below the search field."
     },
     {
       "slug": "command-palette",

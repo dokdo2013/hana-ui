@@ -36,7 +36,6 @@ android {
 dependencies {
     api(project(":tokens"))
     api(project(":icons"))
-    api(project(":brand-icons"))
     api(project(":core"))
     implementation(libs.androidx.core.ktx)
     testImplementation(libs.junit)

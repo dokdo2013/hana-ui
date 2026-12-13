@@ -5,6 +5,8 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -493,6 +495,14 @@ fun HScrollArea(
     }
 }
 
+/**
+ * Responsive list/detail split container.
+ *
+ * [posture] ([HanaWindowPosture]) is a layout posture hint (provided by the host via
+ * [LocalHanaWindowPosture] or passed explicitly) rather than a direct hardware sensor query:
+ * [HanaWindowPosture.Book] and [HanaWindowPosture.Tabletop] both keep list and detail panes
+ * visible simultaneously even when the measured width falls in [HanaWindowClass.Compact].
+ */
 @Composable
 fun HSplitView(
     list: @Composable () -> Unit,
@@ -500,14 +510,39 @@ fun HSplitView(
     modifier: Modifier = Modifier,
     showDetailOnCompact: Boolean = false,
     listWidth: Dp? = null,
+    onBack: (() -> Unit)? = null,
+    posture: HanaWindowPosture = LocalHanaWindowPosture.current,
 ) {
     val layout = HanaTheme.layout
     val space = HanaTheme.space
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val windowClass = HanaWindowClass.fromWidth(maxWidth, layout)
-        if (windowClass == HanaWindowClass.Compact) {
+        val measuredClass = HanaWindowClass.fromWidth(maxWidth, layout)
+        val book = posture == HanaWindowPosture.Book
+        val tabletop = posture == HanaWindowPosture.Tabletop
+        // HanaWindowPosture is a layout posture hint: Book (vertical hinge) and Tabletop
+        // (horizontal hinge) both enter 2-pane split mode even at Compact widths.
+        val isCompact = measuredClass == HanaWindowClass.Compact && !book && !tabletop
+        val showDetail = showDetailOnCompact || book || tabletop
+
+        // System Back returns from the detail pane to the list instead of leaving the screen.
+        if (LocalOnBackPressedDispatcherOwner.current != null) {
+            BackHandler(enabled = isCompact && showDetail && onBack != null) { onBack?.invoke() }
+        }
+
+        if (isCompact) {
             Box(modifier = Modifier.fillMaxSize()) {
-                if (showDetailOnCompact) detail() else list()
+                if (showDetail) detail() else list()
+            }
+        } else if (tabletop) {
+            // Tabletop hinge runs horizontally: panes stack vertically so neither sits under the hinge.
+            Column(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    list()
+                }
+                HDivider()
+                Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    detail()
+                }
             }
         } else {
             val paneWidth = listWidth ?: (space.s12 * 5)
