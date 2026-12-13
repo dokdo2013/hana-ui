@@ -1,0 +1,12 @@
+/* 답 아래 동작 줄 (MessageActions) */
+.h-msg-actions { display: flex; align-items: center; gap: var(--space-1); min-height: var(--size-control-sm); transition: opacity var(--duration-fast) var(--easing-standard); }
+.h-msg-actions-meta { margin-left: var(--space-3); font-size: var(--text-caption-size); color: var(--color-text-tertiary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.h-msg-actions [data-copied] { color: var(--color-text-primary); }
+@media (hover: hover) {
+  .h-msg-actions[data-visibility='hover'] { opacity: 0; }
+  .h-msg:hover .h-msg-actions[data-visibility='hover'],
+  .h-msg:focus-within .h-msg-actions[data-visibility='hover'],
+  .h-msg-actions[data-visibility='hover']:hover,
+  .h-msg-actions[data-visibility='hover']:focus-within { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .h-msg-actions { transition: none; } }

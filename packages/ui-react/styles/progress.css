@@ -1,0 +1,86 @@
+/* 진행·미터 */
+.h-progress { display: flex; flex-direction: column; min-width: 0; --h-bar-color: var(--color-accent); }
+.h-progress-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); font-size: var(--text-callout-size); line-height: var(--text-callout-lh); color: var(--color-text-secondary); margin-bottom: var(--space-3); }
+.h-progress-label { min-width: 0; color: var(--color-text-secondary); font-size: var(--text-callout-size); line-height: var(--text-callout-lh); }
+.h-progress-value { color: var(--color-text-primary); font-size: var(--text-callout-size); line-height: var(--text-callout-lh); font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.h-progress-bar { position: relative; }
+.h-progress-track { position: relative; height: 6px; border-radius: var(--radius-full); background: var(--color-surface-tertiary); overflow: hidden; }
+.h-progress-ind { height: 100%; background: var(--h-bar-color); border-radius: var(--radius-full); transition: width var(--duration-slow) var(--easing-out); }
+.h-progress[data-filled] .h-progress-ind { min-width: 4px; }
+.h-progress[data-size='sm'] .h-progress-track { height: 3px; }
+.h-progress[data-size='lg'] .h-progress-track { height: 10px; }
+.h-progress[data-tone='neutral'] { --h-bar-color: var(--color-text-tertiary); }
+.h-progress[data-tone='success'] { --h-bar-color: var(--color-success); }
+.h-progress[data-tone='warning'] { --h-bar-color: var(--color-warning); }
+.h-progress[data-tone='danger'] { --h-bar-color: var(--color-danger); }
+.h-progress[data-tone='info'] { --h-bar-color: var(--color-info); }
+.h-progress[data-tone='violet'] { --h-bar-color: var(--color-violet); }
+.h-progress[data-tone='danger'] .h-progress-value { color: var(--color-danger-text); }
+.h-progress[data-tone='warning'] .h-progress-value { color: var(--color-warning-text); }
+
+/* 경과 표시선 */
+.h-progress-marker { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--color-text-primary); pointer-events: none; }
+
+/* 끝 모름: 옅게 물든 바탕 위로 긴 막대가 흐른다(점처럼 보이지 않게 폭 45%) */
+.h-progress-track:has(> .h-progress-ind[data-indeterminate]) { background: color-mix(in oklab, var(--h-bar-color) 22%, var(--color-surface-tertiary)); }
+.h-progress-ind[data-indeterminate] { position: absolute; top: 0; bottom: 0; width: 45% !important; animation: h-progress-flow 1.6s var(--easing-standard) infinite; }
+@keyframes h-progress-flow {
+  0% { left: -45%; }
+  100% { left: 100%; }
+}
+
+/* 이어 그린 조각 */
+.h-progress-track[data-stacked] { display: flex; gap: 2px; }
+.h-progress-seg { flex: none; height: 100%; min-width: 3px; transition: width var(--duration-slow) var(--easing-out); }
+
+/* 범례 */
+.h-progress-legend { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); font-size: var(--text-caption-size); line-height: var(--text-caption-lh); }
+.h-progress-legend[data-orientation='vertical'] { flex-direction: column; margin: 0; gap: var(--space-2); font-size: var(--text-callout-size); line-height: var(--text-callout-lh); }
+.h-progress-legend-item { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.h-progress-swatch { flex: none; width: 8px; height: 8px; border-radius: var(--radius-full); }
+.h-progress-legend-label { color: var(--color-text-secondary); }
+.h-progress-legend-value { color: var(--color-text-primary); font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; margin-left: var(--space-1); }
+.h-progress-legend[data-orientation='vertical'] .h-progress-legend-value { margin-left: auto; padding-left: var(--space-5); }
+
+/* 원 */
+.h-progress[data-shape='ring'], .h-meter-rings { flex-direction: row; align-items: center; gap: var(--space-5); }
+.h-ring { position: relative; flex: none; display: inline-block; }
+.h-ring-svg { display: block; overflow: visible; }
+.h-ring-track { stroke: var(--color-surface-tertiary); }
+.h-ring-arc { stroke: var(--h-bar-color); transition: stroke-dasharray var(--duration-slow) var(--easing-out), stroke-dashoffset var(--duration-slow) var(--easing-out); }
+.h-ring-center {
+  position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+  color: var(--color-text-primary); font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; line-height: 1.1;
+  font-size: var(--text-callout-size);
+}
+.h-ring-center svg { width: var(--size-icon-md); height: var(--size-icon-md); }
+.h-progress[data-size='sm'] .h-ring-center { font-size: 10px; letter-spacing: -0.01em; }
+.h-progress[data-size='sm'] .h-ring-center svg { width: 14px; height: 14px; }
+.h-progress[data-size='lg'] .h-ring-center { font-size: var(--text-title-3-size); letter-spacing: var(--text-title-3-ls); }
+.h-progress[data-size='lg'] .h-ring-center svg { width: var(--size-icon-lg); height: var(--size-icon-lg); }
+.h-ring-text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.h-ring-text .h-progress-legend { margin-top: var(--space-2); }
+.h-progress[data-shape='ring'][data-tone='danger'] .h-ring-center { color: var(--color-danger-text); }
+.h-progress[data-shape='ring'][data-tone='warning'] .h-ring-center { color: var(--color-warning-text); }
+
+/* 끝 모름 원: 짧은 호가 돈다 */
+.h-ring-svg[data-indeterminate] { animation: h-ring-spin 1s linear infinite; }
+.h-ring-svg[data-indeterminate] .h-ring-track { stroke: color-mix(in oklab, var(--h-bar-color) 22%, var(--color-surface-tertiary)); }
+@keyframes h-ring-spin { to { rotate: 360deg; } }
+
+/* 겹친 원 */
+.h-ring-layer { position: absolute; }
+.h-meter-rings .h-ring-track { stroke: color-mix(in oklab, var(--h-ring-color) 20%, transparent); }
+.h-meter-rings .h-ring-arc { stroke: var(--h-ring-color); }
+.h-meter-rings .h-ring-center { font-size: var(--text-callout-size); }
+.h-meter-rings[data-size='lg'] .h-ring-center { font-size: var(--text-headline-size); }
+[data-theme='dark'] .h-meter-rings .h-ring-track { stroke: color-mix(in oklab, var(--h-ring-color) 26%, transparent); }
+
+.h-progress-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .h-progress-ind[data-indeterminate] { animation: none; left: 0; width: 100% !important; opacity: 0.45; }
+  .h-ring-svg[data-indeterminate] { animation: none; }
+  .h-ring-arc[data-indeterminate] { stroke-dasharray: 100 0; opacity: 0.45; }
+  .h-progress-ind, .h-progress-seg, .h-ring-arc { transition: none; }
+}

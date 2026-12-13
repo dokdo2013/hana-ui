@@ -1,0 +1,128 @@
+/* Hana UI React: Markdown 펜스 렌더러 공용 도우미(작아서 기본 번들에 둔다). 무거운 렌더러는 _md-<이름>.tsx로 지연 로드한다. */
+import * as React from 'react';
+import { CodeBlock } from './code-block';
+
+/** 펜스 렌더러가 받는 값. ```mermaid title="x" → language 'mermaid', meta 'title="x"' */
+export type MarkdownFenceProps = { code: string; language: string; meta: string };
+export type MarkdownFenceRenderer = React.ComponentType<MarkdownFenceProps>;
+
+/** 그리지 못하면 코드 그대로 + 짧은 오류 한 줄 */
+export function DiagramFallback({ code, language, error }: { code: string; language: string; error?: string }) {
+  return (
+    <div className="h-md-diagram-fallback">
+      <CodeBlock language={language} code={code} highlight={false} />
+      {error ? <p className="h-md-diagram-error">{error}</p> : null}
+    </div>
+  );
+}
+
+/** 오류 메시지 첫 줄(길면 자른다) */
+export function shortError(e: unknown): string {
+  const raw = e instanceof Error ? e.message : typeof e === 'string' ? e : (e as { str?: string; message?: string } | null)?.str ?? (e as { message?: string } | null)?.message ?? '';
+  const line = String(raw).split('\n').map((s) => s.trim()).find(Boolean) ?? 'Could not render';
+  return line.length > 140 ? `${line.slice(0, 139)}…` : line;
+}
+
+/** 잘못된 수식·아직 덜 온 수식: 원문을 빨간 글자 없이 조용히 보여 준다 */
+export function MathSource({ tex, display }: { tex: string; display?: boolean }) {
+  return display ? <pre className="h-md-math-src" data-display>{`$$\n${tex}\n$$`}</pre> : <code className="h-md-math-src">{`$${tex}$`}</code>;
+}
+
+/** 렌더러가 던진 오류를 코드 블록으로 되돌린다 */
+export class FenceBoundary extends React.Component<{ code: string; language: string; children: React.ReactNode }, { error?: string; code?: string }> {
+  state: { error?: string; code?: string } = {};
+  static getDerivedStateFromError(e: unknown) {
+    return { error: shortError(e) };
+  }
+  static getDerivedStateFromProps(props: { code: string }, state: { error?: string; code?: string }) {
+    // 코드가 바뀌면 다시 그려 본다
+    return state.code !== props.code ? { code: props.code, error: undefined } : null;
+  }
+  render() {
+    if (this.state.error) return <DiagramFallback code={this.props.code} language={this.props.language} error={this.state.error} />;
+    return this.props.children;
+  }
+}
+
+/* ── 테마 ── */
+let canvas: CanvasRenderingContext2D | null | undefined;
+/** CSS 색(var·color-mix·oklch 포함)을 불투명 #rrggbb로. 반투명이면 바탕 위에 섞은 색 */
+export function resolveColor(el: Element, value: string, over = '#ffffff'): string {
+  if (canvas === undefined) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 1;
+    canvas = c.getContext('2d', { willReadFrequently: true });
+  }
+  const probe = document.createElement('span');
+  probe.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none';
+  el.appendChild(probe);
+  probe.style.color = over;
+  const base = getComputedStyle(probe).color;
+  probe.style.color = value;
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  if (!canvas) return color;
+  canvas.clearRect(0, 0, 1, 1);
+  canvas.fillStyle = base;
+  canvas.fillRect(0, 0, 1, 1);
+  canvas.fillStyle = color;
+  canvas.fillRect(0, 0, 1, 1);
+  const [r, g, b] = canvas.getImageData(0, 0, 1, 1).data;
+  return `#${[r, g, b].map((n) => n.toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** 놓인 자리의 테마(밝은·어두운·바꾼 토큰)가 바뀌면 바뀌는 값. 처음 그릴 때는 null */
+export function useThemeKey(ref: React.RefObject<Element | null>): string | null {
+  const [key, setKey] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      const cs = getComputedStyle(el);
+      setKey(`${cs.getPropertyValue('--color-text-primary').trim()}|${cs.getPropertyValue('--color-surface').trim()}|${cs.getPropertyValue('--color-info-text').trim()}|${cs.getPropertyValue('--color-accent').trim()}`);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(read);
+    };
+    read();
+    const mo = new MutationObserver(schedule);
+    mo.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['data-theme', 'class'] });
+    // 테마 편집기처럼 <style>을 바꾸는 경우
+    mo.observe(document.head, { childList: true, subtree: true, characterData: true });
+    const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
+    mq?.addEventListener?.('change', schedule);
+    return () => {
+      mo.disconnect();
+      mq?.removeEventListener?.('change', schedule);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [ref]);
+  return key;
+}
+
+/** 밖에서 만든 SVG 글에서 스크립트·이벤트 속성·위험한 주소를 뺀다 */
+export function cleanSvg(src: string): string {
+  const doc = new DOMParser().parseFromString(src, 'image/svg+xml');
+  const svg = doc.documentElement;
+  if (!svg || svg.nodeName.toLowerCase() !== 'svg') throw new Error('Not an SVG');
+  svg.querySelectorAll('script, foreignObject, iframe, object, embed, use[href^="http"], use[*|href^="http"]').forEach((n) => n.remove());
+  for (const el of [svg, ...Array.from(svg.querySelectorAll('*'))]) {
+    for (const a of Array.from(el.attributes)) {
+      const name = a.name.toLowerCase();
+      if (name.startsWith('on')) el.removeAttribute(a.name);
+      else if ((name === 'href' || name.endsWith(':href')) && !/^(https?:|#)/i.test(a.value.trim())) el.removeAttribute(a.name);
+    }
+  }
+  return new XMLSerializer().serializeToString(svg);
+}
+
+/** 그림 상자 */
+export function DiagramFrame({ kind, label, children, ...rest }: React.HTMLAttributes<HTMLDivElement> & { kind: string; label?: string }) {
+  return (
+    <div className="h-md-diagram" data-kind={kind} role="img" aria-label={label} {...rest}>
+      {children}
+    </div>
+  );
+}

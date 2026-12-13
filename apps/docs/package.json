@@ -1,0 +1,23 @@
+{
+  "name": "@hana/docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5181",
+    "build": "vite build && node scripts/llms.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.9.0",
+    "@dokdo2013/hana-ui": "workspace:*",
+    "@dokdo2013/hana-ui-react": "workspace:*",
+    "@phosphor-icons/react": "2.1.10",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sucrase": "3.35.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "8.4.2"
+  }
+}

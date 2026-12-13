@@ -1,0 +1,23 @@
+/* BrandIcon */
+.h-brand-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: -0.125em;
+}
+
+/* 짙은 로고의 컬러 변형: 다크 테마 안에서는 다크용을 보인다(안쪽에 다시 라이트 테마가 있으면 라이트용) */
+.h-brand-icon__dark {
+  display: none;
+}
+[data-theme='dark'] .h-brand-icon__light {
+  display: none;
+}
+[data-theme='dark'] .h-brand-icon__dark {
+  display: inline;
+}
+[data-theme='dark'] [data-theme='light'] .h-brand-icon__light {
+  display: inline;
+}
+[data-theme='dark'] [data-theme='light'] .h-brand-icon__dark {
+  display: none;
+}

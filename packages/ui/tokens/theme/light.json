@@ -1,0 +1,137 @@
+{
+  "color": {
+    "$type": "color",
+    "background": { "$value": "{gray.2}" },
+    "surface": { "$value": "{gray.0}" },
+    "surface-secondary": { "$value": "{gray.3}" },
+    "surface-tertiary": { "$value": "{gray.4}" },
+    "surface-overlay": { "$value": "{gray.0}" },
+    "border-overlay": {
+      "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0, "hex": "#000000" },
+      "$extensions": { "com.haenu.hana": { "css": "transparent" } }
+    },
+    "scrim": {
+      "$value": { "colorSpace": "srgb", "components": [0.1098, 0.098, 0.0902], "alpha": 0.32, "hex": "#1c1917" }
+    },
+    "border": { "$value": "{gray.4}" },
+    "border-strong": { "$value": "{gray.6}" },
+    "text-primary": { "$value": "{gray.12}" },
+    "text-secondary": { "$value": "{gray.10}" },
+    "text-tertiary": { "$value": "{gray.9}" },
+    "text-disabled": { "$value": "{gray.7}" },
+    "text-inverse": { "$value": "{gray.0}" },
+    "surface-inverse": { "$value": "{gray.12}" },
+    "accent": { "$value": "{yellow.6}" },
+    "accent-hover": {
+      "$value": { "colorSpace": "srgb", "components": [0.8745, 0.702, 0.1686], "hex": "#dfb32b" },
+      "$extensions": { "com.haenu.hana": { "css": "color-mix(in oklab, var(--color-accent), black 6%)" } }
+    },
+    "accent-pressed": { "$value": "{yellow.7}" },
+    "text-on-accent": { "$value": "{gray.12}" },
+    "accent-text": { "$value": "{yellow.9}" },
+    "accent-subtle": { "$value": "{yellow.2}" },
+    "accent-subtle-text": { "$value": "{yellow.10}" },
+    "focus-ring": { "$value": "{gray.12}" },
+    "success-text": { "$value": "{green.8}" },
+    "success-subtle": { "$value": "{green.1}" },
+    "success": { "$value": "{green.7}" },
+    "warning-text": { "$value": "{orange.8}" },
+    "warning-subtle": { "$value": "{orange.1}" },
+    "warning": { "$value": "{orange.7}" },
+    "danger-text": { "$value": "{red.7}" },
+    "danger-subtle": { "$value": "{red.1}" },
+    "danger": { "$value": "{red.7}" },
+    "info-text": { "$value": "{blue.7}" },
+    "info-subtle": { "$value": "{blue.1}" },
+    "info": { "$value": "{blue.7}" },
+    "violet-text": { "$value": "{violet.8}" },
+    "violet-subtle": { "$value": "{violet.1}" },
+    "violet": { "$value": "{violet.7}" },
+    "state-hover": {
+      "$value": { "colorSpace": "srgb", "components": [0.1098, 0.098, 0.0902], "alpha": 0.04, "hex": "#1c1917" }
+    },
+    "state-pressed": {
+      "$value": { "colorSpace": "srgb", "components": [0.1098, 0.098, 0.0902], "alpha": 0.08, "hex": "#1c1917" }
+    },
+    "text-on-danger": { "$value": "{gray.0}", "$description": "Text and icons on a solid danger fill (count badge)." },
+    "icon-secondary": { "$value": "{gray.10}", "$description": "Quiet icons (plain IconButton, row chevrons). Brighter than text-secondary in dark so thin strokes stay legible." },
+    "border-control": { "$value": "{gray.5}", "$description": "Edge of filled controls (secondary Button) so they keep their shape on white surfaces." },
+    "border-selection": { "$value": "{gray.9}", "$description": "Outline of unchecked Checkbox and Radio. Meets 3:1 against surface and background (WCAG 1.4.11)." },
+    "text-placeholder": { "$value": "{gray.10}", "$description": "Placeholder text in inputs. Meets 4.5:1 on the input fill and its hover fill." },
+    "skeleton": { "$value": "{gray.5}", "$description": "Loading placeholder fill." },
+    "skeleton-highlight": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.6, "hex": "#ffffff" }, "$description": "Moving sheen over the skeleton fill." },
+    "media-scrim": { "$value": { "colorSpace": "srgb", "components": [0.0784, 0.0706, 0.0627], "alpha": 0.4, "hex": "#141210" }, "$description": "Dims a whole image or video (gradient under captions, dimmed thumbnail)." },
+    "media-scrim-strong": { "$value": { "colorSpace": "srgb", "components": [0.0784, 0.0706, 0.0627], "alpha": 0.92, "hex": "#141210" }, "$description": "Backdrop of a full-screen media viewer (Lightbox)." },
+    "surface-on-media": { "$value": { "colorSpace": "srgb", "components": [0.0784, 0.0706, 0.0627], "alpha": 0.64, "hex": "#141210" }, "$description": "Small controls and labels sitting on media (Tag overlay, duration, on-media buttons). Same dark glass in both themes." },
+    "surface-on-media-hover": { "$value": { "colorSpace": "srgb", "components": [0.0784, 0.0706, 0.0627], "alpha": 0.78, "hex": "#141210" }, "$description": "Hover of surface-on-media." },
+    "text-on-media": { "$value": "{gray.0}", "$description": "Text and icons on media or on surface-on-media." },
+    "text-on-media-secondary": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.76, "hex": "#ffffff" }, "$description": "Quieter text on media (counters, metadata)." },
+    "border-on-media": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.44, "hex": "#ffffff" }, "$description": "Outlines and tracks on media (outline button, progress track)." },
+    "data-1": { "$value": "{chart.1}", "$description": "Chart series 1." },
+    "data-2": { "$value": "{chart.2}", "$description": "Chart series 2." },
+    "data-3": { "$value": "{chart.3}", "$description": "Chart series 3." },
+    "data-4": { "$value": "{chart.4}", "$description": "Chart series 4." },
+    "data-5": { "$value": "{chart.5}", "$description": "Chart series 5." },
+    "data-6": { "$value": "{chart.6}", "$description": "Chart series 6." },
+    "data-7": { "$value": "{chart.7}", "$description": "Chart series 7." },
+    "data-8": { "$value": "{chart.8}", "$description": "Chart series 8." },
+    "data-muted": { "$value": "{gray.5}", "$description": "Unselected or de-emphasized data (bars outside the selection)." }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "sm": {
+      "$value": [
+        {
+          "color": { "colorSpace": "srgb", "components": [0.1098, 0.098, 0.0902], "alpha": 0.06, "hex": "#1c1917" },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 1, "unit": "px" },
+          "blur": { "value": 2, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        },
+        {
+          "color": { "colorSpace": "srgb", "components": [0.1098, 0.098, 0.0902], "alpha": 0.04, "hex": "#1c1917" },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 1, "unit": "px" },
+          "blur": { "value": 1, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      ]
+    },
+    "md": {
+      "$value": [
+        {
+          "color": { "colorSpace": "srgb", "components": [0.1098, 0.098, 0.0902], "alpha": 0.08, "hex": "#1c1917" },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 4, "unit": "px" },
+          "blur": { "value": 12, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        },
+        {
+          "color": { "colorSpace": "srgb", "components": [0.1098, 0.098, 0.0902], "alpha": 0.06, "hex": "#1c1917" },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 1, "unit": "px" },
+          "blur": { "value": 3, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      ]
+    },
+    "lg": {
+      "$value": [
+        {
+          "color": { "colorSpace": "srgb", "components": [0.1098, 0.098, 0.0902], "alpha": 0.14, "hex": "#1c1917" },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 12, "unit": "px" },
+          "blur": { "value": 32, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        },
+        {
+          "color": { "colorSpace": "srgb", "components": [0.1098, 0.098, 0.0902], "alpha": 0.06, "hex": "#1c1917" },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 2, "unit": "px" },
+          "blur": { "value": 6, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      ]
+    }
+  }
+}

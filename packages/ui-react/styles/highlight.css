@@ -1,0 +1,7 @@
+/* 찾은 글자 칠하기 */
+.h-mark {
+  background: var(--color-accent-subtle); color: inherit;
+  border-radius: 3px; padding: 0 1px; margin: 0 -1px;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+.h-mark[data-variant='bold'] { background: none; padding: 0; margin: 0; font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }

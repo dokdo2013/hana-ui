@@ -1,0 +1,42 @@
+/* Patterns pages and the Introduction showcase. Tokens only (docs.css belongs to the site shell). */
+
+/* ── Components used by a pattern ── */
+.pt-components { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: 0 0 var(--space-8); padding: 0; list-style: none; }
+.pt-components a { font-size: var(--text-body-size); color: var(--color-text-primary); text-decoration: underline; text-decoration-color: var(--color-border-strong); text-underline-offset: 3px; }
+.pt-components a:hover { text-decoration-color: currentColor; }
+
+/* ── Introduction: three finished screens ──
+ * Wide (960px+ of content): three columns. Medium: the two phone screens side by side, the chat full width below.
+ * Narrow (under 600px): one column. DOM order = visual order (dashboard, settings, chat). */
+.pt-showcase-wrap { container-type: inline-size; margin: 0 0 var(--space-10); }
+.pt-showcase { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
+.pt-showcase-item { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; margin: 0; }
+.pt-showcase-item:has([data-pattern='ai-conversation']) { grid-column: 1 / -1; }
+.pt-screen {
+  position: relative; height: 520px; overflow: hidden auto; overscroll-behavior: contain;
+  border: var(--border-width-thin) solid var(--color-border); border-radius: var(--radius-xl);
+  background: var(--color-background); scrollbar-width: none;
+}
+.pt-screen::-webkit-scrollbar { display: none; }
+.pt-screen[data-pattern='ai-conversation'] { height: 440px; overflow: hidden; }
+.pt-showcase-item figcaption a {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  font-size: var(--text-callout-size); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); text-decoration: none;
+}
+.pt-showcase-item figcaption a:hover { color: var(--color-text-primary); }
+.pt-showcase-item figcaption svg { width: 14px; height: 14px; transition: transform var(--duration-fast) var(--easing-standard); }
+.pt-showcase-item figcaption a:hover svg { transform: translateX(2px); }
+
+@container (min-width: 960px) {
+  .pt-showcase { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pt-showcase-item:has([data-pattern='ai-conversation']) { grid-column: auto; }
+  .pt-screen[data-pattern='ai-conversation'] { height: 520px; }
+}
+@container (max-width: 599px) {
+  .pt-showcase { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+  .pt-screen { height: auto; max-height: 560px; }
+  .pt-screen[data-pattern='ai-conversation'] { height: 480px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pt-showcase-item figcaption svg { transition: none; }
+}

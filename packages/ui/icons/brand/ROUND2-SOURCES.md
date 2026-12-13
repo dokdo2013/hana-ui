@@ -1,0 +1,203 @@
+# Round 2 source and license ledger
+
+Upstream SVG distribution: Simple Icons 16.40.0 (CC0-1.0), LobeHub 1.107.0 (MIT). This does not waive underlying brand-artwork licenses or trademark policies. Each upstream source and any more specific artwork license/policy are preserved below. Marks identify services, not endorsement.
+
+- **langgraph**: [source](https://www.langchain.com/langgraph); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **crewai**: [source](https://github.com/crewAIInc/crewAI/blob/a7696d5aed7a85333735dde370fd9f0547aaabf5/docs/favicon.svg); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **replicate**: [source](https://replicate.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **modal**: [source](https://modal.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **n8n**: [source](https://guidelines.n8n.design/logo); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://guidelines.n8n.design)
+- **zapier**: [source](https://www.figma.com/file/NQFxTCE5pGR3dHZt0DkOyy/Zapier-Brand-Guidelines-%5BExternal%5D?type=design&node-id=101-9701&mode=design); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.figma.com/file/NQFxTCE5pGR3dHZt0DkOyy/Zapier-Brand-Guidelines-%5BExternal%5D?type=design&node-id=101-9701&mode=design)
+- **make**: [source](https://www.make.com/en/press); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.make.com/en/press)
+- **airtable**: [source](https://airtable.com/newsroom); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **asana**: [source](https://asana.com/brand); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://asana.com/brand)
+- **todoist**: [source](https://doist.com/press); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **ticktick**: [source](https://ticktick.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **clickup**: [source](https://clickup.com/brand); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **zoom**: [source](https://brand.zoom.us/media-library/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://brand.zoom.us/usage-legal/)
+- **dropbox**: [source](https://www.dropbox.com/branding); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **box**: [source](https://www.box.com/en-gb/about-us/press); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.box.com/en-gb/about-us/press)
+- **evernote**: [source](https://evernote.com/about-us); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://evernote.com/about-us)
+- **miro**: [source](https://miro.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **excalidraw**: [source](https://excalidraw.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **stackoverflow**: [source](https://stackoverflow.design/brand/logo/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://stackoverflow.com/legal/trademark-guidance)
+- **stackexchange**: [source](https://stackoverflow.com/company/logos); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://stackoverflow.com/legal/trademark-guidance)
+- **devdotto**: [source](https://dev.to); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **hashnode**: [source](https://hashnode.com/media); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **codesandbox**: [source](https://codesandbox.io/CodeSandbox-Press-Kit.zip); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **replit**: [source](https://repl.it); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **kaggle**: [source](https://www.kaggle.com/brand-guidelines); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.kaggle.com/brand-guidelines)
+- **leetcode**: [source](https://leetcode.com/store); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **hackerrank**: [source](https://www.hackerrank.com/about-us/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **databricks**: [source](https://www.databricks.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://brand.databricks.com/Styleguide/Guide/)
+- **snowflake**: [source](https://www.snowflake.com/brand-guidelines/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.snowflake.com/brand-guidelines/)
+- **apacheairflow**: [source](https://apache.org/logos); {"type": "Apache-2.0"}; [brand policy](https://www.apache.org/foundation/marks)
+- **apachekafka**: [source](https://apache.org/logos); {"type": "Apache-2.0"}; [brand policy](https://www.apache.org/foundation/marks)
+- **apacheflink**: [source](https://apache.org/logos); {"type": "Apache-2.0"}; [brand policy](https://www.apache.org/foundation/marks)
+- **duckdb**: [source](https://duckdb.org); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **mongodb**: [source](https://www.mongodb.com/pressroom); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **mariadb**: [source](https://mariadb.com/about-us/logos/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://mariadb.com/about-us/logos/)
+- **mysql**: [source](https://www.mysql.com/about/legal/logos.html); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.mysql.com/about/legal/logos.html)
+- **elasticsearch**: [source](https://www.elastic.co/brand); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **opensearch**: [source](https://opensearch.org/trademark-brand-policy.html); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://opensearch.org/trademark-brand-policy.html)
+- **meilisearch**: [source](https://www.meilisearch.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **neo4j**: [source](https://neo4j.com/brand/#logo); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://neo4j.com/brand/#logo)
+- **influxdb**: [source](https://influxdata.github.io/branding/logo/downloads/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://influxdata.github.io/branding/logo/usage/)
+- **prometheus**: [source](https://prometheus.io); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **opentelemetry**: [source](https://cncf-branding.netlify.app/projects/opentelemetry/); {"type": "CC-BY-4.0"}; [brand policy](https://cncf-branding.netlify.app/projects/opentelemetry/)
+- **ansible**: [source](https://www.ansible.com/logos); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **puppet**: [source](https://puppet.com/company/press-room/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **chef**: [source](https://www.chef.io); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **pulumi**: [source](https://www.pulumi.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.pulumi.com/brand/)
+- **packer**: [source](https://www.hashicorp.com/brand); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.hashicorp.com/brand)
+- **nomad**: [source](https://www.hashicorp.com/brand); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.hashicorp.com/brand)
+- **consul**: [source](https://www.hashicorp.com/brand); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.hashicorp.com/brand)
+- **vault**: [source](https://www.hashicorp.com/brand); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.hashicorp.com/brand)
+- **caddy**: [source](https://caddyserver.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **portainer**: [source](https://www.portainer.io); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **rancher**: [source](https://rancher.com/brand-guidelines/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://rancher.com/brand-guidelines/)
+- **k3s**: [source](https://k3s.io); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **argo**: [source](https://github.com/cncf/artwork/blob/c2e619cdf85e8bac090ceca7c0834c5cfedf9426/projects/argo/icon/black/argo-icon-black.svg); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **helm**: [source](https://helm.sh); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **flux**: [source](https://github.com/cncf/artwork/blob/c2e619cdf85e8bac090ceca7c0834c5cfedf9426/projects/flux/icon/black/flux-icon-black.svg); {"type": "custom", "url": "https://www.linuxfoundation.org/legal/trademark-usage"}; [brand policy](https://www.cncf.io/brand-guidelines/)
+- **redhat**: [source](https://www.redhat.com/en/about/brand/new-brand/details); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **fedora**: [source](https://docs.fedoraproject.org/en-US/project/brand/); {"type": "custom", "url": "https://docs.fedoraproject.org/en-US/project/brand/"}; [brand policy](https://fedoraproject.org/wiki/Legal:Trademark_guidelines)
+- **opensuse**: [source](https://github.com/openSUSE/artwork/blob/33e94aa76837c09f03d1712705949b71a246a53b/logos/buttons/button-colour.svg); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://en.opensuse.org/Portal:Artwork)
+- **archlinux**: [source](https://www.archlinux.org/art); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://wiki.archlinux.org/index.php/DeveloperWiki:TrademarkPolicy#Logo_Usage_Guidelines)
+- **nixos**: [source](https://brand.nixos.org/logos/nixos-logomark-black-flat-minimal.svg); {"type": "CC-BY-4.0"}; [brand policy](https://brand.nixos.org/documents/nixos-branding-guide.pdf)
+- **freebsd**: [source](https://www.freebsdfoundation.org/about/project/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **openbsd**: [source](https://en.wikipedia.org/wiki/OpenBSD); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **digitalocean**: [source](https://www.digitalocean.com/press/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.digitalocean.com/press/)
+- **vultr**: [source](https://www.vultr.com/company/brand-assets); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.vultr.com/company/brand-assets)
+- **scaleway**: [source](https://ultraviolet.scaleway.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://ultraviolet.scaleway.com)
+- **akamai**: [source](https://www.akamai.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **fastly**: [source](https://assets.fastly.com/style-guide/docs/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **bunnydotnet**: [source](https://bunny.net); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **flydotio**: [source](https://fly.io/docs/about/brand); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://fly.io/docs/about/brand)
+- **render**: [source](https://render.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **netlify**: [source](https://www.netlify.com/about/#brand-assets); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.netlify.com/about/#brand-assets)
+- **deno**: [source](https://github.com/denoland/docs/blob/5dee713844c7447f80acd4093caa9d350d80bf36/static/img/logo.svg); {"type": "MIT"}; [brand policy](https://deno.com/brand)
+- **turborepo**: [source](https://vercel.com/geist/brands); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://vercel.com/geist/brands)
+- **biome**: [source](https://github.com/biomejs/resources/blob/551f36498dfe34b24bc7755fcdd0fa501b757cf4/svg/icon-light-mono.svg); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **oxc**: [source](https://github.com/voidzero-dev/community-design-resources/blob/55902097229cf01cf2a4ceb376f992f5cf306756/brand-assets/oxc/oxc-icon-color-bracketless.svg); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **rolldown**: [source](https://github.com/voidzero-dev/community-design-resources/blob/55902097229cf01cf2a4ceb376f992f5cf306756/brand-assets/rolldown/rolldown-icon-color-bracketless.svg); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **cypress**: [source](https://www.cypress.io/press-kit); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **selenium**: [source](https://github.com/SeleniumHQ/heroku-selenium/blob/2f66891ba030d3aa1f36ab1748c52ba4fb4e057d/selenium-green.svg); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **postman**: [source](https://www.getpostman.com/resources/media-assets/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **insomnia**: [source](https://insomnia.rest); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **hoppscotch**: [source](https://hoppscotch.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **bruno**: [source](https://www.usebruno.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **swagger**: [source](https://swagger.io); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **gitkraken**: [source](https://www.gitkraken.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **sourcetree**: [source](https://atlassian.design/resources/logo-library); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://atlassian.design/foundations/logos/)
+- **bitbucket**: [source](https://atlassian.design/resources/logo-library); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://atlassian.design/foundations/logos)
+- **sourcehut**: [source](https://sourcehut.org/logo/); {"type": "CC0-1.0"}; [brand policy](https://sourcehut.org/logo/)
+- **codeberg**: [source](https://codeberg.org/Codeberg/Design/src/commit/ac514aa9aaa2457d4af3c3e13df3ab136d22a49a/logo/special/codeberg-logo_special_fake-transaprency.svg); {"type": "CC0-1.0"}; [brand policy](https://codeberg.org/Codeberg/Design)
+- **gerrit**: [source](https://gerrit-review.googlesource.com/c/75842/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **jenkins**: [source](https://get.jenkins.io/art/); {"type": "CC-BY-SA-3.0"}; [brand policy](https://www.jenkins.io/press/)
+- **circleci**: [source](https://circleci.com/press); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **buildkite**: [source](https://buildkite.com/brand-assets); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://buildkite.com/brand-assets)
+- **travisci**: [source](https://travis-ci.com/logo); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **zerotier**: [source](https://www.zerotier.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.zerotier.com/media-kit)
+- **openvpn**: [source](https://openvpn.net); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://openvpn.net/legal)
+- **pfsense**: [source](https://www.pfsense.org); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **opnsense**: [source](https://github.com/opnsense/core/blob/f4b69b9b565d2747eb40d7d23e060f4a3c81a071/src/opnsense/www/themes/opnsense/build/images/icon-logo.svg); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **adguard**: [source](https://adguard.com/en/media-materials.html); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **nextdns**: [source](https://github.com/simple-icons/simple-icons/pull/9150#issuecomment-1856317201); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **pihole**: [source](https://docs.pi-hole.net); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://pi-hole.net/trademark-rules-and-brand-guidelines/)
+- **frigate**: [source](https://frigate.video); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **immich**: [source](https://github.com/immich-app/immich/blob/25c9b779e4d19bc34551f8b137266a459e0d70e1/design/immich-logo.svg); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **paperlessngx**: [source](https://github.com/paperless-ngx/paperless-ngx/blob/e16645b146da24f07004eb772a455450354a37a7/resources/logo/web/svg/square.svg); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **nextcloud**: [source](https://nextcloud.com/press/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://nextcloud.com/trademarks/)
+- **syncthing**: [source](https://github.com/syncthing/syncthing/blob/bdfd0f0548d2f6fc4b5500690dbd383baa3b0561/assets/logo-only.svg); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **synology**: [source](https://www.synology.com/en-global/company/branding); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.synology.com/en-global/company/branding)
+- **truenas**: [source](https://www.truenas.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **unraid**: [source](https://unraid.net); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **tplink**: [source](https://www.tp-link.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **ring**: [source](https://store.ring.com/press); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **garmin**: [source](https://creative.garmin.com/styleguide/logo/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://creative.garmin.com/styleguide/brand/)
+- **fitbit**: [source](https://www.fitbit.com/uk/home); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **bitwarden**: [source](https://bitwarden.com/brand); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://bitwarden.com/brand)
+- **proton**: [source](https://proton.me/media/kit); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **protonmail**: [source](https://proton.me/media/kit); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **protonvpn**: [source](https://proton.me/media/kit); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **signal**: [source](https://signal.org/brand); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://signal.org/brand)
+- **element**: [source](https://element.io); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **matrix**: [source](https://matrix.org); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **simplelogin**: [source](https://simplelogin.io/press); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **passbolt**: [source](https://www.passbolt.com/credits/press-kit); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.passbolt.com/credits/brand-guidelines)
+- **authentik**: [source](https://github.com/goauthentik/authentik/blob/2c64f72ebc57dad9789c1fb799dd7cd39003d043/web/icons/icon.svg); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **keycloak**: [source](https://github.com/keycloak/keycloak-misc/blob/dee033f2d6d6b5c3a6ce8eb84e285f7e5626dbf6/logo/icon-black.svg); {"type": "custom", "url": "https://www.linuxfoundation.org/legal/trademark-usage"}
+- **authelia**: [source](https://github.com/authelia/authelia/blob/8316cd4eb7a6f0778c8f480c61ad76a88416fc3a/docs/static/images/branding/logo.svg); {"type": "Apache-2.0"}; [brand policy](https://www.authelia.com/reference/guides/branding)
+- **letsencrypt**: [source](https://letsencrypt.org/trademarks/); {"type": "CC-BY-NC-4.0"}; [brand policy](https://letsencrypt.org/trademarks/)
+- **trivy**: [source](https://www.aquasec.com/brand); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.aquasec.com/brand)
+- **snyk**: [source](https://snyk.io/press-kit); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **dependabot**: [source](https://dependabot.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **socket**: [source](https://github.com/SocketDev/vscode-socket-security/blob/06c5fdc59fad40ae87b3d42c5c42cd17c6edaf17/logo-red.svg); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **strava**: [source](https://itunes.apple.com/us/app/strava-running-and-cycling-gps/id426826309); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **alltrails**: [source](https://www.alltrails.com/press?section=press-page-kit); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **komoot**: [source](https://newsroom.komoot.com/media_kits/219423/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://newsroom.komoot.com/media_kits/219423/)
+- **geocaching**: [source](https://www.geocaching.com/about/logousage.aspx); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.geocaching.com/about/logousage.aspx)
+- **waze**: [source](https://www.waze.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **here**: [source](https://www.here.com/company/media-assets); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **uber**: [source](https://assets.uber.com/d/k4nuxdZ8MC7E/logos/collection/151); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://assets.uber.com/d/k4nuxdZ8MC7E/user-guide#/user-guide/terms-of-use)
+- **lyft**: [source](https://www.lyft.com/press); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **grab**: [source](https://en.wikipedia.org/wiki/File:Grab_(application)_logo.svg); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **tripdotcom**: [source](https://careers.trip.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **tripadvisor**: [source](https://tripadvisor.mediaroom.com/logo-guidelines); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://tripadvisor.mediaroom.com/logo-guidelines)
+- **expedia**: [source](https://brandfolder.com/portals/brand-expedia); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://brandfolder.com/portals/brand-expedia)
+- **trivago**: [source](https://company.trivago.com/press-media); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://company.trivago.com/press-media)
+- **klook**: [source](https://www.klook.com/en-GB/newsroom/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **flightaware**: [source](https://flightaware.com/about/logo); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **deutschebahn**: [source](https://www.bahn.de); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **sncf**: [source](https://www.sncf.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.sncf.com/fr/groupe/marques/sncf/identite)
+- **ryanair**: [source](https://corporate.ryanair.com/media-centre/stock-images-gallery/#album-container-3); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **easyjet**: [source](https://www.easyjet.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **qatarairways**: [source](https://www.qatarairways.com/press-releases/en-WW/media_kits); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **qantas**: [source](https://www.qantas.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **delta**: [source](https://news.delta.com/delta-air-lines-logos-brand-guidelines); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **unitedairlines**: [source](https://www.united.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **americanairlines**: [source](https://news.aa.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **aircanada**: [source](https://www.aircanada.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **southwestairlines**: [source](https://www.southwest.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **ebay**: [source](https://go.developer.ebay.com/logos); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **etsy**: [source](https://www.etsy.com/uk/press); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **shopify**: [source](https://www.shopify.com/brand-assets); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.shopify.com/brand-assets)
+- **target**: [source](https://www.target.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **aliexpress**: [source](https://www.alibabagroup.com/en/ir/reports); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **vinted**: [source](https://www.vinted.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **rakuten**: [source](https://global.rakuten.com/corp/news/media); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://global.rakuten.com/corp/news/media)
+- **taobao**: [source](https://www.alibabagroup.com/en/ir/reports); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **zalando**: [source](https://www.zalando.co.uk); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **zelle**: [source](https://www.zellepay.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **venmo**: [source](https://venmo.com/about/brand); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://venmo.com/about/brand)
+- **cashapp**: [source](https://cash.app/press); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **revolut**: [source](https://developer.revolut.com/docs/resources/marketing-assets-guidelines/marketing-guidelines); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **monzo**: [source](https://monzo.com/press/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **n26**: [source](https://n26.com); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **klarna**: [source](https://klarna.design); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **afterpay**: [source](https://www.afterpay.com/en-AU/business/resources/marketing/logos); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.afterpay.com/en-AU/business/resources/marketing/brand-tools/brand-guidelines)
+- **americanexpress**: [source](https://commons.wikimedia.org/wiki/File:American_Express_logo_(2018).svg); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **visa**: [source](https://merchantsignageeu.visa.com/product.asp?dptID=696); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **discover**: [source](https://www.discovernetwork.com/en-us/business-resources/free-signage-logos); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **jcb**: [source](https://www.global.jcb/en/about-us/brand-concept/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **okta**: [source](https://www.okta.com/press-room/media-assets/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://www.okta.com/terms-of-use-for-okta-content/)
+- **jaeger**: [source](https://github.com/cncf/artwork/blob/e7e09686c20db6ddac06e482cf3338b0c8b2e22d/projects/jaeger/icon/black/jaeger-icon-black.svg); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}; [brand policy](https://github.com/cncf/artwork/blob/e7e09686c20db6ddac06e482cf3338b0c8b2e22d/projects/jaeger/jaeger-logo-guide.pdf)
+- **linkerd**: [source](https://cncf-branding.netlify.app/projects/linkerd/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **crowdin**: [source](https://support.crowdin.com/using-logo/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **dify**: [source](https://github.com/langgenius/dify/blob/48f6b2e885eb40230dfe318fe4d3fb71b50dbc02/web/public/logo/logo.svg); {"type": "custom", "url": "https://dify.ai/end-user-license-agreement"}; [brand policy](https://dify.ai/dify-brand-usage-terms)
+- **pydantic**: [source](https://github.com/pydantic/pydantic/blob/94c748001a32992a587694b999fb1f3d2f1fc1fe/docs/logo-white.svg); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **uv**: [source](https://docs.astral.sh/uv/); {"type": "CC0-1.0 (Simple Icons distribution; trademark rights reserved)"}
+- **cerebras**: [source](https://github.com/lobehub/lobe-icons/tree/v1.107.0/packages/static-svg/icons/cerebras.svg); MIT (LobeHub); trademark rights reserved
+- **groq**: [source](https://github.com/lobehub/lobe-icons/tree/v1.107.0/packages/static-svg/icons/groq.svg); MIT (LobeHub); trademark rights reserved
+- **llamaindex**: [source](https://github.com/lobehub/lobe-icons/tree/v1.107.0/packages/static-svg/icons/llamaindex.svg); MIT (LobeHub); trademark rights reserved
+
+- **naver-mail**: [official source](https://ssl.pstatic.net/static/pwe/common/sp_pnb_37767151.svg); 공식 서비스 자산. 오픈소스 재사용 라이선스 미표시. 상표 및 저작권은 각 권리자에게 있으며 공식 출처라는 사실만으로 자유 이용 허가를 뜻하지 않음. 공식 PC 메일 헤더 deskhome_header_20260304.css에서 참조하는 SVG sprite의 ic34_mail_on 원본 서브 SVG만 추출. x/y sprite 배치 속성만 제거. 그린 봉투 심볼. ego 로그인 화면에서 메일 선택 상태와 원본 CSS 경로 확인. 픽셀 수준 시각 대조 미실시.
+
+- **naver-cafe**: [official source](https://ca-fe.pstatic.net/web-section/js/chunk-2d0b9612.6a8fba33.js); 공식 서비스 자산. 오픈소스 재사용 라이선스 미표시. 상표 및 저작권은 각 권리자에게 있으며 공식 출처라는 사실만으로 자유 이용 허가를 뜻하지 않음. 공식 webpack module 3362의 icon-logo-naver-cafe symbol content를 SVG 루트로 추출. 원본 viewBox 0 0 66 40과 path 보존. 한글 카페 워드마크이며 컵 앱 심볼이 아님. 공식 실화면은 빈 root로 렌더되어 공식 화면과의 시각 비교는 불가. Hexmos MIT 후보는 실제 브랜드 로고와 다른 선화라 채택 안 함.
+
+- **daangn**: [official source](https://www.daangn.com/kr/); 공식 서비스 자산. 오픈소스 재사용 라이선스 미표시. 상표 및 저작권은 각 권리자에게 있으며 공식 출처라는 사실만으로 자유 이용 허가를 뜻하지 않음. 공식 홈의 aria-label 당근 홈 앵커 첫 inline SVG를 그대로 추출. 당근 심볼과 당근 한글 워드마크 결합, 주황 #FF6F0F 초록 #00A05B. ego 공식 홈에서 해당 앵커와 SVG 표시 확인. 픽셀 수준 시각 대조 미실시.
+
+- **naver-map**: [official source](https://maps-service.pstatic.net/mobileweb-navermap-v5/mobile-web/20261210155556-b36b63/assets/client-entry-6AOYP4z7.js); no open artwork license stated, trademark/copyright reserved. Official mobile Map SvgIconMapLogo path, N cutout pin mark. Extracted from original React SVG, no redrawing.
+
+- **baemin**: [official source](https://career-cdn.woowahan.com/resources/static/js/chunk-common.7ae280ef.js); no open artwork license stated, trademark/copyright reserved. Official Baemin Career header SVG module 3f9e: retain original Baemin subpaths starting M16.784, omit separate Career glyph subpaths; viewBox cropped to Baemin portion. No tracing or invented paths. Color uses Baemin turquoise.

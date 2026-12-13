@@ -1,0 +1,6 @@
+.DS_Store
+*.log
+dist
+node_modules
+packages/ui-react/src/index.ts
+packages/ui-react/styles.css

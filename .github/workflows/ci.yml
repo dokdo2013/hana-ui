@@ -1,0 +1,44 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  build:
+    # 비공개일 때만 전용 러너(호스티드 분이 막혀 있음). 공개 레포는 GitHub 호스티드 러너만 쓴다:
+    # 공개 레포에서 fork PR 코드를 자체 러너에서 돌리지 않기 위해서.
+    runs-on: ${{ github.event.repository.private && fromJSON('["self-hosted","linux","x64","hana-ui-ci"]') || 'ubuntu-latest' }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Markdown spec 시험(CommonMark·GFM·정화·확장)
+        run: pnpm --filter @dokdo2013/hana-ui-react test
+      - name: eslint-plugin 시험
+        run: pnpm --filter @dokdo2013/hana-ui-eslint test
+      - name: llms.txt 확인
+        run: test -s apps/docs/dist/llms.txt
+      # 토큰 원본(packages/ui/tokens)을 고치고 생성물을 커밋하지 않았으면 실패
+      - name: tokens.css matches the DTCG source
+        run: git diff --exit-code -- packages/ui/css/tokens.css
+      - name: generated native outputs exist
+        run: |
+          test -s packages/ui/dist/compose/HanaTokens.kt
+          test -s packages/ui/dist/swiftui/HanaTokens.swift
+          test -s packages/ui/dist/tokens.json
+          test -s packages/ui/dist/web/icons.ts
+          test -s packages/ui/dist/ios/Icons.xcassets/Contents.json
+          ls packages/ui/dist/android/drawable | grep -q '^hana_ic_search.xml$'
+
+      - name: Round-2 brand SVG render and alias audit
+        run: |
+          python3 -m venv /tmp/hana-brand-audit-${{ github.run_id }}
+          /tmp/hana-brand-audit-${{ github.run_id }}/bin/pip install cairosvg Pillow
+          /tmp/hana-brand-audit-${{ github.run_id }}/bin/python scripts/audit-brands-round2.py

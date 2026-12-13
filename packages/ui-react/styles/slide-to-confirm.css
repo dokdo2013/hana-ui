@@ -1,0 +1,9 @@
+/* 밀어서 */
+.h-slide { position: relative; height: var(--size-control-lg); border-radius: var(--radius-full); background: var(--color-surface-secondary); overflow: hidden; user-select: none; touch-action: none; }
+.h-slide-fill { position: absolute; inset: 0 auto 0 0; background: var(--color-accent-subtle); border-radius: var(--radius-full); }
+.h-slide-label { position: absolute; inset: 0; display: grid; place-items: center; font-size: var(--text-label-size); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); pointer-events: none; }
+.h-slide-thumb { position: absolute; top: 4px; left: 4px; width: calc(var(--size-control-lg) - 8px); height: calc(var(--size-control-lg) - 8px); border-radius: var(--radius-full); background: var(--color-accent); color: var(--color-text-on-accent); display: grid; place-items: center; cursor: grab; box-shadow: var(--shadow-sm); }
+.h-slide-thumb:active { cursor: grabbing; }
+.h-slide-thumb svg { width: var(--size-icon-md); height: var(--size-icon-md); }
+.h-slide[data-done] .h-slide-label { color: var(--color-text-primary); }
+.h-slide[data-released] .h-slide-thumb, .h-slide[data-released] .h-slide-fill { transition: transform var(--duration-base) var(--easing-out), width var(--duration-base) var(--easing-out); }

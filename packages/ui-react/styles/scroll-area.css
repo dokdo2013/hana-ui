@@ -1,0 +1,18 @@
+/* 스크롤 구역 */
+.h-scroll { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.h-scroll-viewport { flex: 1; min-height: 0; height: 100%; overscroll-behavior: contain; outline: none; border-radius: inherit; }
+.h-scroll-viewport:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: -2px; }
+.h-scroll[data-orientation='vertical'] .h-scroll-content { min-width: 0 !important; }
+.h-scroll-bar {
+  display: flex; padding: 2px; box-sizing: border-box; opacity: 0; pointer-events: none;
+  transition: opacity var(--duration-base) var(--easing-standard);
+}
+.h-scroll-bar[data-orientation='vertical'] { width: 10px; }
+.h-scroll-bar[data-orientation='horizontal'] { height: 10px; }
+.h-scroll-bar[data-hovering], .h-scroll-bar[data-scrolling], .h-scroll[data-scrollbar='always'] .h-scroll-bar { opacity: 1; pointer-events: auto; }
+.h-scroll-bar[data-scrolling] { transition-duration: 0ms; }
+.h-scroll-thumb { flex: 1; border-radius: var(--radius-full); background: var(--color-border-strong); }
+.h-scroll-bar[data-orientation='vertical'] .h-scroll-thumb { width: 100%; }
+.h-scroll-bar[data-orientation='horizontal'] .h-scroll-thumb { height: 100%; }
+.h-scroll-thumb:hover { background: var(--color-text-tertiary); }
+@media (prefers-reduced-motion: reduce) { .h-scroll-bar { transition: none; } }

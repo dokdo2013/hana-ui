@@ -1,0 +1,30 @@
+/* 항목과 값 */
+.h-dl { margin: 0; display: flex; flex-direction: column; font-size: var(--text-body-size); min-width: 0; }
+.h-dl-item { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-6); padding: var(--space-4) 0; min-width: 0; }
+.h-dl-label { color: var(--color-text-secondary); flex: none; max-width: 50%; }
+.h-dl-value { margin: 0; min-width: 0; color: var(--color-text-primary); font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+.h-dl[data-align='start'] .h-dl-item { justify-content: flex-start; }
+.h-dl[data-align='start'] .h-dl-value { text-align: left; flex: 1; }
+.h-dl[style*='--h-dl-label-width'] .h-dl-label { width: var(--h-dl-label-width); max-width: none; }
+.h-dl[data-size='sm'] { font-size: var(--text-callout-size); }
+.h-dl[data-size='sm'] .h-dl-item { padding: var(--space-2) 0; gap: var(--space-4); }
+.h-dl[data-divided] .h-dl-item + .h-dl-item { border-top: var(--border-width-thin) solid var(--color-border); }
+
+/* stacked: 라벨 위, 값 아래 */
+.h-dl[data-layout='stacked'] .h-dl-item { flex-direction: column; align-items: stretch; gap: var(--space-1); }
+.h-dl[data-layout='stacked'] .h-dl-label { font-size: var(--text-caption-size); max-width: none; width: auto; }
+.h-dl[data-layout='stacked'] .h-dl-value { text-align: left; }
+
+/* 열 나누기 */
+.h-dl[data-columns] { display: grid; grid-template-columns: repeat(var(--h-dl-columns), minmax(0, 1fr)); column-gap: var(--space-9); }
+.h-dl[data-columns][data-divided] .h-dl-item + .h-dl-item { border-top: 0; }
+.h-dl[data-columns][data-divided] .h-dl-item { border-bottom: var(--border-width-thin) solid var(--color-border); }
+
+.h-dl-value[data-mono] { font-family: var(--font-mono); font-size: 0.93em; }
+.h-dl-value[data-tone='accent'] { color: var(--color-accent-text); }
+.h-dl-value[data-tone='success'] { color: var(--color-success-text); }
+.h-dl-value[data-tone='warning'] { color: var(--color-warning-text); }
+.h-dl-value[data-tone='danger'] { color: var(--color-danger-text); }
+.h-dl-value[data-tone='info'] { color: var(--color-info-text); }
+.h-dl-value[data-tone='violet'] { color: var(--color-violet-text); }
+.h-dl-value[data-tone='neutral'] { color: var(--color-text-secondary); }

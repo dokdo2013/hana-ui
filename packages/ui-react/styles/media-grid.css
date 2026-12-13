@@ -1,0 +1,13 @@
+/* 미디어 격자: 폭에 맞춰 열 수가 바뀐다(auto-fill) */
+.h-mgrid {
+  display: grid; min-width: 0;
+  column-gap: var(--h-mgrid-gap); row-gap: var(--h-mgrid-row-gap);
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--h-mgrid-min), 100%), 1fr));
+}
+/* 열 수 상한: 칸 폭이 (전체 - 간격) / 상한보다 작아지지 않게 */
+.h-mgrid[data-max-columns] {
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(max(min(var(--h-mgrid-min), 100%), calc((100% - (var(--h-mgrid-max) - 1) * var(--h-mgrid-gap)) / var(--h-mgrid-max))), 1fr)
+  );
+}

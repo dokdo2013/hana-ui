@@ -1,0 +1,33 @@
+/* 카드: 머리(title·trailing·description·action) · 본문 · 끝 */
+.h-card {
+  --card-pad: var(--space-7);
+  display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; box-sizing: border-box;
+  background: var(--color-surface); border-radius: var(--radius-xl); color: var(--color-text-primary); text-decoration: none;
+  padding: var(--card-pad);
+}
+.h-card[data-size='sm'] { --card-pad: var(--space-6); gap: var(--space-4); border-radius: var(--radius-lg); }
+.h-card[data-padding='md'] { --card-pad: var(--space-7); }
+.h-card[data-padding='sm'] { --card-pad: var(--space-6); }
+.h-card[data-padding='none'] { padding: 0; gap: 0; overflow: hidden; }
+.h-card[data-variant='inset'] { background: var(--color-surface-secondary); }
+.h-card[data-variant='outline'] { background: transparent; box-shadow: inset 0 0 0 var(--border-width-thin) var(--color-border); }
+
+.h-card[data-interactive] { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast), transform var(--duration-fast) var(--easing-standard); }
+.h-card[data-interactive]:hover { background-image: linear-gradient(var(--color-state-hover), var(--color-state-hover)); }
+.h-card[data-interactive]:active { background-image: linear-gradient(var(--color-state-pressed), var(--color-state-pressed)); transform: scale(0.99); }
+.h-card[data-interactive]:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
+
+.h-card-header { display: flex; align-items: flex-start; gap: var(--space-5); min-width: 0; }
+.h-card-heading { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.h-card-title-row { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.h-card-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-headline-size); line-height: var(--text-headline-lh); font-weight: var(--font-weight-semibold); letter-spacing: var(--text-headline-ls); }
+.h-card[data-size='sm'] .h-card-title { font-size: var(--text-label-size); line-height: var(--text-label-lh); }
+.h-card-trailing { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-text-tertiary); font-size: var(--text-callout-size); font-variant-numeric: tabular-nums; }
+.h-card-description { font-size: var(--text-callout-size); line-height: var(--text-callout-lh); color: var(--color-text-secondary); }
+.h-card-action { flex: none; display: flex; align-items: center; gap: var(--space-2); margin: calc(var(--space-1) * -1) 0; }
+.h-card-body { min-width: 0; }
+.h-card-footer { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-3); }
+.h-card[data-padding='none'] > .h-card-header { padding: var(--space-6) var(--space-6) var(--space-3); }
+.h-card[data-padding='none'] > .h-card-footer { padding: var(--space-4) var(--space-6); border-top: var(--border-width-thin) solid var(--color-border); }
+
+@media (prefers-reduced-motion: reduce) { .h-card[data-interactive]:active { transform: none; } }

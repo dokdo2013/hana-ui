@@ -1,0 +1,16 @@
+/* 툴팁 */
+.h-tooltip-positioner { z-index: var(--z-index-tooltip); }
+.h-tooltip {
+  box-sizing: border-box; max-width: 260px;
+  background: var(--color-surface-inverse); color: var(--color-text-inverse);
+  font-size: var(--text-caption-size); line-height: var(--text-caption-lh);
+  padding: var(--space-2) var(--space-4); border-radius: var(--radius-xs);
+  white-space: pre-line; overflow-wrap: break-word;
+  transform-origin: var(--transform-origin);
+  transition: opacity var(--duration-fast), transform var(--duration-fast);
+}
+.h-tooltip[data-starting-style], .h-tooltip[data-ending-style] { opacity: 0; transform: scale(0.96); }
+.h-tooltip[data-instant] { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .h-tooltip { transition-duration: 0ms; }
+}

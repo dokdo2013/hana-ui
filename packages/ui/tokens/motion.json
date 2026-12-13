@@ -1,0 +1,17 @@
+{
+  "duration": {
+    "$type": "duration",
+    "instant": { "$value": { "value": 80, "unit": "ms" } },
+    "fast": { "$value": { "value": 140, "unit": "ms" } },
+    "base": { "$value": { "value": 220, "unit": "ms" } },
+    "slow": { "$value": { "value": 360, "unit": "ms" } }
+  },
+  "easing": {
+    "$type": "cubicBezier",
+    "standard": { "$value": [0.2, 0, 0, 1] },
+    "out": { "$value": [0.16, 1, 0.3, 1] },
+    "in": { "$value": [0.4, 0, 1, 1] },
+    "sheet": { "$value": [0.32, 0.72, 0, 1] }
+  },
+  "scale-pressed": { "$type": "number", "$value": 0.97 }
+}

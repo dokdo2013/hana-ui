@@ -1,0 +1,56 @@
+/* 대화 메시지 (Message.Root·Avatar·Header·Content·Attachments·Footer·Error) */
+.h-msg {
+  --h-msg-gap: var(--space-4);
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: var(--space-3);
+  width: 100%; min-width: 0; color: var(--color-text-primary);
+  border-radius: var(--radius-md);
+  transition: background var(--duration-slow) var(--easing-standard);
+}
+.h-msg > * { grid-column: 1; min-width: 0; }
+.h-msg:has(> .h-msg-avatar) { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--h-msg-gap); }
+.h-msg:has(> .h-msg-avatar) > * { grid-column: 2; }
+.h-msg > .h-msg-avatar { grid-column: 1; grid-row: 1 / span 6; align-self: start; display: flex; }
+.h-msg[data-role='user']:has(> .h-msg-avatar) { grid-template-columns: minmax(0, 1fr) auto; }
+.h-msg[data-role='user']:has(> .h-msg-avatar) > * { grid-column: 1; }
+.h-msg[data-role='user'] > .h-msg-avatar { grid-column: 2; }
+
+/* 머리줄 */
+.h-msg-header { display: flex; align-items: center; gap: var(--space-3); min-height: 20px; font-size: var(--text-callout-size); line-height: var(--text-callout-lh); color: var(--color-text-secondary); }
+.h-msg-title { font-weight: var(--font-weight-semibold); color: var(--color-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h-msg-meta { color: var(--color-text-tertiary); font-size: var(--text-caption-size); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.h-msg[data-role='user'] .h-msg-header { justify-content: flex-end; }
+
+/* 본문 */
+.h-msg-content { font-size: var(--text-body-lg-size); line-height: var(--text-body-lg-lh); letter-spacing: var(--text-body-lg-ls); overflow-wrap: anywhere; }
+.h-msg-content > p { margin: 0 0 var(--space-5); }
+.h-msg-content > p:last-child { margin-bottom: 0; }
+.h-msg[data-role='user'] > .h-msg-content {
+  justify-self: end; max-width: min(85%, 560px);
+  background: var(--color-surface-secondary); padding: 10px var(--space-6);
+  border-radius: var(--radius-xl); white-space: pre-wrap;
+}
+.h-msg[data-role='system'] > .h-msg-content {
+  justify-self: center; text-align: center; max-width: 85%;
+  font-size: var(--text-caption-size); line-height: var(--text-caption-lh); color: var(--color-text-tertiary);
+}
+
+/* 첨부·동작 줄 */
+.h-msg-attachments { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.h-msg[data-role='user'] > .h-msg-attachments { justify-content: flex-end; }
+.h-msg-footer { display: flex; align-items: center; gap: var(--space-2); min-height: var(--size-control-sm); margin-left: calc(var(--space-3) * -1); }
+.h-msg[data-role='user'] > .h-msg-footer { justify-content: flex-end; margin-left: 0; margin-right: calc(var(--space-3) * -1); }
+
+/* 상태 */
+.h-msg[data-status='pending'] > .h-msg-content,
+.h-msg[data-status='pending'] > .h-msg-attachments { opacity: 0.6; }
+.h-msg[data-status='failed'] > .h-msg-content,
+.h-msg[data-status='failed'] > .h-msg-attachments { opacity: 0.55; }
+.h-msg[data-highlighted] { background: var(--color-accent-subtle); box-shadow: 0 0 0 var(--space-3) var(--color-accent-subtle); }
+
+.h-msg-error { display: flex; align-items: center; gap: var(--space-3); min-height: var(--size-control-sm); font-size: var(--text-callout-size); color: var(--color-danger-text); }
+.h-msg-error > svg { width: var(--size-icon-sm); height: var(--size-icon-sm); flex: none; }
+.h-msg-error-text { min-width: 0; }
+.h-msg-error-action { display: inline-flex; gap: var(--space-2); margin-left: var(--space-2); }
+.h-msg[data-role='user'] > .h-msg-error { justify-content: flex-end; }
+
+@media (prefers-reduced-motion: reduce) { .h-msg { transition: none; } }

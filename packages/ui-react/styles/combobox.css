@@ -1,0 +1,28 @@
+/* ── Combobox·Autocomplete ── */
+.h-combo { padding-right: var(--space-2); }
+.h-combo[data-pill] { border-radius: var(--radius-full); }
+.h-combo[data-multiple] { height: auto; min-height: var(--size-control-lg); padding-top: var(--space-2); padding-bottom: var(--space-2); padding-left: var(--space-3); flex-wrap: nowrap; }
+.h-combo[data-multiple][data-size='md'] { min-height: var(--size-control-md); }
+.h-combo[data-multiple][data-size='sm'] { min-height: var(--size-control-sm); padding-top: var(--space-1); padding-bottom: var(--space-1); }
+.h-combo-chips { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.h-combo-chips .h-control-input { flex: 1 0 64px; height: 32px; padding-left: var(--space-2); }
+.h-combo-chip {
+  display: inline-flex; align-items: center; gap: var(--space-1); height: 28px; padding: 0 var(--space-1) 0 var(--space-4);
+  border-radius: var(--radius-full); background: var(--color-surface); border: var(--border-width-thin) solid var(--color-border);
+  font-size: var(--text-callout-size); color: var(--color-text-primary); outline: none; cursor: default;
+}
+.h-combo-chip[data-highlighted], .h-combo-chip:focus-within { border-color: var(--color-text-primary); }
+.h-combo-chip-remove {
+  appearance: none; display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0;
+  border-radius: var(--radius-full); background: transparent; color: var(--color-text-tertiary); cursor: pointer;
+}
+.h-combo-chip-remove:hover { background: var(--color-state-hover); color: var(--color-text-primary); }
+.h-combo-chip-remove svg { width: 12px; height: 12px; }
+.h-combo [data-slot] svg, .h-combo .h-control-btn svg { flex: none; }
+.h-combo-popup { min-width: var(--anchor-width); max-width: var(--available-width); max-height: min(360px, var(--available-height)); overflow-y: auto; overscroll-behavior: contain; }
+.h-combo-list:empty { display: none; }
+.h-combo-note { padding: var(--space-4) var(--space-5); font-size: var(--text-callout-size); color: var(--color-text-secondary); }
+.h-combo-status:empty, .h-combo-empty:empty { display: none; }
+/* 맞는 부분: 형광펜처럼 옅은 accent 바탕 + 굵게. 어두운 테마는 바탕 알파를 낮추고 글자는 그대로 밝게 */
+.h-mark { background: color-mix(in oklab, var(--color-accent) 30%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; margin: 0 -1px; font-weight: var(--font-weight-semibold); }
+[data-theme='dark'] .h-mark { background: color-mix(in oklab, var(--color-accent) 22%, transparent); color: var(--color-text-primary); }

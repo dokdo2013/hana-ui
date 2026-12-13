@@ -1,0 +1,39 @@
+name: release
+# Publishes the three packages to npm when a v* tag is pushed.
+# Auth: npm trusted publishing (GitHub OIDC), no npm token stored in the repo.
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@latest
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Tag matches package versions
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          for p in ui ui-react eslint-plugin; do
+            test "$(node -p "require('./packages/$p/package.json').version")" = "$v"
+          done
+      - name: Pack (pnpm resolves workspace:* versions)
+        run: |
+          mkdir -p .tarballs
+          for p in ui ui-react eslint-plugin; do (cd packages/$p && pnpm pack --pack-destination ../../.tarballs); done
+      - name: Publish with provenance
+        run: |
+          for t in .tarballs/dokdo2013-hana-ui-[0-9]*.tgz .tarballs/dokdo2013-hana-ui-react-*.tgz .tarballs/dokdo2013-hana-ui-eslint-*.tgz; do
+            npm publish "$t" --access public --provenance
+          done

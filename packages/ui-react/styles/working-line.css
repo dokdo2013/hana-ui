@@ -1,0 +1,7 @@
+/* 작업 중 한 줄 (WorkingLine) */
+.h-working { display: flex; align-items: center; gap: var(--space-3); min-height: var(--size-control-sm); min-width: 0; font-size: var(--text-body-lg-size); line-height: var(--text-body-lg-lh); }
+.h-working-leading { display: inline-flex; color: var(--color-text-tertiary); flex: none; }
+.h-working-leading svg { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+.h-working-label { font-weight: var(--font-weight-medium); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h-working-time { color: var(--color-text-tertiary); font-size: var(--text-callout-size); font-variant-numeric: tabular-nums; flex: none; }
+.h-working-trailing { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2); flex: none; }

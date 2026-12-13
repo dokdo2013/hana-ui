@@ -1,0 +1,7 @@
+/* 생각 과정 (Reasoning) */
+.h-reasoning { min-width: 0; }
+.h-reasoning-body {
+  margin: var(--space-2) 0 var(--space-3); padding: var(--space-1) 0 var(--space-1) var(--space-6);
+  border-left: 2px solid var(--color-border); white-space: pre-wrap; overflow-wrap: anywhere;
+  font-size: var(--text-callout-size); line-height: 1.65; color: var(--color-text-secondary);
+}

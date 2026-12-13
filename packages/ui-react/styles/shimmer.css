@@ -1,0 +1,21 @@
+/* 빛 흐르는 글자 (Shimmer) */
+.h-shimmer[data-active] {
+  color: transparent;
+  background-image: linear-gradient(
+    100deg,
+    var(--color-text-tertiary) 0%,
+    var(--color-text-tertiary) 40%,
+    var(--color-text-primary) 50%,
+    var(--color-text-tertiary) 60%,
+    var(--color-text-tertiary) 100%
+  );
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text; background-clip: text;
+  animation: h-shimmer-sweep var(--h-shimmer-duration, 2s) linear infinite;
+}
+/* 이름은 skeleton.css의 h-shimmer(translate)와 겹치면 안 된다: 겹치면 글자가 옆으로 밀린다 */
+@keyframes h-shimmer-sweep { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .h-shimmer[data-active] { animation: none; background: none; color: var(--color-text-secondary); }
+}

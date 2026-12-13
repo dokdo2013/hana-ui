@@ -1,0 +1,37 @@
+{
+  "radius": {
+    "$description": "Corner radius. Scaled by radius.scale on web.",
+    "scale": { "$type": "number", "$value": 1 },
+    "xs": {
+      "$type": "dimension",
+      "$value": { "value": 6, "unit": "px" },
+      "$extensions": { "com.haenu.hana": { "css": "calc(6px * var(--radius-scale))" } }
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": { "value": 10, "unit": "px" },
+      "$extensions": { "com.haenu.hana": { "css": "calc(10px * var(--radius-scale))" } }
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": { "value": 14, "unit": "px" },
+      "$extensions": { "com.haenu.hana": { "css": "calc(14px * var(--radius-scale))" } }
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": { "value": 18, "unit": "px" },
+      "$extensions": { "com.haenu.hana": { "css": "calc(18px * var(--radius-scale))" } }
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": { "value": 22, "unit": "px" },
+      "$extensions": { "com.haenu.hana": { "css": "calc(22px * var(--radius-scale))" } }
+    },
+    "2xl": {
+      "$type": "dimension",
+      "$value": { "value": 28, "unit": "px" },
+      "$extensions": { "com.haenu.hana": { "css": "calc(28px * var(--radius-scale))" } }
+    },
+    "full": { "$type": "dimension", "$value": { "value": 999, "unit": "px" } }
+  }
+}

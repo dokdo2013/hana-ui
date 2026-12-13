@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="./hana-mark-color-transparent.svg" />
+    <title>Hana UI</title>
+    <meta name="description" content="Hana UI: a design system with tokens, icons and React components built on Base UI. English and Korean docs." />
+    <meta property="og:title" content="Hana UI" />
+    <meta property="og:description" content="Design tokens, icons and React components built on Base UI." />
+    <meta property="og:url" content="https://ui.hanalabs.kr/" />
+    <meta property="og:type" content="website" />
+    <script>
+      try {
+        var t = localStorage.getItem('hana-theme');
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+        // English is the default. Korean only when chosen (?lang=ko or the saved choice), never from the browser language.
+        var l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('hana-docs-lang');
+        document.documentElement.lang = l === 'ko' ? 'ko' : 'en';
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

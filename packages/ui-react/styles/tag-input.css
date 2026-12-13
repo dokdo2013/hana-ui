@@ -1,0 +1,22 @@
+/* 태그 입력칸: 칩과 입력이 한 칸 안에서 줄바꿈된다 */
+.h-taginput {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); box-sizing: border-box;
+  min-height: var(--size-control-md); padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm); background: var(--color-surface);
+  box-shadow: inset 0 0 0 var(--border-width-thin) var(--color-border-strong);
+  cursor: text; transition: box-shadow var(--duration-fast);
+}
+.h-taginput[data-size='sm'] { min-height: var(--size-control-sm); padding: var(--space-1) var(--space-3); }
+.h-taginput:focus-within { box-shadow: inset 0 0 0 var(--border-width-thick) var(--color-focus-ring); }
+.h-taginput[data-invalid] { box-shadow: inset 0 0 0 var(--border-width-thin) var(--color-danger); }
+.h-taginput[data-invalid]:focus-within { box-shadow: inset 0 0 0 var(--border-width-thick) var(--color-danger); }
+.h-taginput[data-disabled] { background: var(--color-surface-secondary); cursor: not-allowed; }
+.h-taginput-leading { display: inline-flex; color: var(--color-text-tertiary); }
+.h-taginput-leading svg { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+.h-taginput-field {
+  flex: 1 1 80px; min-width: 80px; height: 24px; padding: 0; margin: 0; border: 0; outline: none;
+  background: transparent; color: var(--color-text-primary); font: inherit; font-size: var(--text-body-size);
+}
+.h-taginput[data-size='sm'] .h-taginput-field { font-size: var(--text-callout-size); }
+.h-taginput-field::placeholder { color: var(--color-text-placeholder); }
+.h-taginput[data-full] .h-taginput-field { flex-basis: 0; min-width: 0; width: 0; }

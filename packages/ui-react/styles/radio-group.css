@@ -1,0 +1,32 @@
+/* ── RadioGroup ── */
+.h-radio-field { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.h-radio-group { display: flex; flex-direction: column; }
+.h-radio-group[data-orientation='horizontal'] { flex-direction: row; flex-wrap: wrap; column-gap: var(--space-7); }
+.h-radio-media { display: none; }
+
+/* card: 칸 전체를 누른다 */
+.h-radio-group[data-variant='card'] { gap: var(--space-3); }
+.h-radio-group[data-variant='card'][data-orientation='horizontal'] { column-gap: var(--space-3); }
+.h-radio-group[data-columns] { display: grid; grid-template-columns: repeat(var(--h-radio-columns), minmax(0, 1fr)); gap: var(--space-3); }
+.h-radio-group[data-variant='card'] .h-radio-item {
+  display: flex; align-items: flex-start; gap: var(--space-4); width: 100%;
+  padding: var(--space-5) var(--space-5); border-radius: var(--radius-md);
+  border: var(--border-width-thick) solid var(--color-border); background: var(--color-surface);
+  transition: border-color var(--duration-fast), background-color var(--duration-fast);
+}
+.h-radio-group[data-variant='card'] .h-radio-item:hover { background: var(--color-state-hover); }
+.h-radio-group[data-variant='card'] .h-radio-item[data-checked] { border-color: var(--color-accent); background: var(--color-accent-subtle); }
+/* 어두운 테마 accent-subtle은 밝아 설명 글이 묻힌다: 고른 칸 바탕을 더 옅게 */
+[data-theme='dark'] .h-radio-group[data-variant='card'] .h-radio-item[data-checked] { background: color-mix(in oklab, var(--color-accent) 10%, var(--color-surface)); }
+.h-radio-group[data-variant='card'] .h-radio-item[data-disabled] { background: var(--color-surface-secondary); border-color: var(--color-border); }
+.h-radio-group[data-variant='card'] .h-radio-item .h-radio { margin-top: 1px; }
+.h-radio-item:has(.h-radio:focus-visible) { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
+.h-radio-group[data-variant='card'] .h-radio-item:has(.h-radio:focus-visible) .h-radio { outline: none; }
+
+/* 그림 선택지: 그림 위, 이름 아래, 동그라미는 숨기고 테두리로 고른다 */
+.h-radio-group[data-variant='card'] .h-radio-item[data-media] { flex-direction: column; align-items: stretch; padding: var(--space-3); gap: var(--space-3); }
+.h-radio-group[data-variant='card'] .h-radio-item[data-media] .h-radio-media { display: block; border-radius: var(--radius-sm); overflow: hidden; line-height: 0; }
+.h-radio-group[data-variant='card'] .h-radio-item[data-media] .h-radio-media > * { width: 100%; }
+.h-radio-group[data-variant='card'] .h-radio-item[data-media] .h-radio { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.h-radio-group[data-variant='card'] .h-radio-item[data-media] { position: relative; }
+.h-radio-group[data-variant='card'] .h-radio-item[data-media] .h-choice-text { padding: 0 var(--space-2) var(--space-1); text-align: center; align-items: center; }

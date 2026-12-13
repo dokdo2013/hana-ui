@@ -1,0 +1,78 @@
+/* ── 버튼 ── */
+.h-btn {
+  appearance: none; border: 0; margin: 0; box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3);
+  height: var(--size-control-md); padding: 0 var(--space-6);
+  border-radius: var(--radius-md);
+  background: transparent; color: var(--color-text-primary);
+  font: inherit; font-size: var(--text-label-size); font-weight: var(--font-weight-semibold); letter-spacing: var(--text-label-ls);
+  text-decoration: none; white-space: nowrap; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--duration-fast) var(--easing-standard), background-color var(--duration-fast) var(--easing-standard), color var(--duration-fast), box-shadow var(--duration-fast);
+  position: relative;
+}
+.h-btn svg { width: var(--size-icon-md); height: var(--size-icon-md); flex: none; }
+.h-btn-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.h-btn:active:not([data-disabled]):not(:disabled) { transform: scale(var(--scale-pressed)); }
+
+/* 크기: xs 28 · sm 32 · md 40 · lg 52 */
+.h-btn[data-size='xs'] { height: calc(var(--size-control-sm) - var(--space-2)); padding: 0 var(--space-4); gap: var(--space-2); border-radius: var(--radius-xs); font-size: var(--text-callout-size); }
+.h-btn[data-size='xs'] svg { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+.h-btn[data-size='sm'] { height: var(--size-control-sm); padding: 0 var(--space-5); gap: var(--space-2); border-radius: var(--radius-sm); font-size: var(--text-callout-size); }
+.h-btn[data-size='sm'] svg { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+.h-btn[data-size='lg'] { height: var(--size-control-lg); padding: 0 var(--space-8); border-radius: var(--radius-lg); font-size: var(--text-body-lg-size); }
+.h-btn[data-shape='pill'] { border-radius: var(--radius-full); }
+.h-btn[data-block] { width: 100%; }
+.h-btn[data-icon-only] { padding: 0; aspect-ratio: 1; }
+
+/* 변형 */
+.h-btn[data-variant='primary'] { background: var(--color-accent); color: var(--color-text-on-accent); }
+.h-btn[data-variant='primary']:hover { background: var(--color-accent-hover); }
+.h-btn[data-variant='primary']:active { background: var(--color-accent-pressed); }
+/* 흰 바탕 위에서도 모서리가 보이게 얇은 테두리를 안쪽에 둔다 */
+.h-btn[data-variant='secondary'] { background: var(--color-surface-secondary); color: var(--color-text-primary); box-shadow: inset 0 0 0 var(--border-width-thin) var(--color-border-control); }
+.h-btn[data-variant='secondary']:hover { background: var(--color-surface-tertiary); }
+.h-btn[data-variant='outline'] { background: transparent; color: var(--color-text-primary); box-shadow: inset 0 0 0 var(--border-width-thin) var(--color-border-strong); }
+.h-btn[data-variant='outline']:hover { background: var(--color-state-hover); }
+.h-btn[data-variant='outline']:active { background: var(--color-state-pressed); }
+.h-btn[data-variant='ghost'] { background: transparent; color: var(--color-text-primary); }
+.h-btn[data-variant='ghost']:hover { background: var(--color-state-hover); }
+.h-btn[data-variant='ghost']:active { background: var(--color-state-pressed); }
+.h-btn[data-variant='danger'] { background: var(--color-danger-subtle); color: var(--color-danger-text); }
+.h-btn[data-variant='danger']:hover { background: color-mix(in srgb, var(--color-danger-subtle), var(--color-danger) 8%); }
+.h-btn[data-variant='inverse'] { background: var(--color-surface-inverse); color: var(--color-text-inverse); }
+.h-btn[data-variant='inverse']:hover { background: color-mix(in srgb, var(--color-surface-inverse), var(--color-surface) 12%); }
+
+/* tone danger: 빨간 글자 버튼 */
+.h-btn[data-tone='danger']:is([data-variant='ghost'], [data-variant='outline'], [data-variant='secondary']) { color: var(--color-danger-text); }
+.h-btn[data-tone='danger'][data-variant='ghost']:hover { background: var(--color-danger-subtle); }
+.h-btn[data-tone='danger'][data-variant='outline'] { box-shadow: inset 0 0 0 var(--border-width-thin) color-mix(in srgb, var(--color-danger) 45%, transparent); }
+.h-btn[data-tone='danger'][data-variant='outline']:hover { background: var(--color-danger-subtle); }
+
+/* tone on-media: 영상·사진 위. 미디어 위 토큰이라 밝은·어두운 화면 모두 같은 어두운 유리 */
+.h-btn[data-tone='on-media'] { color: var(--color-text-on-media); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.h-btn[data-tone='on-media']:is([data-variant='secondary'], [data-variant='danger']) { background: var(--color-surface-on-media); box-shadow: none; }
+.h-btn[data-tone='on-media']:is([data-variant='secondary'], [data-variant='danger']):hover { background: var(--color-surface-on-media-hover); }
+.h-btn[data-tone='on-media'][data-variant='danger'] { color: var(--color-danger-text); }
+.h-btn[data-tone='on-media'][data-variant='outline'] { background: color-mix(in srgb, var(--color-surface-on-media) 50%, transparent); box-shadow: inset 0 0 0 var(--border-width-thin) var(--color-border-on-media); }
+.h-btn[data-tone='on-media'][data-variant='outline']:hover { background: var(--color-surface-on-media); }
+.h-btn[data-tone='on-media'][data-variant='ghost'] { -webkit-backdrop-filter: none; backdrop-filter: none; text-shadow: 0 1px 2px var(--color-media-scrim); }
+.h-btn[data-tone='on-media'][data-variant='ghost']:hover { background: var(--color-surface-on-media); }
+.h-btn[data-tone='on-media']:is(:disabled, [data-disabled]) { background: var(--color-surface-on-media); color: var(--color-text-on-media-secondary); box-shadow: none; opacity: 0.6; }
+
+/* 눌림(aria-pressed, Toggle의 data-pressed) */
+.h-btn:is([aria-pressed='true'], [data-pressed]):is([data-variant='secondary'], [data-variant='outline'], [data-variant='ghost']) {
+  background: var(--color-accent-subtle); color: var(--color-accent-subtle-text);
+}
+.h-btn[data-variant='outline']:is([aria-pressed='true'], [data-pressed]) { box-shadow: inset 0 0 0 var(--border-width-thin) color-mix(in srgb, var(--color-accent) 70%, transparent); }
+
+/* 사용 못 함 */
+.h-btn:disabled, .h-btn[data-disabled] { background: var(--color-surface-secondary); color: var(--color-text-disabled); box-shadow: none; cursor: not-allowed; transform: none; }
+.h-btn:is([data-variant='ghost'], [data-variant='outline']):is(:disabled, [data-disabled]) { background: transparent; }
+.h-btn[data-variant='outline']:is(:disabled, [data-disabled]) { box-shadow: inset 0 0 0 var(--border-width-thin) var(--color-border); }
+
+/* 불러오는 중: 자리는 그대로 두고 가운데 스피너 */
+.h-btn[data-loading] { pointer-events: none; }
+/* opacity, not visibility: the label stays in the accessibility tree, so a loading button keeps its name */
+.h-btn[data-loading] > :not(.h-spinner) { opacity: 0; }
+.h-btn[data-loading] > .h-spinner { position: absolute; inset: 0; margin: auto; }
+

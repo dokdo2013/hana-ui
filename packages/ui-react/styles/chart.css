@@ -1,0 +1,37 @@
+/* 차트 */
+.h-chart-root { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; width: 100%; }
+.h-chart-plot { position: relative; width: 100%; min-width: 0; outline: none; border-radius: var(--radius-xs); }
+.h-chart-plot:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 4px; }
+.h-chart { display: block; overflow: visible; max-width: 100%; }
+.h-chart-axis { fill: var(--color-text-secondary); font-size: var(--text-caption-size); font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+.h-chart-axis[data-selected] { fill: var(--color-text-primary); font-weight: var(--font-weight-semibold); }
+.h-chart-grid { stroke: var(--color-border); stroke-width: 1; }
+.h-chart-zero { stroke: var(--color-border-strong); stroke-width: 1; }
+.h-chart-line { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+.h-chart-area { opacity: 0.12; }
+.h-chart-band { opacity: 0.16; }
+.h-chart-point { stroke: var(--color-surface); stroke-width: 1.5; }
+.h-chart-dot { stroke: var(--color-surface); stroke-width: 2; }
+.h-chart-guide { stroke: var(--color-border-strong); stroke-width: 1; }
+.h-chart-ref line { stroke-width: 1; }
+.h-chart-ref-label { font-size: var(--text-caption-size); font-family: var(--font-sans); font-weight: var(--font-weight-medium); paint-order: stroke; stroke: var(--color-surface); stroke-width: 3px; stroke-linejoin: round; }
+.h-chart-bar rect:not(.h-chart-hit) { transition: fill var(--duration-fast); }
+
+.h-chart-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); font-size: var(--text-caption-size); color: var(--color-text-secondary); }
+.h-chart-legend-item { display: inline-flex; align-items: center; gap: var(--space-2); }
+.h-chart-swatch { flex: none; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--h-swatch); }
+.h-chart-swatch[data-shape='line'] { width: 14px; height: 2.5px; border-radius: 2px; }
+.h-chart-swatch[data-shape='dashed'] { width: 14px; height: 0; border-top: 2.5px dashed var(--h-swatch); background: none; border-radius: 0; }
+.h-chart-swatch[data-shape='band'] { width: 14px; height: 8px; opacity: 0.35; }
+.h-chart-swatch[data-shape='point'] { width: 8px; height: 8px; border-radius: var(--radius-full); }
+
+.h-chart-tooltip {
+  position: absolute; top: 4px; z-index: 1; pointer-events: none; min-width: 120px; max-width: 240px;
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm);
+  background: var(--color-surface-overlay); border: var(--border-width-thin) solid var(--color-border-overlay); box-shadow: var(--shadow-md);
+  font-size: var(--text-caption-size); color: var(--color-text-primary);
+}
+.h-chart-tooltip-title { font-weight: var(--font-weight-semibold); margin-bottom: var(--space-2); }
+.h-chart-tooltip-row { display: flex; align-items: center; gap: var(--space-3); line-height: 1.7; }
+.h-chart-tooltip-name { flex: 1; min-width: 0; color: var(--color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h-chart-tooltip-value { font-variant-numeric: tabular-nums; font-weight: var(--font-weight-medium); white-space: nowrap; }

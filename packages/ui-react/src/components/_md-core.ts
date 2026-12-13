@@ -1,0 +1,327 @@
+/* Hana UI React: Markdown 파이프라인(React 없음). markdown.tsx와 node 시험(test/*.test.mjs)이 같이 쓴다.
+ * 이 파일은 node가 타입만 지우고 바로 돌리므로 지울 수 있는 TS 문법만 쓰고, 로컬 파일을 import하지 않는다. */
+import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
+import remarkFrontmatter from 'remark-frontmatter';
+import { remarkDefinitionList, defListHastHandlers } from 'remark-definition-list';
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
+import GithubSlugger from 'github-slugger';
+import type { Pluggable, PluggableList } from 'unified';
+
+/* ── 작은 트리 도우미(unist-util-visit 없이) ── */
+type Node = { type: string; value?: string; children?: Node[]; position?: { start: { offset?: number }; end: { offset?: number } }; [k: string]: unknown };
+type El = Node & { type: 'element'; tagName: string; properties: Record<string, unknown>; children: Node[] };
+
+function walk(node: Node, fn: (n: Node, i: number, parent: Node) => void | 'skip') {
+  const kids = node.children;
+  if (!kids) return;
+  for (let i = 0; i < kids.length; i++) {
+    if (fn(kids[i], i, node) === 'skip') continue;
+    walk(kids[i], fn);
+  }
+}
+const isEl = (n: Node | undefined, tag?: string): n is El => !!n && n.type === 'element' && (!tag || (n as El).tagName === tag);
+export const textOf = (n?: Node): string => (!n ? '' : n.type === 'text' ? n.value ?? '' : (n.children ?? []).map(textOf).join(''));
+const classes = (el: El): string[] => {
+  const c = el.properties?.className;
+  return Array.isArray(c) ? c.map(String) : typeof c === 'string' ? c.split(/\s+/) : [];
+};
+
+/* ── 스트리밍: 끝나지 않은 마크다운 닫기 ── */
+export type StreamState = { text: string; open: 'fence' | 'math' | null };
+
+/** 열린 코드 펜스·$$ 블록을 찾아 닫고, 무엇이 열려 있었는지 함께 돌려준다 */
+export function completeMarkdownState(src: string): StreamState {
+  const text = src;
+  const lines = text.split('\n');
+  let fence: string | null = null;
+  let math = false;
+  for (const ln of lines) {
+    if (!math) {
+      const m = /^\s{0,3}(`{3,}|~{3,})/.exec(ln);
+      if (m) {
+        if (!fence) fence = m[1];
+        else if (m[1][0] === fence[0] && m[1].length >= fence.length && ln.trim() === m[1]) fence = null;
+        continue;
+      }
+    }
+    if (!fence && /^\s{0,3}\${2,}[^$]*$/.test(ln)) math = !math;
+  }
+  const nl = text.endsWith('\n') ? '' : '\n';
+  if (fence) return { text: `${text}${nl}${fence}`, open: 'fence' };
+  if (math) return { text: `${text}${nl}$$`, open: 'math' };
+
+  // 마지막 단락만 고친다(앞쪽은 이미 끝난 글)
+  const cut = text.lastIndexOf('\n\n');
+  const head = cut < 0 ? '' : text.slice(0, cut + 2);
+  let tail = cut < 0 ? text : text.slice(cut + 2);
+
+  // 끝나지 않은 그림·링크·위키링크
+  tail = tail.replace(/!\[[^\]]*\](\([^)]*)?$/, '').replace(/!\[[^\]]*$/, '');
+  tail = tail.replace(/\[([^\]]*)\]\([^)\s]*$/, '$1');
+  tail = tail.replace(/\[\[([^\]|]*)(?:\|([^\]]*))?\]?$/, (_a, t: string, l?: string) => l ?? t);
+  tail = tail.replace(/(^|[^!\\])\[([^\]]*)$/, (all, pre: string, inner: string) => (/^[ xX]?$/.test(inner) || /^!/.test(inner) ? all : `${pre}${inner}`));
+
+  // 인라인 코드 밖에서만 강조 기호를 센다
+  const ticks = (tail.match(/`/g) ?? []).length;
+  if (ticks % 2 === 1) tail += '`';
+  const noCode = tail.replace(/`[^`]*`/g, '');
+  const closers: string[] = [];
+  if ((noCode.match(/\*\*/g) ?? []).length % 2 === 1) closers.push('**');
+  if ((noCode.match(/~~/g) ?? []).length % 2 === 1) closers.push('~~');
+  if ((noCode.match(/==/g) ?? []).length % 2 === 1) closers.push('==');
+  const singles = noCode
+    .replace(/\*\*/g, '')
+    .replace(/^\s*[*-]\s/gm, '')
+    .match(/\*/g);
+  if ((singles ?? []).length % 2 === 1) closers.unshift('*');
+  if (closers.length) {
+    // 끝 공백 뒤에 닫으면 강조가 풀리므로 공백 앞에 붙인다
+    const m = /\s*$/.exec(tail)!;
+    tail = tail.slice(0, m.index) + closers.reverse().join('') + m[0];
+  }
+  // 기호만 덩그러니 있는 끝줄(목록 표시·제목 표시·알림 표시)은 잠깐 감춘다
+  tail = tail.replace(/\n\s*([-*+>]|#{1,6}|\d+[.)])\s*$/, '\n');
+  return { text: head + tail, open: null };
+}
+
+/* ── 프론트매터 ── */
+export type Frontmatter = { kind: 'yaml' | 'toml'; body: string };
+/** 글 맨 앞의 YAML(---)·TOML(+++) 머리글을 찾는다 */
+export function readFrontmatter(src: string): Frontmatter | null {
+  const m = /^(---|\+\+\+)[ \t]*\r?\n([\s\S]*?)\r?\n\1[ \t]*(?:\r?\n|$)/.exec(src);
+  if (!m) return null;
+  return { kind: m[1] === '---' ? 'yaml' : 'toml', body: m[2] };
+}
+
+/* ── 펜스 meta: {1,3-5} title="a.ts" showLineNumbers ── */
+export type FenceMeta = { title?: string; highlight: number[]; lineNumbers: boolean };
+export function parseFenceMeta(meta?: string | null): FenceMeta {
+  const out: FenceMeta = { highlight: [], lineNumbers: false };
+  if (!meta) return out;
+  const t = /\btitle=(?:"([^"]*)"|'([^']*)'|(\S+))/.exec(meta);
+  if (t) out.title = t[1] ?? t[2] ?? t[3];
+  const r = /\{([\d\s,-]+)\}/.exec(meta.replace(/\btitle=(?:"[^"]*"|'[^']*'|\S+)/, ''));
+  if (r) out.highlight = parseLineRanges(r[1]);
+  out.lineNumbers = /\b(showLineNumbers|lineNumbers|linenos)\b/.test(meta);
+  return out;
+}
+export function parseLineRanges(spec: string): number[] {
+  const set = new Set<number>();
+  for (const part of spec.split(',')) {
+    const m = /^\s*(\d+)\s*(?:-\s*(\d+))?\s*$/.exec(part);
+    if (!m) continue;
+    const a = Number(m[1]);
+    const b = m[2] ? Number(m[2]) : a;
+    for (let i = Math.min(a, b); i <= Math.max(a, b) && i - a < 10000; i++) set.add(i);
+  }
+  return [...set].sort((x, y) => x - y);
+}
+
+/* ── remark 플러그인 ── */
+
+/** GFM tagfilter: 날 HTML 안의 title·textarea·style·xmp·iframe·noembed·noframes·script·plaintext 여는 꺾쇠를 글자로 */
+const TAGFILTER = /<(?=\/?(?:title|textarea|style|xmp|iframe|noembed|noframes|script|plaintext)(?:[\t\n\f\r />]|$))/gi;
+export function remarkTagfilter() {
+  return (tree: Node) => {
+    walk(tree, (n) => {
+      if (n.type === 'html' && typeof n.value === 'string') n.value = n.value.replace(TAGFILTER, '&lt;');
+    });
+  };
+}
+
+/** GitHub처럼 $..$ 안쪽 앞뒤가 공백이거나 닫는 $ 뒤가 숫자면 수식이 아니다($5 and $10) */
+export function remarkMathGuard() {
+  return (tree: Node, file: { value?: unknown }) => {
+    const src = String(file?.value ?? '');
+    walk(tree, (n, i, parent) => {
+      if (n.type !== 'inlineMath') return;
+      const s = n.position?.start.offset;
+      const e = n.position?.end.offset;
+      if (s == null || e == null || src[s] !== '$' || src[s + 1] === '$') return;
+      const inner = n.value ?? '';
+      if (/^\s|\s$/.test(inner) || /\d/.test(src[e] ?? '')) parent.children![i] = { type: 'text', value: src.slice(s, e), position: n.position };
+    });
+  };
+}
+
+/** 펜스 info 뒤쪽(meta)을 hast까지 가져간다(rehype-raw가 data를 버려서 속성으로 둔다) */
+export function remarkCodeMeta() {
+  return (tree: Node) => {
+    walk(tree, (n) => {
+      if (n.type !== 'code' || !n.meta) return;
+      const data = ((n as { data?: Record<string, unknown> }).data ??= {});
+      data.hProperties = { ...(data.hProperties as object | undefined), dataMeta: String(n.meta) };
+    });
+  };
+}
+
+/** 채팅처럼 줄바꿈 하나도 줄을 바꾼다 */
+export function remarkBreaks() {
+  return (tree: Node) => {
+    walk(tree, (n, i, parent) => {
+      if (n.type !== 'text' || !n.value?.includes('\n')) return;
+      const parts = n.value.split(/\r?\n/);
+      const out: Node[] = [];
+      parts.forEach((p, k) => {
+        if (k > 0) out.push({ type: 'break' });
+        if (p) out.push({ type: 'text', value: p });
+      });
+      parent.children!.splice(i, 1, ...out);
+      return 'skip';
+    });
+  };
+}
+
+/* ── rehype: 정화 뒤 Hana 처리 ── */
+
+/** GitHub 허용 목록 + 수식 class·펜스 meta·mark */
+export const sanitizeSchema = {
+  ...defaultSchema,
+  tagNames: [...(defaultSchema.tagNames ?? []), 'mark'],
+  strip: ['script', 'style'],
+  attributes: {
+    ...defaultSchema.attributes,
+    code: [['className', /^language-./, 'math-inline', 'math-display'], 'dataMeta'],
+  },
+} as typeof defaultSchema;
+
+export const ALERTS = ['note', 'tip', 'important', 'warning', 'caution'] as const;
+export type AlertType = (typeof ALERTS)[number];
+
+export type HanaRehypeOptions = {
+  /** :name: → 이모지(지연 로드한 gemoji 표) */
+  emoji?: Map<string, string> | null;
+  /** [[문서]]를 링크(data-wiki)로. 거짓이면 글자만 */
+  wiki?: boolean;
+  /** 스트리밍 중 아직 열린 마지막 블록 */
+  open?: 'fence' | 'math' | null;
+};
+
+const SKIP_TEXT = new Set(['code', 'pre', 'kbd', 'samp', 'script', 'style', 'svg', 'math']);
+const WIKI = /\[\[([^[\]|\n]+?)(?:\|([^[\]\n]+?))?\]\]/g;
+const MARK = /(^|[^=])==(?=[^\s=])([^=\n]*?[^\s=])==(?!=)/g;
+const EMOJI = /:([a-z0-9_+-]+):/gi;
+
+function splitText(value: string, re: RegExp, make: (m: RegExpExecArray) => { before?: string; node: Node | null }): Node[] | null {
+  re.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  let last = 0;
+  const out: Node[] = [];
+  let hit = false;
+  while ((m = re.exec(value))) {
+    const r = make(m);
+    if (!r.node) continue;
+    hit = true;
+    const start = m.index + (r.before?.length ?? 0);
+    if (start > last) out.push({ type: 'text', value: value.slice(last, start) });
+    out.push(r.node);
+    last = m.index + m[0].length;
+  }
+  if (!hit) return null;
+  if (last < value.length) out.push({ type: 'text', value: value.slice(last) });
+  return out;
+}
+
+export function rehypeHana(options: HanaRehypeOptions = {}) {
+  return (tree: Node) => {
+    const slugger = new GithubSlugger();
+    // 제목 id(h1–h6)
+    walk(tree, (n) => {
+      if (isEl(n) && /^h[1-6]$/.test(n.tagName)) {
+        // 각주 머리(h2.sr-only)는 각주 링크가 가리키는 id를 그대로 둔다
+        if (classes(n).includes('sr-only')) return 'skip';
+        const id = slugger.slug(textOf(n).trim());
+        if (id) n.properties.id = id;
+        return 'skip';
+      }
+    });
+    // GitHub 알림 > [!NOTE]
+    for (const n of tree.children ?? []) {
+      if (!isEl(n, 'blockquote')) continue;
+      const p = n.children.find((c) => isEl(c)) as El | undefined;
+      const first = p && isEl(p, 'p') ? p.children[0] : undefined;
+      if (!p || !first || first.type !== 'text') continue;
+      const m = /^\[!(note|tip|important|warning|caution)\][ \t]*(?:\r?\n|$)/i.exec(first.value ?? '');
+      if (!m) continue;
+      first.value = (first.value ?? '').slice(m[0].length);
+      if (!first.value) p.children.shift();
+      if (p.children[0] && isEl(p.children[0], 'br')) p.children.shift();
+      if (!p.children.length || (p.children.length === 1 && p.children[0].type === 'text' && !p.children[0].value?.trim())) n.children.splice(n.children.indexOf(p), 1);
+      n.properties.dataAlert = m[1].toLowerCase();
+    }
+    // 글자 안 확장: [[위키링크]], ==표시==, :이모지:
+    const visit = (node: Node, inLink: boolean) => {
+      const kids = node.children;
+      if (!kids) return;
+      for (let i = 0; i < kids.length; i++) {
+        const c = kids[i];
+        if (isEl(c)) {
+          if (SKIP_TEXT.has(c.tagName)) continue;
+          visit(c, inLink || c.tagName === 'a');
+          continue;
+        }
+        if (c.type !== 'text' || !c.value) continue;
+        let parts: Node[] = [c];
+        if (!inLink && c.value.includes('[[')) {
+          parts = splitText(c.value, WIKI, (m) => {
+            const target = m[1].trim();
+            const label = (m[2] ?? m[1]).trim();
+            return { node: options.wiki ? { type: 'element', tagName: 'a', properties: { dataWiki: target }, children: [{ type: 'text', value: label }] } : { type: 'text', value: label } };
+          }) ?? parts;
+        }
+        const expand = (list: Node[], re: RegExp, make: (m: RegExpExecArray) => { before?: string; node: Node | null }) =>
+          list.flatMap((p) => (p.type === 'text' && p.value ? splitText(p.value, re, make) ?? [p] : [p]));
+        if (c.value.includes('==')) {
+          parts = expand(parts, MARK, (m) => ({ before: m[1], node: { type: 'element', tagName: 'mark', properties: {}, children: [{ type: 'text', value: m[2] }] } }));
+        }
+        const emoji = options.emoji;
+        if (emoji && c.value.includes(':')) {
+          parts = expand(parts, EMOJI, (m) => {
+            const e = emoji.get(m[1].toLowerCase());
+            return { node: e ? { type: 'text', value: e } : null };
+          });
+        }
+        if (parts.length !== 1 || parts[0] !== c) {
+          kids.splice(i, 1, ...parts);
+          i += parts.length - 1;
+        }
+      }
+    };
+    visit(tree, false);
+    // 스트리밍 중 열린 마지막 블록 표시(다이어그램·수식을 아직 그리지 않게)
+    if (options.open) {
+      let last: El | undefined;
+      walk(tree, (n) => {
+        if (!isEl(n, 'pre')) return;
+        const code = n.children.find((c) => isEl(c, 'code')) as El | undefined;
+        const isMath = !!code && classes(code).includes('math-display');
+        if ((options.open === 'math') === isMath) last = n;
+        return 'skip';
+      });
+      if (last) last.properties.dataStreamOpen = true;
+    }
+  };
+}
+
+export type PipelineOptions = HanaRehypeOptions & {
+  breaks?: boolean;
+  /** rehype-raw(날 HTML이 있을 때 지연 로드) */
+  raw?: Pluggable | null;
+};
+
+export function remarkPlugins(o: PipelineOptions = {}): PluggableList {
+  return [remarkGfm, remarkMath, remarkMathGuard, [remarkFrontmatter, ['yaml', 'toml']], remarkDefinitionList, remarkTagfilter, remarkCodeMeta, ...(o.breaks ? [remarkBreaks] : [])];
+}
+
+/** 각주 id는 정화가 user-content- 를 붙인다(링크는 부품이 이어 준다) */
+export const remarkRehypeOptions: Record<string, unknown> = { handlers: defListHastHandlers, clobberPrefix: '' };
+
+export function rehypePlugins(o: PipelineOptions = {}): PluggableList {
+  return [...(o.raw ? [o.raw] : []), [rehypeSanitize, sanitizeSchema], [rehypeHana, { emoji: o.emoji, wiki: o.wiki, open: o.open }]];
+}
+
+/** 글에 날 HTML이 있는지(있으면 rehype-raw를 불러온다) */
+export const hasHtml = (s: string) => /<(?:[a-zA-Z][\w-]*[\s/>]|\/[a-zA-Z]|!--)/.test(s);
+/** 이모지 단축어가 있을 수 있는지 */
+export const hasEmoji = (s: string) => /:[a-z0-9_+-]+:/i.test(s);

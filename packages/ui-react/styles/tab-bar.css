@@ -1,0 +1,31 @@
+/* 탭 바(휴대폰 아래) */
+.h-tabbar {
+  display: flex; justify-content: space-around; align-items: stretch;
+  height: calc(64px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--color-surface); border-top: var(--border-width-thin) solid var(--color-border);
+}
+.h-tabbar[data-fixed] { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-index-nav); }
+.h-tabbar-item {
+  appearance: none; border: 0; background: none; font: inherit; cursor: pointer; flex: 1; min-width: 0; text-decoration: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: var(--color-text-tertiary); font-size: var(--text-caption-2-size); font-weight: var(--font-weight-medium);
+  -webkit-tap-highlight-color: transparent; transition: transform var(--duration-fast) var(--easing-standard), color var(--duration-fast);
+}
+.h-tabbar-item:active { transform: scale(0.94); }
+.h-tabbar-item[aria-current='page'] { color: var(--color-text-primary); font-weight: var(--font-weight-semibold); }
+.h-tabbar-icon { position: relative; display: inline-flex; }
+.h-tabbar-icon svg { width: var(--size-icon-lg); height: var(--size-icon-lg); }
+.h-tabbar-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h-tabbar-badge {
+  position: absolute; top: -4px; left: calc(100% - 8px);
+  min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--radius-full); box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--color-danger); color: var(--color-text-inverse); box-shadow: 0 0 0 2px var(--color-surface);
+  font-size: 10px; font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; line-height: 1;
+}
+.h-tabbar-badge[data-dot] { min-width: 8px; width: 8px; height: 8px; padding: 0; top: -1px; left: calc(100% - 4px); }
+/* 폭 기준은 tokens.css의 --breakpoint-* 값과 같다 */
+@media (min-width: 600px) { .h-tabbar[data-hide-above='compact'] { display: none; } }
+@media (min-width: 840px) { .h-tabbar[data-hide-above='medium'] { display: none; } }
+@media (min-width: 1200px) { .h-tabbar[data-hide-above='expanded'] { display: none; } }
+@media (prefers-reduced-motion: reduce) { .h-tabbar-item { transition: none; } .h-tabbar-item:active { transform: none; } }

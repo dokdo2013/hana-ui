@@ -1,0 +1,48 @@
+{
+  "name": "@dokdo2013/hana-ui-eslint",
+  "version": "0.3.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "Hana UI 적용 가드: 앱이 @dokdo2013/hana-ui-react 컴포넌트와 시맨틱 토큰만 쓰게 막는 ESLint 9 flat config 규칙과 위반 수를 세는 hana-ui-audit CLI.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dokdo2013/hana-ui.git",
+    "directory": "packages/eslint-plugin"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": "./lib/index.js"
+  },
+  "main": "./lib/index.js",
+  "bin": {
+    "hana-ui-audit": "./bin/hana-ui-audit.js"
+  },
+  "files": [
+    "lib",
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  },
+  "peerDependencies": {
+    "eslint": ">=9"
+  },
+  "devDependencies": {
+    "eslint": "10.16.0"
+  },
+  "homepage": "https://ui.hanalabs.kr",
+  "bugs": {
+    "url": "https://github.com/dokdo2013/hana-ui/issues"
+  },
+  "author": "Hyeonwoo Jo",
+  "keywords": [
+    "eslint",
+    "eslintplugin",
+    "design-system",
+    "hana-ui"
+  ]
+}

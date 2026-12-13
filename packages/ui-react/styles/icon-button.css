@@ -1,0 +1,48 @@
+/* 아이콘 버튼. 크기 xs 24 · sm 28 · md 36 · lg 40, 누르는 영역은 최소 44px(--size-touch-target) */
+.h-iconbtn {
+  appearance: none; border: 0; margin: 0; padding: 0; font: inherit; box-sizing: border-box;
+  position: relative; flex: none;
+  display: inline-grid; place-items: center;
+  width: 36px; height: 36px; border-radius: var(--radius-sm);
+  background: transparent; color: var(--color-icon-secondary); text-decoration: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration-fast), color var(--duration-fast), transform var(--duration-fast) var(--easing-standard);
+}
+/* 보이는 크기보다 작아도 손가락 영역은 44px */
+.h-iconbtn::before {
+  content: ''; position: absolute; top: 50%; left: 50%;
+  width: max(100%, var(--size-touch-target)); height: max(100%, var(--size-touch-target));
+  transform: translate(-50%, -50%);
+}
+.h-iconbtn svg { width: var(--size-icon-md); height: var(--size-icon-md); }
+.h-iconbtn:hover { background: var(--color-state-hover); color: var(--color-text-primary); }
+.h-iconbtn:active:not(:disabled):not([data-disabled]) { background: var(--color-state-pressed); transform: scale(0.94); }
+
+.h-iconbtn[data-size='xs'] { width: 24px; height: 24px; border-radius: var(--radius-xs); }
+.h-iconbtn[data-size='xs'] svg { width: 14px; height: 14px; }
+.h-iconbtn[data-size='sm'] { width: 28px; height: 28px; border-radius: var(--radius-xs); }
+.h-iconbtn[data-size='sm'] svg { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+.h-iconbtn[data-size='lg'] { width: var(--size-control-md); height: var(--size-control-md); }
+.h-iconbtn[data-size='lg'] svg { width: var(--size-icon-lg); height: var(--size-icon-lg); }
+
+/* 변형: plain 외에는 원 */
+.h-iconbtn:not([data-variant='plain']) { border-radius: var(--radius-full); }
+.h-iconbtn[data-variant='soft'] { background: var(--color-surface-secondary); color: var(--color-text-primary); }
+.h-iconbtn[data-variant='soft']:hover { background: var(--color-surface-tertiary); }
+.h-iconbtn[data-variant='filled'] { background: var(--color-surface-overlay); color: var(--color-text-primary); box-shadow: var(--shadow-md), inset 0 0 0 var(--border-width-thin) var(--color-border); }
+.h-iconbtn[data-variant='filled']:hover { background: var(--color-surface-overlay); color: var(--color-text-primary); }
+.h-iconbtn[data-variant='inverse'] { background: var(--color-surface-inverse); color: var(--color-text-inverse); }
+.h-iconbtn[data-variant='inverse']:hover { background: color-mix(in srgb, var(--color-surface-inverse), var(--color-surface) 12%); color: var(--color-text-inverse); }
+.h-iconbtn[data-variant='accent'] { background: var(--color-accent); color: var(--color-text-on-accent); }
+.h-iconbtn[data-variant='accent']:hover { background: var(--color-accent-hover); color: var(--color-text-on-accent); }
+
+/* 눌림 */
+.h-iconbtn:is([aria-pressed='true'], [data-pressed]) { background: var(--color-accent-subtle); color: var(--color-accent-subtle-text); }
+
+/* 사용 못 함 */
+.h-iconbtn:is(:disabled, [data-disabled]) { color: var(--color-text-disabled); background: transparent; box-shadow: none; cursor: not-allowed; transform: none; }
+.h-iconbtn:not([data-variant='plain']):is(:disabled, [data-disabled]) { background: color-mix(in srgb, var(--color-text-primary) 10%, transparent); }
+
+/* 숫자 배지 자리: 오른쪽 위에 겹친다 */
+.h-iconbtn-badge { position: absolute; top: -2px; left: calc(100% - 12px); display: inline-flex; pointer-events: none; }
+.h-iconbtn[data-size='xs'] .h-iconbtn-badge, .h-iconbtn[data-size='sm'] .h-iconbtn-badge { top: -4px; left: calc(100% - 10px); }

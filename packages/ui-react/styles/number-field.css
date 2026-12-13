@@ -1,0 +1,29 @@
+/* ── NumberField ── */
+.h-number { min-width: 0; }
+/* 값과 단위는 글자 밑줄(baseline)을 맞춘다. 크기가 다른 두 글자를 가운데 맞춤하면 단위가 떠 보인다 */
+.h-number-value { flex: 1; min-width: 0; height: 100%; display: flex; align-items: baseline; gap: var(--space-1); }
+.h-number-value > .h-control-suffix { align-self: baseline; }
+.h-number-input { font-variant-numeric: tabular-nums; }
+
+/* stepper: − 값 단위 + */
+.h-number-group[data-variant='stepper'] { padding: 0 var(--space-2); gap: var(--space-2); }
+.h-number-group[data-variant='stepper'] .h-number-value { justify-content: center; }
+.h-number-group[data-variant='stepper'] .h-number-input { flex: 0 1 auto; width: 4ch; min-width: 2ch; text-align: center; field-sizing: content; font-weight: var(--font-weight-semibold); }
+.h-number-group[data-variant='stepper'][data-size='lg'] .h-number-input { font-size: var(--text-headline-size); }
+.h-number-btn {
+  appearance: none; flex: none; display: inline-grid; place-items: center;
+  width: 40px; height: 40px; padding: 0; margin: 0; border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--color-text-primary); cursor: pointer; touch-action: manipulation; user-select: none;
+  transition: background-color var(--duration-fast), transform var(--duration-fast);
+}
+.h-number-btn:hover { background: var(--color-state-hover); }
+.h-number-btn:active { background: var(--color-state-pressed); transform: scale(0.94); }
+.h-number-btn:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: -2px; }
+.h-number-btn[data-disabled], .h-number-btn:disabled { color: var(--color-text-disabled); cursor: not-allowed; background: transparent; transform: none; }
+.h-number-btn svg { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+.h-number-group[data-size='md'] .h-number-btn { width: 32px; height: 32px; }
+.h-number-group[data-size='sm'] .h-number-btn { width: 26px; height: 26px; border-radius: var(--radius-xs); }
+.h-number-group[data-size='sm'][data-variant='stepper'] { padding: 0 var(--space-1); }
+
+/* plain: 오른쪽 정렬 숫자 + 단위 */
+.h-number-group[data-variant='plain'] .h-number-input { text-align: right; }

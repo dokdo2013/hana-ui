@@ -1,0 +1,35 @@
+/* 상태 점: 점(done·failed·stopped·tone)과 도는 고리(running·waiting) */
+.h-dot {
+  --h-dot-color: var(--color-text-tertiary);
+  display: inline-block; flex: none; box-sizing: border-box; vertical-align: middle;
+  width: 8px; height: 8px; border-radius: var(--radius-full);
+  background: var(--h-dot-color);
+}
+.h-dot[data-size='6'] { width: 6px; height: 6px; }
+.h-dot[data-size='10'] { width: 10px; height: 10px; }
+
+.h-dot[data-tone='accent'] { --h-dot-color: var(--color-accent); }
+.h-dot[data-tone='success'] { --h-dot-color: var(--color-success); }
+.h-dot[data-tone='warning'] { --h-dot-color: var(--color-warning); }
+.h-dot[data-tone='danger'] { --h-dot-color: var(--color-danger); }
+.h-dot[data-tone='info'] { --h-dot-color: var(--color-info); }
+.h-dot[data-tone='violet'] { --h-dot-color: var(--color-violet); }
+
+/* 도는 고리: 오른쪽이 빈 원 */
+.h-dot[data-shape='ring'] {
+  background: transparent;
+  border: 2px solid var(--h-dot-color); border-right-color: transparent;
+  animation: h-dot-spin 0.9s linear infinite;
+}
+.h-dot[data-shape='ring'][data-size='6'] { border-width: 1.5px; }
+.h-dot[data-shape='ring'][data-size='8'] { border-width: 1.5px; }
+
+.h-dot[data-pulse] { animation: h-dot-pulse 2.4s var(--easing-standard) infinite; }
+
+@keyframes h-dot-spin { to { transform: rotate(360deg); } }
+@keyframes h-dot-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+@media (prefers-reduced-motion: reduce) {
+  /* 멈춰도 고리(진행)와 점(끝남)의 모양 차이로 뜻이 남는다 */
+  .h-dot[data-shape='ring'], .h-dot[data-pulse] { animation: none; }
+}

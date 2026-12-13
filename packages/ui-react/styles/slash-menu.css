@@ -1,0 +1,16 @@
+/* '/' 명령 목록 (SlashMenu) */
+.h-slash { padding: var(--space-2); z-index: var(--z-index-popover); }
+.h-slash[data-placement='top'] { position: absolute; left: 0; right: 0; bottom: calc(100% + var(--space-3)); }
+.h-slash-list { max-height: 264px; overflow-y: auto; overscroll-behavior: contain; scroll-padding: var(--space-2); }
+.h-slash-item {
+  display: flex; align-items: center; gap: var(--space-4); min-height: 40px; min-width: 0;
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); cursor: pointer; user-select: none;
+  font-size: var(--text-body-size);
+}
+.h-slash-item[data-highlighted] { background: var(--color-state-hover); }
+.h-slash-item[data-disabled] { color: var(--color-text-disabled); cursor: not-allowed; }
+.h-slash-leading { display: inline-flex; flex: none; color: var(--color-text-secondary); }
+.h-slash-leading svg { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+.h-slash-name { flex: none; font-family: var(--font-mono); font-size: var(--text-callout-size); font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
+.h-slash-hint { flex: none; font-family: var(--font-mono); font-size: var(--text-caption-size); color: var(--color-text-tertiary); }
+.h-slash-desc { margin-left: auto; min-width: 0; padding-left: var(--space-4); font-size: var(--text-callout-size); color: var(--color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

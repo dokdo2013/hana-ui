@@ -1,0 +1,28 @@
+/* 배너 */
+.h-banner {
+  display: flex; align-items: center; gap: var(--space-4); padding: var(--space-5) var(--space-5) var(--space-5) var(--space-6);
+  border-radius: var(--radius-lg); font-size: var(--text-body-size); line-height: var(--text-body-lh);
+  background: var(--color-surface-secondary); color: var(--color-text-primary);
+}
+.h-banner[data-titled] { align-items: flex-start; }
+.h-banner-icon { display: inline-flex; flex: none; }
+.h-banner-icon svg { width: var(--size-icon-md); height: var(--size-icon-md); }
+.h-banner[data-titled] .h-banner-icon { margin-top: 1px; }
+.h-banner-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.h-banner-title { font-weight: var(--font-weight-semibold); }
+.h-banner-body { overflow-wrap: anywhere; }
+.h-banner-actions { display: flex; align-items: center; gap: var(--space-2); flex: none; margin: calc(var(--space-2) * -1) 0; }
+.h-banner-close { color: inherit; opacity: 0.7; }
+.h-banner-close:hover { opacity: 1; color: inherit; }
+.h-banner[data-tone='accent'] { background: var(--color-accent-subtle); color: var(--color-accent-subtle-text); }
+.h-banner[data-tone='danger'] { background: var(--color-danger-subtle); color: var(--color-danger-text); }
+.h-banner[data-tone='warning'] { background: var(--color-warning-subtle); color: var(--color-warning-text); }
+.h-banner[data-tone='success'] { background: var(--color-success-subtle); color: var(--color-success-text); }
+.h-banner[data-tone='info'] { background: var(--color-info-subtle); color: var(--color-info-text); }
+.h-banner[data-tone='violet'] { background: var(--color-violet-subtle); color: var(--color-violet-text); }
+
+/* 촘촘한 칸 안 꼴 */
+.h-banner[data-density='compact'] { padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); gap: var(--space-3); border-radius: var(--radius-sm); font-size: var(--text-callout-size); line-height: var(--text-callout-lh); }
+.h-banner[data-density='compact'] .h-banner-icon svg { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+.h-banner[data-density='compact'][data-titled] .h-banner-icon { margin-top: 2px; }
+.h-banner[data-density='compact'] .h-banner-actions { margin: calc(var(--space-1) * -1) 0; }

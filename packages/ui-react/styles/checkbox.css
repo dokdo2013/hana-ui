@@ -1,0 +1,36 @@
+/* 체크박스·라디오 */
+.h-choice { display: inline-flex; align-items: center; gap: var(--space-4); font-size: var(--text-body-size); cursor: pointer; min-height: var(--size-touch-target); }
+.h-choice[data-disabled] { color: var(--color-text-tertiary); cursor: not-allowed; }
+/* 설명이 있는 줄도 이름 줄이 44px 줄 가운데에 오게(설명 없는 줄과 같은 간격) */
+.h-choice[data-described] { align-items: flex-start; padding: calc((var(--size-touch-target) - 1em * var(--text-body-lh)) / 2) 0; }
+.h-choice[data-described] .h-check, .h-choice[data-described] .h-radio { margin-top: calc((1em * var(--text-body-lh) - 22px) / 2); }
+.h-choice-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.h-choice-label { color: inherit; line-height: var(--text-body-lh); }
+.h-choice-desc { font-size: var(--text-caption-size); line-height: var(--text-caption-lh); color: var(--color-text-secondary); }
+.h-choice[data-disabled] .h-choice-desc { color: var(--color-text-tertiary); }
+.h-check, .h-radio {
+  appearance: none; padding: 0; margin: 0; flex: none;
+  width: 22px; height: 22px; display: grid; place-items: center;
+  background: var(--color-surface); border: var(--border-width-thick) solid var(--color-border-selection);
+  color: var(--color-text-on-accent); cursor: pointer;
+  transition: background-color var(--duration-fast), border-color var(--duration-fast);
+}
+.h-check { border-radius: 7px; }
+.h-radio { border-radius: var(--radius-full); }
+.h-check[data-checked], .h-check[data-indeterminate] { background: var(--color-accent); border-color: var(--color-accent); }
+.h-radio[data-checked] { border-color: var(--color-accent); border-width: 7px; background: var(--color-text-on-accent); }
+[data-theme='dark'] .h-radio[data-checked] { background: var(--color-text-on-accent); }
+.h-check[data-disabled], .h-radio[data-disabled] { background: var(--color-surface-secondary); border-color: var(--color-border-strong); cursor: not-allowed; }
+.h-check[data-disabled][data-checked], .h-check[data-disabled][data-indeterminate] { background: var(--color-border-strong); border-color: var(--color-border-strong); color: var(--color-text-secondary); }
+.h-radio[data-disabled][data-checked] { border-color: var(--color-border-strong); background: var(--color-surface); }
+.h-check svg { width: 14px; height: 14px; }
+.h-check-ind { display: inline-flex; }
+
+/* CheckboxGroup */
+.h-choice-group { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.h-choice-group > .h-field-desc { margin-top: calc(var(--space-1) * -1); }
+.h-choice-group-label { font-size: var(--text-callout-size); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); }
+.h-choice-group-items { display: flex; flex-direction: column; }
+.h-choice-group[data-orientation='horizontal'] .h-choice-group-items { flex-direction: row; flex-wrap: wrap; column-gap: var(--space-7); }
+.h-choice-group-items > .h-choice:has([data-parent]) { border-bottom: var(--border-width-thin) solid var(--color-border); }
+.h-choice-group-items > .h-choice:has([data-parent]) ~ .h-choice { padding-left: var(--space-7); }

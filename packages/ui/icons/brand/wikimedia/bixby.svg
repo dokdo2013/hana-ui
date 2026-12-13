@@ -1,0 +1,528 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="600"
+   height="250"
+   version="1.1"
+   id="svg6"
+   sodipodi:docname="Bixby_logo_2019.svg"
+   inkscape:version="1.4.2 (f4327f4, 2025-05-13)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview6"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="1.0204167"
+     inkscape:cx="131.31891"
+     inkscape:cy="102.89914"
+     inkscape:window-width="2560"
+     inkscape:window-height="1504"
+     inkscape:window-x="-12"
+     inkscape:window-y="-12"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg6" />
+  <defs
+     id="defs2">
+    <linearGradient
+       id="a">
+      <stop
+         stop-color="#4f84ff"
+         offset="0"
+         id="stop1" />
+      <stop
+         stop-color="#24cad7"
+         offset="1"
+         id="stop2" />
+    </linearGradient>
+    <linearGradient
+       id="c"
+       x1="-104.32"
+       x2="-63.351002"
+       y1="-59.904999"
+       y2="-50.187"
+       gradientTransform="matrix(2.4336,0,0,2.4336,282.97,262.41)"
+       gradientUnits="userSpaceOnUse"
+       xlink:href="#a" />
+    <linearGradient
+       id="b"
+       x1="-104.32"
+       x2="-63.351002"
+       y1="-59.904999"
+       y2="-50.187"
+       gradientTransform="matrix(0,2.4336,2.4336,0,263.33,282.02)"
+       gradientUnits="userSpaceOnUse"
+       xlink:href="#a" />
+    <linearGradient
+       id="bixby_paint0_linear_0_22782"
+       x1="-20.3116"
+       y1="108.822"
+       x2="106.738"
+       y2="233.543"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         stop-color="#1C3FF7"
+         data-darkreader-inline-stopcolor=""
+         style="--darkreader-inline-stopcolor: var(--darkreader-background-1c3ff7, #163cff);"
+         id="stop7" />
+      <stop
+         offset="1"
+         stop-color="#AB20E4"
+         data-darkreader-inline-stopcolor=""
+         style="--darkreader-inline-stopcolor: var(--darkreader-background-ab20e4, #c02afe);"
+         id="stop8" />
+    </linearGradient>
+    <radialGradient
+       id="bixby_paint1_radial_0_22782"
+       cx="0"
+       cy="0"
+       r="1"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(112.50013,120.0001,-120.0001,112.50013,11,4.5)">
+      <stop
+         stop-color="#43D1FF"
+         stop-opacity="0.9"
+         data-darkreader-inline-stopcolor=""
+         style="--darkreader-inline-stopcolor: var(--darkreader-background-43d1ff, #0db4ea);"
+         id="stop9" />
+      <stop
+         offset="0.555038"
+         stop-color="#0ADAF6"
+         stop-opacity="0.2"
+         data-darkreader-inline-stopcolor=""
+         style="--darkreader-inline-stopcolor: var(--darkreader-background-0adaf6, #16f8ff);"
+         id="stop10" />
+      <stop
+         offset="1"
+         stop-color="#4FC0FF"
+         stop-opacity="0.01"
+         data-darkreader-inline-stopcolor=""
+         style="--darkreader-inline-stopcolor: var(--darkreader-background-4fc0ff, #0d95e1);"
+         id="stop11" />
+    </radialGradient>
+    <linearGradient
+       id="bixby_paint2_linear_0_22782"
+       x1="109.399"
+       y1="88.822601"
+       x2="86.978104"
+       y2="72.486099"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         stop-color="#F8F8FF"
+         stop-opacity="0.8"
+         data-darkreader-inline-stopcolor=""
+         style="--darkreader-inline-stopcolor: var(--darkreader-background-f8f8ff, #303334);"
+         id="stop12" />
+      <stop
+         offset="1"
+         stop-color="white"
+         data-darkreader-inline-stopcolor=""
+         style="--darkreader-inline-stopcolor: var(--darkreader-background-ffffff, #2d3031);"
+         id="stop13" />
+    </linearGradient>
+    <radialGradient
+       id="bixby_paint3_radial_0_22782"
+       cx="0"
+       cy="0"
+       r="1"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(-113.03251,-115.96226,125.7971,-122.61888,100.351,101.027)">
+      <stop
+         stop-color="#F8F8FF"
+         stop-opacity="0.8"
+         data-darkreader-inline-stopcolor=""
+         style="--darkreader-inline-stopcolor: var(--darkreader-background-f8f8ff, #303334);"
+         id="stop14" />
+      <stop
+         offset="1"
+         stop-color="white"
+         stop-opacity="0.2"
+         data-darkreader-inline-stopcolor=""
+         style="--darkreader-inline-stopcolor: var(--darkreader-background-ffffff, #2d3031);"
+         id="stop15" />
+    </radialGradient>
+    <filter
+       id="bixby_filter0_d_0_22782"
+       x="67.504898"
+       y="69.505096"
+       width="40.693401"
+       height="40.693401"
+       filterUnits="userSpaceOnUse"
+       color-interpolation-filters="sRGB">
+      <feFlood
+         flood-opacity="0"
+         result="BackgroundImageFix"
+         id="feFlood5" />
+      <feColorMatrix
+         in="SourceAlpha"
+         type="matrix"
+         values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"
+         result="hardAlpha"
+         id="feColorMatrix5" />
+      <feOffset
+         dy="2"
+         id="feOffset5" />
+      <feGaussianBlur
+         stdDeviation="1"
+         id="feGaussianBlur5" />
+      <feColorMatrix
+         type="matrix"
+         values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0"
+         id="feColorMatrix6" />
+      <feBlend
+         mode="normal"
+         in2="BackgroundImageFix"
+         result="effect1_dropShadow_0_22782"
+         id="feBlend6" />
+      <feBlend
+         mode="normal"
+         in="SourceGraphic"
+         in2="effect1_dropShadow_0_22782"
+         result="shape"
+         id="feBlend7" />
+    </filter>
+    <filter
+       id="filter91"
+       x="67.504898"
+       y="69.505096"
+       width="40.693401"
+       height="40.693401"
+       filterUnits="userSpaceOnUse"
+       color-interpolation-filters="sRGB">
+      <feFlood
+         flood-opacity="0"
+         result="BackgroundImageFix"
+         id="feFlood89" />
+      <feColorMatrix
+         in="SourceAlpha"
+         type="matrix"
+         values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"
+         result="hardAlpha"
+         id="feColorMatrix89" />
+      <feOffset
+         dy="2"
+         id="feOffset89" />
+      <feGaussianBlur
+         stdDeviation="1"
+         id="feGaussianBlur89" />
+      <feColorMatrix
+         type="matrix"
+         values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0"
+         id="feColorMatrix90" />
+      <feBlend
+         mode="normal"
+         in2="BackgroundImageFix"
+         result="effect1_dropShadow_0_22782"
+         id="feBlend90" />
+      <feBlend
+         mode="normal"
+         in="SourceGraphic"
+         in2="effect1_dropShadow_0_22782"
+         result="shape"
+         id="feBlend91" />
+    </filter>
+    <linearGradient
+       id="linearGradient92"
+       x1="-20.3116"
+       y1="108.822"
+       x2="106.738"
+       y2="233.543"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         stop-color="#1C3FF7"
+         data-darkreader-inline-stopcolor=""
+         style="--darkreader-inline-stopcolor: var(--darkreader-background-1c3ff7, #163cff);"
+         id="stop91" />
+      <stop
+         offset="1"
+         stop-color="#AB20E4"
+         data-darkreader-inline-stopcolor=""
+         style="--darkreader-inline-stopcolor: var(--darkreader-background-ab20e4, #c02afe);"
+         id="stop92" />
+    </linearGradient>
+    <radialGradient
+       id="radialGradient95"
+       cx="0"
+       cy="0"
+       r="1"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(112.50013,120.0001,-120.0001,112.50013,11,4.5)">
+      <stop
+         stop-color="#43D1FF"
+         stop-opacity="0.9"
+         data-darkreader-inline-stopcolor=""
+         style="--darkreader-inline-stopcolor: var(--darkreader-background-43d1ff, #0db4ea);"
+         id="stop93" />
+      <stop
+         offset="0.555038"
+         stop-color="#0ADAF6"
+         stop-opacity="0.2"
+         data-darkreader-inline-stopcolor=""
+         style="--darkreader-inline-stopcolor: var(--darkreader-background-0adaf6, #16f8ff);"
+         id="stop94" />
+      <stop
+         offset="1"
+         stop-color="#4FC0FF"
+         stop-opacity="0.01"
+         data-darkreader-inline-stopcolor=""
+         style="--darkreader-inline-stopcolor: var(--darkreader-background-4fc0ff, #0d95e1);"
+         id="stop95" />
+    </radialGradient>
+    <linearGradient
+       id="linearGradient97"
+       x1="109.399"
+       y1="88.822601"
+       x2="86.978104"
+       y2="72.486099"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         stop-color="#F8F8FF"
+         stop-opacity="0.8"
+         data-darkreader-inline-stopcolor=""
+         style="--darkreader-inline-stopcolor: var(--darkreader-background-f8f8ff, #303334);"
+         id="stop96" />
+      <stop
+         offset="1"
+         stop-color="white"
+         data-darkreader-inline-stopcolor=""
+         style="--darkreader-inline-stopcolor: var(--darkreader-background-ffffff, #2d3031);"
+         id="stop97" />
+    </linearGradient>
+    <radialGradient
+       id="radialGradient99"
+       cx="0"
+       cy="0"
+       r="1"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(-113.03251,-115.96226,125.7971,-122.61888,100.351,101.027)">
+      <stop
+         stop-color="#F8F8FF"
+         stop-opacity="0.8"
+         data-darkreader-inline-stopcolor=""
+         style="--darkreader-inline-stopcolor: var(--darkreader-background-f8f8ff, #303334);"
+         id="stop98" />
+      <stop
+         offset="1"
+         stop-color="white"
+         stop-opacity="0.2"
+         data-darkreader-inline-stopcolor=""
+         style="--darkreader-inline-stopcolor: var(--darkreader-background-ffffff, #2d3031);"
+         id="stop99" />
+    </radialGradient>
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#bixby_paint0_linear_0_22782"
+       id="linearGradient123"
+       gradientUnits="userSpaceOnUse"
+       x1="-20.3116"
+       y1="108.822"
+       x2="106.738"
+       y2="233.543" />
+    <radialGradient
+       inkscape:collect="always"
+       xlink:href="#bixby_paint1_radial_0_22782"
+       id="radialGradient124"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(112.50013,120.0001,-120.0001,112.50013,11,4.5)"
+       cx="0"
+       cy="0"
+       r="1" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#bixby_paint2_linear_0_22782"
+       id="linearGradient124"
+       gradientUnits="userSpaceOnUse"
+       x1="109.399"
+       y1="88.822601"
+       x2="86.978104"
+       y2="72.486099" />
+    <radialGradient
+       inkscape:collect="always"
+       xlink:href="#bixby_paint3_radial_0_22782"
+       id="radialGradient125"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(-113.03251,-115.96226,125.7971,-122.61888,100.351,101.027)"
+       cx="0"
+       cy="0"
+       r="1" />
+  </defs>
+  <path
+     d="m 547.24,169.63 -28.303,-65.974 h 17.035 l 19.225,47.212 18.057,-47.212 h 16.743 l -41.079,100.68 h -16.159 z m -58.868,3.0906 a 31.977,31.977 0 0 1 -12.971,-2.5796 24.969,24.969 0 0 1 -9.7343,-7.3008 v 9.7343 h -15.818 v -87.244 h 15.94 v 28.303 a 26.258,26.258 0 0 1 9.491,-7.3008 29.422,29.422 0 0 1 12.801,-2.8473 35.165,35.165 0 0 1 12.606,2.4336 32.391,32.391 0 0 1 10.854,6.7654 33.535,33.535 0 0 1 7.6171,10.854 35.652,35.652 0 0 1 2.8716,14.601 34.557,34.557 0 0 1 -2.9446,14.602 33.389,33.389 0 0 1 -7.7145,10.854 33.024,33.024 0 0 1 -10.805,6.7654 33.462,33.462 0 0 1 -12.192,2.3606 z m -2.7013,-14.602 a 21.391,21.391 0 0 0 8.1282,-1.5332 20.953,20.953 0 0 0 6.6193,-4.2588 19.152,19.152 0 0 0 4.4048,-6.4247 19.639,19.639 0 0 0 1.6062,-7.9091 19.25,19.25 0 0 0 -1.6062,-7.8605 18.739,18.739 0 0 0 -4.4048,-6.3273 21.635,21.635 0 0 0 -6.6193,-4.2101 21.391,21.391 0 0 0 -8.1282,-1.5575 21.294,21.294 0 0 0 -8.1282,1.5575 20.174,20.174 0 0 0 -6.4977,4.2101 19.469,19.469 0 0 0 -4.3074,6.376 19.809,19.809 0 0 0 -1.5332,7.7631 20.126,20.126 0 0 0 1.5332,7.8605 19.882,19.882 0 0 0 4.3074,6.522 19.469,19.469 0 0 0 6.5463,4.3318 21.294,21.294 0 0 0 8.0552,1.4358 z m -86.222,-20.661 -24.993,-33.802 h 19.469 l 15.697,21.902 15.575,-21.902 h 18.86 l -24.798,34.07 26.429,34.898 h -19.469 l -16.865,-22.997 -16.402,22.997 h -19.469 z m -48.599,-50.716 a 9.856,9.856 0 0 1 2.7256,-7.3007 9.7343,9.7343 0 0 1 7.3007,-2.7743 9.7343,9.7343 0 0 1 7.3008,2.7743 10.002,10.002 0 0 1 2.6526,7.3007 9.7343,9.7343 0 0 1 -2.6526,7.3008 9.8803,9.8803 0 0 1 -7.3008,2.7013 9.7343,9.7343 0 0 1 -7.3007,-2.7013 10.026,10.026 0 0 1 -2.7256,-7.3008 z m 2.0199,16.865 h 15.964 v 68.992 h -16.037 z m -67.24,-16.986 h 27.232 q 14.261,0 22.121,6.1326 a 21.464,21.464 0 0 1 7.8361,17.936 18.155,18.155 0 0 1 -9.4423,16.743 21.343,21.343 0 0 1 9.272,7.6658 21.902,21.902 0 0 1 3.2367,12.168 q 0,12.752 -8.3229,19.128 -8.3228,6.376 -22.584,6.3516 h -29.203 z m 16.037,14.602 v 19.469 h 11.194 q 7.6658,0 10.732,-2.8473 a 9.7343,9.7343 0 0 0 3.0663,-7.3008 8.1038,8.1038 0 0 0 -3.188,-7.0817 19.104,19.104 0 0 0 -10.61,-2.2389 z m 0,34.557 v 22.048 h 13.214 a 17.789,17.789 0 0 0 11.024,-2.8716 9.7343,9.7343 0 0 0 3.7234,-8.2012 10.318,10.318 0 0 0 -3.2367,-8.1525 c -2.1659,-1.8739 -6.2543,-2.823 -12.168,-2.823 z"
+     id="path6" />
+  <g
+     id="use15"
+     transform="matrix(1.5625,0,0,1.5625,15.5,13)">
+    <path
+       fill-rule="evenodd"
+       clip-rule="evenodd"
+       d="M 127.132,16 C 113.925,2.7 94.129,0 72,0 49.87,0 30.074,2.7 16.867,16 6.341,26.6 0,43.934 0,72 0,100.066 6.342,117.4 16.869,128.001 30.076,141.299 49.871,144 72,144 c 22.127,0 41.923,-2.701 55.13,-15.999 C 137.658,117.4 144,100.066 144,72 144,43.934 137.659,26.601 127.132,16 Z"
+       fill="url(#bixby_paint0_linear_0_22782)"
+       id="path109"
+       style="fill:url(#linearGradient123)" />
+    <path
+       fill-rule="evenodd"
+       clip-rule="evenodd"
+       d="M 127.132,16 C 113.925,2.7 94.129,0 72,0 49.87,0 30.074,2.7 16.867,16 6.341,26.6 0,43.934 0,72 0,100.066 6.342,117.4 16.869,128.001 30.076,141.299 49.871,144 72,144 c 22.127,0 41.923,-2.701 55.13,-15.999 C 137.658,117.4 144,100.066 144,72 144,43.934 137.659,26.601 127.132,16 Z"
+       fill="url(#bixby_paint1_radial_0_22782)"
+       id="path110"
+       style="fill:url(#radialGradient124)" />
+    <path
+       d="m 100.82,100.821 c -3.3249,3.325 -7.9115,5.377 -12.9683,5.377 -10.1365,0 -18.3467,-8.2097 -18.3467,-18.3463 V 31 H 34.8222 C 32.7113,31 31,32.7113 31,34.8222 V 74 c 0,0.5733 0.0229,1.1467 0.0459,1.72 C 31.9517,98.6648 50.8258,117 74,117 c 11.8794,0 22.6237,-4.816 30.41,-12.59 z"
+       fill="url(#bixby_paint2_linear_0_22782)"
+       id="path111"
+       style="fill:url(#linearGradient124)" />
+    <path
+       d="m 87.8515,69.5051 c 10.1366,0 18.3465,8.2101 18.3465,18.3466 0,5.0683 -2.052,9.655 -5.378,12.9693 l 3.589,3.589 C 112.195,96.6237 117,85.8795 117,74 117,50.8259 98.6761,31.9517 75.7198,31.0459 75.1465,31.0229 74.5731,31 73.9998,31 h -4.4949 v 38.5051 z"
+       fill="url(#bixby_paint3_radial_0_22782)"
+       id="path112"
+       style="fill:url(#radialGradient125)" />
+    <g
+       filter="url(#bixby_filter0_d_0_22782)"
+       id="g113">
+      <path
+         d="m 87.8517,106.198 c 10.1325,0 18.3463,-8.2135 18.3463,-18.3464 0,-10.133 -8.2137,-18.3465 -18.3463,-18.3465 H 69.5049 v 18.3465 c 0,10.1324 8.2141,18.3464 18.3468,18.3464 z"
+         fill="#000000"
+         fill-opacity="0.01"
+         data-darkreader-inline-fill=""
+         id="path113" />
+    </g>
+    <defs
+       id="defs123">
+      <filter
+         id="filter115"
+         x="67.504898"
+         y="69.505096"
+         width="40.693401"
+         height="40.693401"
+         filterUnits="userSpaceOnUse"
+         color-interpolation-filters="sRGB">
+        <feFlood
+           flood-opacity="0"
+           result="BackgroundImageFix"
+           id="feFlood113" />
+        <feColorMatrix
+           in="SourceAlpha"
+           type="matrix"
+           values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"
+           result="hardAlpha"
+           id="feColorMatrix113" />
+        <feOffset
+           dy="2"
+           id="feOffset113" />
+        <feGaussianBlur
+           stdDeviation="1"
+           id="feGaussianBlur113" />
+        <feColorMatrix
+           type="matrix"
+           values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0"
+           id="feColorMatrix114" />
+        <feBlend
+           mode="normal"
+           in2="BackgroundImageFix"
+           result="effect1_dropShadow_0_22782"
+           id="feBlend114" />
+        <feBlend
+           mode="normal"
+           in="SourceGraphic"
+           in2="effect1_dropShadow_0_22782"
+           result="shape"
+           id="feBlend115" />
+      </filter>
+      <linearGradient
+         id="linearGradient116"
+         x1="-20.3116"
+         y1="108.822"
+         x2="106.738"
+         y2="233.543"
+         gradientUnits="userSpaceOnUse">
+        <stop
+           stop-color="#1C3FF7"
+           data-darkreader-inline-stopcolor=""
+           style="--darkreader-inline-stopcolor: var(--darkreader-background-1c3ff7, #163cff);"
+           id="stop115" />
+        <stop
+           offset="1"
+           stop-color="#AB20E4"
+           data-darkreader-inline-stopcolor=""
+           style="--darkreader-inline-stopcolor: var(--darkreader-background-ab20e4, #c02afe);"
+           id="stop116" />
+      </linearGradient>
+      <radialGradient
+         id="radialGradient119"
+         cx="0"
+         cy="0"
+         r="1"
+         gradientUnits="userSpaceOnUse"
+         gradientTransform="matrix(112.50013,120.0001,-120.0001,112.50013,11,4.5)">
+        <stop
+           stop-color="#43D1FF"
+           stop-opacity="0.9"
+           data-darkreader-inline-stopcolor=""
+           style="--darkreader-inline-stopcolor: var(--darkreader-background-43d1ff, #0db4ea);"
+           id="stop117" />
+        <stop
+           offset="0.555038"
+           stop-color="#0ADAF6"
+           stop-opacity="0.2"
+           data-darkreader-inline-stopcolor=""
+           style="--darkreader-inline-stopcolor: var(--darkreader-background-0adaf6, #16f8ff);"
+           id="stop118" />
+        <stop
+           offset="1"
+           stop-color="#4FC0FF"
+           stop-opacity="0.01"
+           data-darkreader-inline-stopcolor=""
+           style="--darkreader-inline-stopcolor: var(--darkreader-background-4fc0ff, #0d95e1);"
+           id="stop119" />
+      </radialGradient>
+      <linearGradient
+         id="linearGradient121"
+         x1="109.399"
+         y1="88.822601"
+         x2="86.978104"
+         y2="72.486099"
+         gradientUnits="userSpaceOnUse">
+        <stop
+           stop-color="#F8F8FF"
+           stop-opacity="0.8"
+           data-darkreader-inline-stopcolor=""
+           style="--darkreader-inline-stopcolor: var(--darkreader-background-f8f8ff, #303334);"
+           id="stop120" />
+        <stop
+           offset="1"
+           stop-color="white"
+           data-darkreader-inline-stopcolor=""
+           style="--darkreader-inline-stopcolor: var(--darkreader-background-ffffff, #2d3031);"
+           id="stop121" />
+      </linearGradient>
+      <radialGradient
+         id="radialGradient123"
+         cx="0"
+         cy="0"
+         r="1"
+         gradientUnits="userSpaceOnUse"
+         gradientTransform="matrix(-113.03251,-115.96226,125.7971,-122.61888,100.351,101.027)">
+        <stop
+           stop-color="#F8F8FF"
+           stop-opacity="0.8"
+           data-darkreader-inline-stopcolor=""
+           style="--darkreader-inline-stopcolor: var(--darkreader-background-f8f8ff, #303334);"
+           id="stop122" />
+        <stop
+           offset="1"
+           stop-color="white"
+           stop-opacity="0.2"
+           data-darkreader-inline-stopcolor=""
+           style="--darkreader-inline-stopcolor: var(--darkreader-background-ffffff, #2d3031);"
+           id="stop123" />
+      </radialGradient>
+    </defs>
+  </g>
+</svg>

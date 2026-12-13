@@ -1,0 +1,49 @@
+/* 미디어 카드 */
+.h-mcard {
+  --h-mcard-media-width: 168px;
+  position: relative; display: grid; min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'media media' 'body action';
+  column-gap: var(--space-3); color: var(--color-text-primary);
+  transition: opacity var(--duration-base) var(--easing-standard), transform var(--duration-fast) var(--easing-standard);
+}
+.h-mcard[data-layout='horizontal'] {
+  grid-template-columns: var(--h-mcard-media-width) minmax(0, 1fr) auto; grid-template-areas: 'media body action';
+  column-gap: var(--space-5); align-items: start;
+}
+.h-mcard-media { grid-area: media; min-width: 0; }
+.h-mcard[data-layout='vertical'] .h-mcard-media { margin-bottom: var(--space-5); }
+.h-mcard-media-skeleton { width: 100%; height: auto; border-radius: var(--radius-md); }
+.h-mcard-body { grid-area: body; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.h-mcard[data-skeleton] .h-mcard-body { gap: var(--space-4); padding-top: var(--space-1); }
+.h-mcard-title {
+  margin: 0; font-size: var(--text-label-size); line-height: var(--text-label-lh);
+  font-weight: var(--font-weight-semibold); letter-spacing: var(--text-label-ls); color: var(--color-text-primary);
+}
+.h-mcard[data-layout='horizontal'] .h-mcard-title { font-size: var(--text-callout-size); line-height: var(--text-callout-lh); }
+.h-mcard-hit {
+  display: block; width: 100%; padding: 0; margin: 0; border: 0; background: none;
+  font: inherit; color: inherit; text-align: start; text-decoration: none; cursor: inherit; outline: none;
+}
+.h-mcard[data-interactive] { cursor: pointer; }
+.h-mcard[data-interactive] .h-mcard-hit::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius-md); }
+.h-mcard-hit:focus-visible::after { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 4px; }
+.h-mcard-title-text { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.h-mcard-description {
+  font-size: var(--text-callout-size); line-height: var(--text-callout-lh); color: var(--color-text-secondary);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.h-mcard-meta {
+  display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-4); row-gap: var(--space-2);
+  font-size: var(--text-caption-size); line-height: var(--text-caption-lh); color: var(--color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+.h-mcard-meta-item { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.h-mcard-action { grid-area: action; position: relative; z-index: 2; margin-top: calc(var(--space-2) * -1); margin-right: calc(var(--space-3) * -1); }
+.h-mcard[data-interactive]:hover .h-media-img { transform: scale(1.03); }
+.h-mcard[data-interactive]:active { transform: scale(0.985); }
+.h-mcard[data-dimmed] { opacity: 0.5; }
+@media (prefers-reduced-motion: reduce) {
+  .h-mcard { transition: none; }
+  .h-mcard[data-interactive]:hover .h-media-img { transform: none; }
+  .h-mcard[data-interactive]:active { transform: none; }
+}

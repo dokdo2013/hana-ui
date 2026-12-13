@@ -1,0 +1,827 @@
+{
+  "$description": "Hana UI icons. Hana name (kebab-case) → Phosphor source icon. aliases: names used by lucide-react, Material Icons and Phosphor for search. Weights: regular, bold, fill.",
+  "source": {
+    "package": "@phosphor-icons/core",
+    "version": "2.1.1",
+    "license": "MIT",
+    "url": "https://github.com/phosphor-icons/core"
+  },
+  "icons": {
+    "arrow-left": {
+      "phosphor": "arrow-left",
+      "aliases": ["ArrowLeft", "ArrowBack"]
+    },
+    "arrow-right": {
+      "phosphor": "arrow-right",
+      "aliases": ["ArrowRight", "ArrowForward"]
+    },
+    "arrow-up": {
+      "phosphor": "arrow-up",
+      "aliases": ["ArrowUp", "ArrowUpward"]
+    },
+    "arrow-down": {
+      "phosphor": "arrow-down",
+      "aliases": ["ArrowDown", "ArrowDownward"]
+    },
+    "arrow-up-left": {
+      "phosphor": "arrow-up-left",
+      "aliases": ["NorthWest"]
+    },
+    "arrow-up-right": {
+      "phosphor": "arrow-up-right",
+      "aliases": []
+    },
+    "chevron-left": {
+      "phosphor": "caret-left",
+      "aliases": ["ChevronLeft", "KeyboardArrowLeft", "CaretLeft"]
+    },
+    "chevron-right": {
+      "phosphor": "caret-right",
+      "aliases": ["ChevronRight", "KeyboardArrowRight", "CaretRight"]
+    },
+    "chevron-up": {
+      "phosphor": "caret-up",
+      "aliases": ["ChevronUp", "ExpandLess", "CaretUp"]
+    },
+    "chevron-down": {
+      "phosphor": "caret-down",
+      "aliases": ["ChevronDown", "ExpandMore", "KeyboardArrowDown", "CaretDown"]
+    },
+    "chevron-up-down": {
+      "phosphor": "caret-up-down",
+      "aliases": ["ChevronsUpDown", "CaretUpDown"]
+    },
+    "external-link": {
+      "phosphor": "arrow-square-out",
+      "aliases": ["ExternalLink", "OpenInNew", "ArrowSquareOut"]
+    },
+    "expand": {
+      "phosphor": "arrows-out-simple",
+      "aliases": ["OpenInFull", "Fullscreen", "Maximize"]
+    },
+    "collapse": {
+      "phosphor": "arrows-in-simple",
+      "aliases": ["FullscreenExit", "Minimize"]
+    },
+    "reply": {
+      "phosphor": "arrow-bend-up-left",
+      "aliases": ["Reply"]
+    },
+    "forward": {
+      "phosphor": "arrow-bend-up-right",
+      "aliases": ["Forward"]
+    },
+    "undo": {
+      "phosphor": "arrow-u-up-left",
+      "aliases": ["Undo", "Undo2"]
+    },
+    "redo": {
+      "phosphor": "arrow-u-up-right",
+      "aliases": ["Redo"]
+    },
+    "refresh": {
+      "phosphor": "arrow-clockwise",
+      "aliases": ["RefreshCw", "Refresh", "ArrowClockwise"]
+    },
+    "reset": {
+      "phosphor": "arrow-counter-clockwise",
+      "aliases": ["RotateCcw", "Replay", "RestartAlt", "Restore", "ArchiveRestore", "ArrowCounterClockwise"]
+    },
+    "repeat": {
+      "phosphor": "repeat",
+      "aliases": ["Repeat2"]
+    },
+    "branch": {
+      "phosphor": "git-branch",
+      "aliases": ["GitBranch", "CallSplit", "AltRoute"]
+    },
+    "drag-handle": {
+      "phosphor": "dots-six-vertical",
+      "aliases": ["DragIndicator", "GripVertical"]
+    },
+    "add": {
+      "phosphor": "plus",
+      "aliases": ["Plus", "Add"]
+    },
+    "remove": {
+      "phosphor": "minus",
+      "aliases": ["Minus", "MinusIcon", "Remove"]
+    },
+    "close": {
+      "phosphor": "x",
+      "aliases": ["X", "Close", "XIcon"]
+    },
+    "check": {
+      "phosphor": "check",
+      "aliases": ["Check", "Done", "CheckIcon"]
+    },
+    "check-double": {
+      "phosphor": "checks",
+      "aliases": ["CheckCheck", "DoneAll"]
+    },
+    "search": {
+      "phosphor": "magnifying-glass",
+      "aliases": ["Search", "SearchIcon", "MagnifyingGlass"]
+    },
+    "edit": {
+      "phosphor": "pencil-simple",
+      "aliases": ["Pencil", "Edit", "PencilSimple"]
+    },
+    "compose": {
+      "phosphor": "note-pencil",
+      "aliases": ["SquarePen", "EditNote"]
+    },
+    "delete": {
+      "phosphor": "trash",
+      "aliases": ["Trash", "Trash2", "Delete"]
+    },
+    "delete-sweep": {
+      "phosphor": "broom",
+      "aliases": ["DeleteSweep", "Clear"]
+    },
+    "copy": {
+      "phosphor": "copy",
+      "aliases": ["Copy", "ContentCopy"]
+    },
+    "cut": {
+      "phosphor": "scissors",
+      "aliases": ["Scissors", "ContentCut"]
+    },
+    "paste": {
+      "phosphor": "clipboard",
+      "aliases": ["ContentPaste", "Clipboard"]
+    },
+    "clipboard-check": {
+      "phosphor": "clipboard-text",
+      "aliases": ["ClipboardCheck", "FactCheck"]
+    },
+    "save": {
+      "phosphor": "floppy-disk",
+      "aliases": ["Save"]
+    },
+    "download": {
+      "phosphor": "download-simple",
+      "aliases": ["Download", "DownloadSimple"]
+    },
+    "upload": {
+      "phosphor": "upload-simple",
+      "aliases": ["Upload", "UploadSimple"]
+    },
+    "share": {
+      "phosphor": "share-network",
+      "aliases": ["Share2", "ShareNetwork"]
+    },
+    "send": {
+      "phosphor": "paper-plane-right",
+      "aliases": ["Send"]
+    },
+    "attach": {
+      "phosphor": "paperclip",
+      "aliases": ["Paperclip", "AttachFile"]
+    },
+    "link": {
+      "phosphor": "link",
+      "aliases": ["Link", "Link2"]
+    },
+    "more-horizontal": {
+      "phosphor": "dots-three",
+      "aliases": ["Ellipsis", "MoreHoriz", "DotsThree"]
+    },
+    "more-vertical": {
+      "phosphor": "dots-three-vertical",
+      "aliases": ["EllipsisVertical", "MoreVert"]
+    },
+    "menu": {
+      "phosphor": "list",
+      "aliases": ["Menu", "List"]
+    },
+    "menu-open": {
+      "phosphor": "sidebar-simple",
+      "aliases": ["MenuOpen", "PanelLeft", "PanelLeftIcon", "PanelLeftOpen", "PanelLeftClose", "ViewSidebar"]
+    },
+    "filter": {
+      "phosphor": "funnel",
+      "aliases": ["Filter", "FilterAlt"]
+    },
+    "sliders": {
+      "phosphor": "sliders",
+      "aliases": ["Sliders", "Tune"]
+    },
+    "sliders-horizontal": {
+      "phosphor": "sliders-horizontal",
+      "aliases": ["SlidersHorizontal", "Settings2"]
+    },
+    "log-in": {
+      "phosphor": "sign-in",
+      "aliases": ["LogIn", "Login"]
+    },
+    "log-out": {
+      "phosphor": "sign-out",
+      "aliases": ["LogOut", "Logout"]
+    },
+    "archive": {
+      "phosphor": "archive",
+      "aliases": ["Archive"]
+    },
+    "play": {
+      "phosphor": "play",
+      "aliases": ["Play", "PlayArrow"]
+    },
+    "pause": {
+      "phosphor": "pause",
+      "aliases": ["Pause"]
+    },
+    "stop": {
+      "phosphor": "stop",
+      "aliases": ["Stop", "Square"]
+    },
+    "play-circle": {
+      "phosphor": "play-circle",
+      "aliases": ["PlayCircleOutline"]
+    },
+    "stop-circle": {
+      "phosphor": "stop-circle",
+      "aliases": ["StopCircle"]
+    },
+    "fast-forward": {
+      "phosphor": "fast-forward",
+      "aliases": ["FastForward"]
+    },
+    "rewind": {
+      "phosphor": "rewind",
+      "aliases": ["Rewind", "FastRewind"]
+    },
+    "star": {
+      "phosphor": "star",
+      "aliases": ["Star", "StarBorder"]
+    },
+    "heart": {
+      "phosphor": "heart",
+      "aliases": ["Favorite", "FavoriteBorder", "Heart"]
+    },
+    "eye": {
+      "phosphor": "eye",
+      "aliases": ["Eye", "Visibility"]
+    },
+    "eye-off": {
+      "phosphor": "eye-slash",
+      "aliases": ["EyeOff", "VisibilityOff"]
+    },
+    "lock": {
+      "phosphor": "lock",
+      "aliases": ["Lock"]
+    },
+    "unlock": {
+      "phosphor": "lock-open",
+      "aliases": ["Unlock", "LockOpen"]
+    },
+    "key": {
+      "phosphor": "key",
+      "aliases": ["Key", "KeyRound"]
+    },
+    "power": {
+      "phosphor": "power",
+      "aliases": ["Power"]
+    },
+    "info": {
+      "phosphor": "info",
+      "aliases": ["Info", "InfoIcon"]
+    },
+    "help": {
+      "phosphor": "question",
+      "aliases": ["QuestionMark", "HelpCircle", "Help"]
+    },
+    "warning": {
+      "phosphor": "warning",
+      "aliases": ["TriangleAlert", "AlertTriangle", "Warning"]
+    },
+    "warning-circle": {
+      "phosphor": "warning-circle",
+      "aliases": ["AlertCircle", "CircleAlert", "ErrorOutline", "Error"]
+    },
+    "warning-octagon": {
+      "phosphor": "warning-octagon",
+      "aliases": ["OctagonX", "OctagonXIcon", "Report"]
+    },
+    "check-circle": {
+      "phosphor": "check-circle",
+      "aliases": ["CheckCircle", "CheckCircle2", "CircleCheck", "CircleCheckIcon", "TaskAlt"]
+    },
+    "x-circle": {
+      "phosphor": "x-circle",
+      "aliases": ["CircleX", "Cancel", "XCircle"]
+    },
+    "minus-circle": {
+      "phosphor": "minus-circle",
+      "aliases": ["RemoveCircleOutline"]
+    },
+    "plus-circle": {
+      "phosphor": "plus-circle",
+      "aliases": ["AddCircle"]
+    },
+    "circle": {
+      "phosphor": "circle",
+      "aliases": ["Circle", "CircleIcon", "RadioButtonUnchecked"]
+    },
+    "prohibit": {
+      "phosphor": "prohibit",
+      "aliases": ["CircleSlash", "Block", "CircleOff", "Ban"]
+    },
+    "spinner": {
+      "phosphor": "circle-notch",
+      "aliases": ["Loader2", "LoaderCircle", "Loader2Icon", "CircleNotch"]
+    },
+    "shield-check": {
+      "phosphor": "shield-check",
+      "aliases": ["VerifiedUser", "ShieldCheck"]
+    },
+    "shield-warning": {
+      "phosphor": "shield-warning",
+      "aliases": ["ShieldAlert"]
+    },
+    "home": {
+      "phosphor": "house",
+      "aliases": ["Home", "House"]
+    },
+    "settings": {
+      "phosphor": "gear",
+      "aliases": ["Settings", "Gear"]
+    },
+    "bell": {
+      "phosphor": "bell",
+      "aliases": ["Bell", "Notifications"]
+    },
+    "bell-off": {
+      "phosphor": "bell-slash",
+      "aliases": ["BellOff", "NotificationsOff"]
+    },
+    "calendar": {
+      "phosphor": "calendar",
+      "aliases": ["Calendar", "Event", "CalendarMonth"]
+    },
+    "calendar-check": {
+      "phosphor": "calendar-check",
+      "aliases": ["CalendarCheck", "EventAvailable"]
+    },
+    "calendar-plus": {
+      "phosphor": "calendar-plus",
+      "aliases": ["CalendarPlus"]
+    },
+    "calendar-x": {
+      "phosphor": "calendar-x",
+      "aliases": ["CalendarX"]
+    },
+    "clock": {
+      "phosphor": "clock",
+      "aliases": ["Clock", "Schedule"]
+    },
+    "timer": {
+      "phosphor": "timer",
+      "aliases": ["Timer"]
+    },
+    "history": {
+      "phosphor": "clock-counter-clockwise",
+      "aliases": ["History", "HistoryToggleOff"]
+    },
+    "user": {
+      "phosphor": "user",
+      "aliases": ["User", "Person"]
+    },
+    "user-circle": {
+      "phosphor": "user-circle",
+      "aliases": ["AccountCircle", "CircleUser"]
+    },
+    "users": {
+      "phosphor": "users",
+      "aliases": ["Users", "Group"]
+    },
+    "chat": {
+      "phosphor": "chat-circle",
+      "aliases": ["ChatCircle", "MessageCircle", "ChatBubble", "ChatBubbleOutline"]
+    },
+    "chat-square": {
+      "phosphor": "chat",
+      "aliases": ["MessageSquare"]
+    },
+    "chat-dashed": {
+      "phosphor": "chat-circle-dots",
+      "aliases": ["MessageCircleDashed"]
+    },
+    "chats": {
+      "phosphor": "chats",
+      "aliases": ["MessagesSquare", "Forum"]
+    },
+    "chat-text": {
+      "phosphor": "chat-text",
+      "aliases": ["Feedback", "MessageSquareText"]
+    },
+    "file": {
+      "phosphor": "file",
+      "aliases": ["File"]
+    },
+    "file-text": {
+      "phosphor": "file-text",
+      "aliases": ["FileText", "Description"]
+    },
+    "folder": {
+      "phosphor": "folder",
+      "aliases": ["Folder"]
+    },
+    "image": {
+      "phosphor": "image",
+      "aliases": ["Image"]
+    },
+    "images": {
+      "phosphor": "images",
+      "aliases": ["PhotoLibrary", "Images"]
+    },
+    "camera": {
+      "phosphor": "camera",
+      "aliases": ["PhotoCamera", "Camera"]
+    },
+    "video": {
+      "phosphor": "video-camera",
+      "aliases": ["Video", "Videocam"]
+    },
+    "film": {
+      "phosphor": "film-strip",
+      "aliases": ["Film", "Movie"]
+    },
+    "film-slate": {
+      "phosphor": "film-slate",
+      "aliases": ["Clapperboard"]
+    },
+    "monitor-play": {
+      "phosphor": "monitor-play",
+      "aliases": ["OndemandVideo", "SmartDisplay", "Slideshow", "VideoLibrary"]
+    },
+    "tv": {
+      "phosphor": "television-simple",
+      "aliases": ["Tv"]
+    },
+    "monitor": {
+      "phosphor": "monitor",
+      "aliases": ["Monitor"]
+    },
+    "desktop": {
+      "phosphor": "desktop",
+      "aliases": ["Desktop"]
+    },
+    "phone": {
+      "phosphor": "phone",
+      "aliases": ["Call", "Phone"]
+    },
+    "phone-off": {
+      "phosphor": "phone-disconnect",
+      "aliases": ["CallEnd", "PhoneOff"]
+    },
+    "microphone": {
+      "phosphor": "microphone",
+      "aliases": ["Mic", "Microphone"]
+    },
+    "microphone-off": {
+      "phosphor": "microphone-slash",
+      "aliases": ["MicOff"]
+    },
+    "volume": {
+      "phosphor": "speaker-high",
+      "aliases": ["VolumeUp", "Volume2"]
+    },
+    "volume-off": {
+      "phosphor": "speaker-slash",
+      "aliases": ["VolumeOff", "VolumeX"]
+    },
+    "waveform": {
+      "phosphor": "waveform",
+      "aliases": ["GraphicEq", "AudioLines"]
+    },
+    "broadcast": {
+      "phosphor": "broadcast",
+      "aliases": ["Radio", "Podcasts"]
+    },
+    "rss": {
+      "phosphor": "rss",
+      "aliases": ["RssFeed", "Rss"]
+    },
+    "megaphone": {
+      "phosphor": "megaphone",
+      "aliases": ["Campaign", "Megaphone"]
+    },
+    "inbox": {
+      "phosphor": "tray",
+      "aliases": ["Inbox"]
+    },
+    "mail": {
+      "phosphor": "envelope",
+      "aliases": ["Mail", "Email"]
+    },
+    "mail-open": {
+      "phosphor": "envelope-open",
+      "aliases": ["Drafts", "MailOpen"]
+    },
+    "book-open": {
+      "phosphor": "book-open",
+      "aliases": ["BookOpen", "MenuBook"]
+    },
+    "lightbulb": {
+      "phosphor": "lightbulb",
+      "aliases": ["Lightbulb"]
+    },
+    "lightning": {
+      "phosphor": "lightning",
+      "aliases": ["Zap", "Bolt", "Lightning"]
+    },
+    "flame": {
+      "phosphor": "flame",
+      "aliases": ["Flame", "LocalFireDepartment"]
+    },
+    "snowflake": {
+      "phosphor": "snowflake",
+      "aliases": ["Snowflake"]
+    },
+    "wind": {
+      "phosphor": "wind",
+      "aliases": ["Wind"]
+    },
+    "drop": {
+      "phosphor": "drop",
+      "aliases": ["Drop", "Droplet", "WaterDrop"]
+    },
+    "thermometer": {
+      "phosphor": "thermometer",
+      "aliases": ["Thermometer"]
+    },
+    "sun": {
+      "phosphor": "sun",
+      "aliases": ["Sun", "LightMode"]
+    },
+    "moon": {
+      "phosphor": "moon",
+      "aliases": ["Moon", "DarkMode"]
+    },
+    "sparkle": {
+      "phosphor": "sparkle",
+      "aliases": ["Sparkles", "AutoAwesome"]
+    },
+    "robot": {
+      "phosphor": "robot",
+      "aliases": ["Bot", "SmartToy"]
+    },
+    "cpu": {
+      "phosphor": "cpu",
+      "aliases": ["Cpu", "Memory"]
+    },
+    "database": {
+      "phosphor": "database",
+      "aliases": ["Database", "Storage"]
+    },
+    "hard-drive": {
+      "phosphor": "hard-drive",
+      "aliases": ["HardDrive"]
+    },
+    "hard-drives": {
+      "phosphor": "hard-drives",
+      "aliases": ["Dns", "Server"]
+    },
+    "router": {
+      "phosphor": "network",
+      "aliases": ["Router"]
+    },
+    "plug": {
+      "phosphor": "plug",
+      "aliases": ["Plug", "Cable"]
+    },
+    "battery": {
+      "phosphor": "battery-full",
+      "aliases": ["Battery", "BatteryFull"]
+    },
+    "wifi": {
+      "phosphor": "wifi-high",
+      "aliases": ["Wifi"]
+    },
+    "wifi-off": {
+      "phosphor": "wifi-slash",
+      "aliases": ["WifiOff", "WifiSlash"]
+    },
+    "cloud-download": {
+      "phosphor": "cloud-arrow-down",
+      "aliases": ["CloudDownload"]
+    },
+    "cloud-off": {
+      "phosphor": "cloud-slash",
+      "aliases": ["CloudOff"]
+    },
+    "globe": {
+      "phosphor": "globe",
+      "aliases": ["Public", "Globe", "Language"]
+    },
+    "compass": {
+      "phosphor": "compass",
+      "aliases": ["Compass", "Explore"]
+    },
+    "crosshair": {
+      "phosphor": "crosshair",
+      "aliases": ["Crosshair", "MyLocation"]
+    },
+    "map-pin": {
+      "phosphor": "map-pin",
+      "aliases": ["Place", "MapPin", "LocationOn"]
+    },
+    "radar": {
+      "phosphor": "target",
+      "aliases": ["Radar"]
+    },
+    "activity": {
+      "phosphor": "pulse",
+      "aliases": ["Activity"]
+    },
+    "heartbeat": {
+      "phosphor": "heartbeat",
+      "aliases": ["MonitorHeart", "HeartPulse"]
+    },
+    "chart-pie": {
+      "phosphor": "chart-pie-slice",
+      "aliases": ["DataUsage", "PieChart"]
+    },
+    "chart-bar": {
+      "phosphor": "chart-bar",
+      "aliases": ["BarChart", "ChartColumn"]
+    },
+    "chart-line": {
+      "phosphor": "chart-line",
+      "aliases": ["LineChart", "ShowChart", "TrendingUp"]
+    },
+    "grid": {
+      "phosphor": "squares-four",
+      "aliases": ["LayoutGrid", "Grid2x2", "Dashboard", "Apps", "Widgets", "SquaresFour"]
+    },
+    "grid-nine": {
+      "phosphor": "grid-nine",
+      "aliases": ["Grid3x3"]
+    },
+    "list-checks": {
+      "phosphor": "list-checks",
+      "aliases": ["ListChecks", "ListTodo", "Checklist"]
+    },
+    "list-bullets": {
+      "phosphor": "list-bullets",
+      "aliases": ["ViewList", "ListAlt"]
+    },
+    "rows": {
+      "phosphor": "rows",
+      "aliases": ["ViewAgenda", "Rows"]
+    },
+    "crown": {
+      "phosphor": "crown",
+      "aliases": ["Crown", "WorkspacePremium"]
+    },
+    "flask": {
+      "phosphor": "flask",
+      "aliases": ["FlaskConical", "Science"]
+    },
+    "gavel": {
+      "phosphor": "gavel",
+      "aliases": ["Gavel"]
+    },
+    "vote": {
+      "phosphor": "check-square",
+      "aliases": ["Vote", "HowToVote"]
+    },
+    "tag": {
+      "phosphor": "tag",
+      "aliases": ["Sell", "Tag"]
+    },
+    "briefcase": {
+      "phosphor": "briefcase",
+      "aliases": ["Work", "Briefcase"]
+    },
+    "wallet": {
+      "phosphor": "wallet",
+      "aliases": ["AccountBalanceWallet", "Wallet"]
+    },
+    "package": {
+      "phosphor": "package",
+      "aliases": ["Inventory", "Package"]
+    },
+    "puzzle": {
+      "phosphor": "puzzle-piece",
+      "aliases": ["Extension", "Puzzle"]
+    },
+    "wrench": {
+      "phosphor": "wrench",
+      "aliases": ["Build", "Wrench"]
+    },
+    "hand": {
+      "phosphor": "hand",
+      "aliases": ["PanTool", "Hand"]
+    },
+    "hand-tap": {
+      "phosphor": "hand-tap",
+      "aliases": ["TouchApp", "Pointer"]
+    },
+    "keyboard": {
+      "phosphor": "keyboard",
+      "aliases": ["Keyboard"]
+    },
+    "translate": {
+      "phosphor": "translate",
+      "aliases": ["Translate", "Languages"]
+    },
+    "confetti": {
+      "phosphor": "confetti",
+      "aliases": ["Celebration", "PartyPopper"]
+    },
+    "fork-knife": {
+      "phosphor": "fork-knife",
+      "aliases": ["Restaurant", "UtensilsCrossed"]
+    },
+    "picture-in-picture": {
+      "phosphor": "picture-in-picture",
+      "aliases": ["PictureInPictureAlt"]
+    },
+    "system-update": {
+      "phosphor": "arrow-circle-down",
+      "aliases": ["SystemUpdate"]
+    },
+    "car": {
+      "phosphor": "car",
+      "aliases": ["DirectionsCar", "Car"]
+    },
+    "taxi": {
+      "phosphor": "taxi",
+      "aliases": ["LocalTaxi"]
+    },
+    "bus": {
+      "phosphor": "bus",
+      "aliases": ["DirectionsBus", "Bus"]
+    },
+    "train": {
+      "phosphor": "train",
+      "aliases": ["DirectionsTransit", "Train"]
+    },
+    "subway": {
+      "phosphor": "subway",
+      "aliases": ["Subway", "TrainFront"]
+    },
+    "tram": {
+      "phosphor": "tram",
+      "aliases": ["Tram"]
+    },
+    "airplane": {
+      "phosphor": "airplane",
+      "aliases": ["Flight", "Plane", "AirplaneTilt"]
+    },
+    "bicycle": {
+      "phosphor": "bicycle",
+      "aliases": ["DirectionsBike", "Bike"]
+    },
+    "motorcycle": {
+      "phosphor": "motorcycle",
+      "aliases": ["TwoWheeler"]
+    },
+    "boat": {
+      "phosphor": "boat",
+      "aliases": ["DirectionsBoat", "Ship"]
+    },
+    "walk": {
+      "phosphor": "person-simple-walk",
+      "aliases": ["DirectionsWalk", "Footprints"]
+    },
+    "run": {
+      "phosphor": "person-simple-run",
+      "aliases": ["DirectionsRun"]
+    },
+    "ski": {
+      "phosphor": "person-simple-ski",
+      "aliases": ["DownhillSkiing"]
+    },
+    "share-ios": {
+      "phosphor": "export",
+      "aliases": ["IosShare", "ShareIos"]
+    },
+    "sort": {
+      "phosphor": "arrows-down-up",
+      "aliases": ["ArrowUpDown", "SwapVert"]
+    },
+    "calendar-dots": {
+      "phosphor": "calendar-dots",
+      "aliases": ["CalendarDays"]
+    },
+    "note": {
+      "phosphor": "note",
+      "aliases": ["StickyNote", "Note"]
+    },
+    "code": {
+      "phosphor": "code",
+      "aliases": ["Code"]
+    },
+    "terminal": {
+      "phosphor": "terminal-window",
+      "aliases": ["Terminal", "SquareTerminal"]
+    },
+    "image-broken": {
+      "phosphor": "image-broken",
+      "aliases": ["ImageBroken", "ImageOff", "BrokenImage"]
+    }
+  }
+}

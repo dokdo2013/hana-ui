@@ -1,0 +1,58 @@
+/* 화면 틀 */
+.h-shell {
+  --shell-bar-height: 56px; --shell-sidebar-width: 240px;
+  position: relative; display: flex; flex-direction: column; min-height: 100svh; background: var(--color-background); color: var(--color-text-primary);
+}
+.h-shell[data-contained] { min-height: 0; height: 100%; overflow: hidden; }
+
+.h-shell-skip {
+  position: absolute; left: var(--space-4); top: var(--space-4); z-index: calc(var(--z-index-nav) + 1);
+  padding: var(--space-3) var(--space-5); border-radius: var(--radius-sm);
+  background: var(--color-surface-inverse); color: var(--color-text-inverse); font-size: var(--text-label-size); font-weight: var(--font-weight-medium); text-decoration: none;
+  transform: translateY(calc(-100% - var(--space-6))); opacity: 0;
+}
+.h-shell-skip:focus-visible { transform: none; opacity: 1; outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
+
+.h-shell-bar {
+  position: sticky; top: 0; z-index: var(--z-index-nav); flex: none;
+  display: flex; align-items: center; gap: var(--space-4); box-sizing: border-box;
+  height: calc(var(--shell-bar-height) + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) max(var(--space-6), env(safe-area-inset-right, 0px)) 0 max(var(--space-6), env(safe-area-inset-left, 0px));
+  background: var(--color-background); border-bottom: var(--border-width-thin) solid transparent;
+  transition: box-shadow var(--duration-base) var(--easing-standard), background-color var(--duration-base), border-color var(--duration-base);
+}
+.h-shell-bar[data-scrolled] {
+  background: color-mix(in srgb, var(--color-background) 82%, transparent);
+  -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px);
+  border-bottom-color: var(--color-border); box-shadow: var(--shadow-sm);
+}
+.h-shell-bar-start { flex: none; display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.h-shell-bar-center { flex: 1; min-width: 0; display: flex; justify-content: center; }
+.h-shell-bar-center > * { width: 100%; max-width: 560px; }
+.h-shell-bar-end { flex: none; margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
+
+.h-shell-body { flex: 1; display: flex; min-height: 0; }
+.h-shell[data-contained] .h-shell-body { overflow: hidden; }
+.h-shell-sidebar {
+  display: none; flex: none; width: var(--shell-sidebar-width); box-sizing: border-box;
+  position: sticky; top: calc(var(--shell-bar-height) + env(safe-area-inset-top, 0px)); align-self: flex-start;
+  height: calc(100svh - var(--shell-bar-height) - env(safe-area-inset-top, 0px)); overflow-y: auto;
+  border-right: var(--border-width-thin) solid var(--color-border);
+}
+.h-shell[data-contained] .h-shell-sidebar { position: static; height: auto; align-self: stretch; }
+.h-shell-sidebar > .h-sidebar { width: 100%; }
+.h-shell-sidebar[hidden] { display: none !important; }
+/* 폭 기준은 tokens.css의 --breakpoint-* 값과 같다 */
+@media (min-width: 600px) { .h-shell[data-breakpoint='compact'] .h-shell-sidebar { display: block; } }
+@media (min-width: 840px) { .h-shell[data-breakpoint='medium'] .h-shell-sidebar { display: block; } }
+@media (min-width: 1200px) { .h-shell[data-breakpoint='expanded'] .h-shell-sidebar { display: block; } }
+
+.h-shell-main { flex: 1; min-width: 0; outline: none; }
+.h-shell[data-contained] .h-shell-main { overflow-y: auto; overscroll-behavior: contain; }
+.h-shell-content {
+  max-width: var(--shell-max-width); margin: 0 auto; box-sizing: border-box;
+  padding: var(--space-6) max(var(--space-6), env(safe-area-inset-right, 0px)) var(--space-9) max(var(--space-6), env(safe-area-inset-left, 0px));
+}
+.h-shell-bottom { position: sticky; bottom: 0; z-index: var(--z-index-nav); flex: none; }
+.h-shell:not(:has(.h-shell-bottom)) .h-shell-content { padding-bottom: calc(var(--space-9) + env(safe-area-inset-bottom, 0px)); }
+
+@media (prefers-reduced-motion: reduce) { .h-shell-bar { transition: none; } }

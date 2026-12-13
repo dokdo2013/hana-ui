@@ -1,0 +1,46 @@
+/* 미디어 썸네일. 그림 위 겹침(길이·진행)은 미디어 위 토큰(--color-*-on-media)으로 그린다 */
+.h-media {
+  position: relative; display: block; width: 100%; overflow: hidden; isolation: isolate;
+  border-radius: var(--radius-md); background: var(--color-surface-tertiary);
+}
+.h-media-img, .h-media-preview {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform var(--duration-slow) var(--easing-out), opacity var(--duration-base) var(--easing-standard);
+}
+.h-media[data-fit='contain'] .h-media-img, .h-media[data-fit='contain'] .h-media-preview { object-fit: contain; }
+.h-media[data-status='loading'] .h-media-img { opacity: 0; }
+.h-media-preview { opacity: 0; }
+.h-media[data-previewing] .h-media-preview { opacity: 1; }
+.h-media-skeleton { position: absolute; inset: 0; width: 100%; height: 100%; }
+.h-media-fallback {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  color: var(--color-text-tertiary); font-size: var(--text-title-2-size); font-weight: var(--font-weight-semibold);
+}
+.h-media-layer { position: absolute; inset: 0; z-index: 1; }
+.h-media-slot { position: absolute; z-index: 2; display: flex; gap: var(--space-2); max-width: calc(100% - var(--space-6)); }
+.h-media-slot[data-position='top-start'] { top: var(--space-4); left: var(--space-4); }
+.h-media-slot[data-position='top-end'] { top: var(--space-4); right: var(--space-4); }
+.h-media-slot[data-position='bottom-end'] { bottom: var(--space-4); right: var(--space-4); }
+.h-media:has(.h-media-progress) .h-media-slot[data-position='bottom-end'] { bottom: calc(var(--space-4) + 3px); }
+/* 길이 표시: Tag overlay와 같은 꼴. 테마와 관계없이 그림 위에서 읽힌다 */
+.h-media-duration {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 var(--space-3);
+  border-radius: var(--radius-xs); background: var(--color-surface-on-media);
+  color: var(--color-text-on-media); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  font-size: var(--text-caption-2-size); font-weight: var(--font-weight-medium); line-height: 1;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.h-media-progress {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 3px;
+  background: var(--color-border-on-media);
+}
+.h-media-progress-ind { height: 100%; background: var(--color-accent); }
+.h-media[data-selected]::after {
+  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  border-radius: inherit; box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+/* 흐리게: 그림 위에 미디어 덮개를 깔아 밝은·어두운 화면에서 같은 정도로 어두워진다. 모서리 자리는 위에 남는다 */
+.h-media[data-dimmed]::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: var(--color-media-scrim); }
+@media (prefers-reduced-motion: reduce) {
+  .h-media-img, .h-media-preview { transition: none; }
+}

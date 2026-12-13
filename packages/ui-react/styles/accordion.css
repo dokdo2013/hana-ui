@@ -1,0 +1,12 @@
+/* 아코디언 */
+.h-acc-item { border-bottom: var(--border-width-thin) solid var(--color-border); }
+.h-acc-header { margin: 0; font: inherit; }
+.h-acc-trigger { appearance: none; border: 0; background: none; padding: 0; font: inherit; color: var(--color-text-primary); cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 56px; font-size: var(--text-body-lg-size); font-weight: var(--font-weight-medium); text-align: left; }
+.h-acc-title { flex: 1; min-width: 0; }
+.h-acc-trigger svg { flex: none; width: var(--size-icon-sm); height: var(--size-icon-sm); color: var(--color-text-tertiary); transition: rotate var(--duration-base) var(--easing-out); }
+.h-acc-trigger[data-panel-open] svg { rotate: 180deg; }
+.h-acc-trigger[data-disabled] { color: var(--color-text-disabled); cursor: default; }
+.h-acc-panel { overflow: hidden; height: var(--accordion-panel-height); transition: height var(--duration-base) var(--easing-out); color: var(--color-text-secondary); font-size: var(--text-body-size); }
+.h-acc-panel[data-starting-style], .h-acc-panel[data-ending-style] { height: 0; }
+.h-acc-inner { padding-bottom: var(--space-6); }
+@media (prefers-reduced-motion: reduce) { .h-acc-trigger svg, .h-acc-panel { transition: none; } }

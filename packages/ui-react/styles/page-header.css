@@ -1,0 +1,7 @@
+/* 화면 머리 */
+.h-header { display: flex; align-items: center; gap: var(--space-2); min-height: 56px; padding: 0 var(--space-2); }
+.h-header-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h-header[data-variant='large'] { flex-direction: column; align-items: stretch; padding: var(--space-4) var(--space-6) var(--space-5); }
+.h-header[data-variant='large'] .h-header-top { display: flex; justify-content: flex-end; gap: var(--space-1); min-height: 40px; }
+.h-header[data-variant='small'] .h-header-title { text-align: center; font-size: var(--text-headline-size); font-weight: var(--font-weight-semibold); }
+.h-header-side { width: var(--size-control-md); display: flex; justify-content: center; flex: none; }

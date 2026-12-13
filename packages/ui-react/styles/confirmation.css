@@ -1,0 +1,31 @@
+/* 허락 카드 (Confirmation) */
+.h-confirm { min-width: 0; }
+.h-confirm-card {
+  display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6);
+  background: var(--color-surface); border: var(--border-width-thin) solid var(--color-border); border-radius: var(--radius-xl);
+}
+.h-confirm-title { font-size: var(--text-body-lg-size); line-height: var(--text-body-lg-lh); font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
+.h-confirm-desc { font-size: var(--text-body-size); line-height: var(--text-body-lh); color: var(--color-text-secondary); margin-top: calc(var(--space-3) * -1); }
+.h-confirm-content { min-width: 0; }
+.h-confirm-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); padding-top: var(--space-1); }
+.h-confirm-error { font-size: var(--text-callout-size); color: var(--color-danger-text); }
+
+/* 끝난 줄 */
+.h-confirm-line {
+  appearance: none; font: inherit; margin: 0; border: 0; background: transparent; text-align: left;
+  display: flex; align-items: center; gap: var(--space-3); width: 100%; min-width: 0; min-height: var(--size-control-sm);
+  padding: var(--space-1) var(--space-3); margin-left: calc(var(--space-3) * -1); border-radius: var(--radius-sm);
+  font-size: var(--text-body-size); color: var(--color-text-secondary);
+}
+.h-confirm-line[data-expandable] { cursor: pointer; }
+.h-confirm-line[data-expandable]:hover { background: var(--color-state-hover); }
+.h-confirm-line:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: -2px; }
+.h-confirm-state-icon { display: inline-flex; flex: none; }
+.h-confirm-state-icon svg { width: 14px; height: 14px; }
+.h-confirm[data-state='approved'] .h-confirm-state-icon { color: var(--color-success-text); }
+.h-confirm[data-state='rejected'] .h-confirm-state-icon { color: var(--color-danger-text); }
+.h-confirm[data-state='expired'] .h-confirm-state-icon { color: var(--color-text-tertiary); }
+.h-confirm-line-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-primary); }
+.h-confirm-state { flex: none; color: var(--color-text-tertiary); }
+.h-confirm-detail { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-3) 0 var(--space-4) calc(14px + var(--space-3)); }
+.h-confirm-result { font-size: var(--text-body-size); color: var(--color-text-secondary); }

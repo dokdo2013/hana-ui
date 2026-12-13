@@ -1,0 +1,95 @@
+{
+  "font": {
+    "$type": "fontFamily",
+    "sans": { "$value": ["Geist", "Pretendard", "-apple-system", "system-ui", "sans-serif"] },
+    "mono": { "$value": ["Geist Mono", "ui-monospace", "SF Mono", "monospace"] }
+  },
+  "font-size": {
+    "11": { "$value": { "value": 11, "unit": "px" } },
+    "12": { "$value": { "value": 12, "unit": "px" } },
+    "13": { "$value": { "value": 13, "unit": "px" } },
+    "14": { "$value": { "value": 14, "unit": "px" } },
+    "15": { "$value": { "value": 15, "unit": "px" } },
+    "17": { "$value": { "value": 17, "unit": "px" } },
+    "20": { "$value": { "value": 20, "unit": "px" } },
+    "24": { "$value": { "value": 24, "unit": "px" } },
+    "28": { "$value": { "value": 28, "unit": "px" } },
+    "34": { "$value": { "value": 34, "unit": "px" } },
+    "$type": "dimension"
+  },
+  "font-weight": {
+    "$type": "fontWeight",
+    "regular": { "$value": 400 },
+    "medium": { "$value": 500 },
+    "semibold": { "$value": 600 }
+  },
+  "text": {
+    "$description": "Type scale: size, line height (multiplier), letter spacing, weight.",
+    "display": {
+      "size": { "$type": "dimension", "$value": "{font-size.34}" },
+      "lh": { "$type": "number", "$value": 1.2 },
+      "ls": { "$type": "dimension", "$value": { "value": -0.025, "unit": "em" } },
+      "weight": { "$type": "fontWeight", "$value": 600 }
+    },
+    "title-1": {
+      "size": { "$type": "dimension", "$value": "{font-size.28}" },
+      "lh": { "$type": "number", "$value": 1.25 },
+      "ls": { "$type": "dimension", "$value": { "value": -0.02, "unit": "em" } },
+      "weight": { "$type": "fontWeight", "$value": 600 }
+    },
+    "title-2": {
+      "size": { "$type": "dimension", "$value": "{font-size.24}" },
+      "lh": { "$type": "number", "$value": 1.3 },
+      "ls": { "$type": "dimension", "$value": { "value": -0.02, "unit": "em" } },
+      "weight": { "$type": "fontWeight", "$value": 600 }
+    },
+    "title-3": {
+      "size": { "$type": "dimension", "$value": "{font-size.20}" },
+      "lh": { "$type": "number", "$value": 1.35 },
+      "ls": { "$type": "dimension", "$value": { "value": -0.01, "unit": "em" } },
+      "weight": { "$type": "fontWeight", "$value": 600 }
+    },
+    "headline": {
+      "size": { "$type": "dimension", "$value": "{font-size.17}" },
+      "lh": { "$type": "number", "$value": 1.4 },
+      "ls": { "$type": "dimension", "$value": { "value": -0.01, "unit": "em" } },
+      "weight": { "$type": "fontWeight", "$value": 600 }
+    },
+    "body-lg": {
+      "size": { "$type": "dimension", "$value": "{font-size.15}" },
+      "lh": { "$type": "number", "$value": 1.6 },
+      "ls": { "$type": "dimension", "$value": { "value": -0.005, "unit": "em" } },
+      "weight": { "$type": "fontWeight", "$value": 400 }
+    },
+    "body": {
+      "size": { "$type": "dimension", "$value": "{font-size.14}" },
+      "lh": { "$type": "number", "$value": 1.55 },
+      "ls": { "$type": "dimension", "$value": { "value": -0.005, "unit": "em" } },
+      "weight": { "$type": "fontWeight", "$value": 400 }
+    },
+    "label": {
+      "size": { "$type": "dimension", "$value": "{font-size.14}" },
+      "lh": { "$type": "number", "$value": 1.4 },
+      "ls": { "$type": "dimension", "$value": { "value": -0.005, "unit": "em" } },
+      "weight": { "$type": "fontWeight", "$value": 500 }
+    },
+    "callout": {
+      "size": { "$type": "dimension", "$value": "{font-size.13}" },
+      "lh": { "$type": "number", "$value": 1.5 },
+      "ls": { "$type": "dimension", "$value": { "value": 0, "unit": "em" } },
+      "weight": { "$type": "fontWeight", "$value": 400 }
+    },
+    "caption": {
+      "size": { "$type": "dimension", "$value": "{font-size.12}" },
+      "lh": { "$type": "number", "$value": 1.45 },
+      "ls": { "$type": "dimension", "$value": { "value": 0, "unit": "em" } },
+      "weight": { "$type": "fontWeight", "$value": 400 }
+    },
+    "caption-2": {
+      "size": { "$type": "dimension", "$value": "{font-size.11}" },
+      "lh": { "$type": "number", "$value": 1.4 },
+      "ls": { "$type": "dimension", "$value": { "value": 0.01, "unit": "em" } },
+      "weight": { "$type": "fontWeight", "$value": 500 }
+    }
+  }
+}

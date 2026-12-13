@@ -1,0 +1,114 @@
+// 빌드 뒤 가이드(packages/ui/guidelines/*.md)와 API 규칙(packages/ui-react/CONVENTIONS.md)을 합쳐 문서 사이트 루트에 쓴다.
+// 앱 저장소의 AI가 이 한 파일만 읽어도 Hana UI 규칙을 따르게 하는 용도.
+// - llms.txt: 영어(기본). 영어 번역은 apps/docs/content/en/ 에 있고, 없으면 한국어 원본을 넣는다.
+// - llms.ko.txt: 한국어 원본.
+// 영어 번역 첫 줄의 <!-- translated-from: <path> sha1:<hash> --> 가 원본과 다르면 경고한다(빌드는 막지 않는다).
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+
+const docsRoot = join(import.meta.dirname, '..');
+const root = join(docsRoot, '..', '..');
+const guidelines = join(root, 'packages', 'ui', 'guidelines');
+const enRoot = join(docsRoot, 'content', 'en');
+const dist = join(docsRoot, 'dist');
+const REPO = 'https://github.com/dokdo2013/hana-ui/blob/main/';
+
+if (!existsSync(dist)) {
+  console.error('llms: apps/docs/dist가 없습니다. vite build 뒤에 돌립니다.');
+  process.exit(1);
+}
+
+// AI가 먼저 읽을 순서. 목록에 없는 가이드(tag.md, tabs.md 등)는 뒤에 이름순.
+const ORDER = ['AGENTS', 'adoption', 'lint-rules', 'multi-platform'];
+const files = readdirSync(guidelines)
+  .filter((f) => f.endsWith('.md'))
+  .map((f) => f.slice(0, -3))
+  .sort((a, b) => {
+    const ia = ORDER.indexOf(a);
+    const ib = ORDER.indexOf(b);
+    if (ia >= 0 || ib >= 0) return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    return a.localeCompare(b);
+  });
+
+/** [한국어 원본, 영어 번역] 경로 쌍 */
+const sources = [
+  ...files.map((f) => [join(guidelines, `${f}.md`), join(enRoot, 'guidelines', `${f}.md`)]),
+  [join(root, 'packages', 'ui-react', 'CONVENTIONS.md'), join(enRoot, 'CONVENTIONS.md')],
+].filter(([ko]) => existsSync(ko));
+
+const rel = (p) => relative(root, p).split('\\').join('/');
+const sha1 = (s) => createHash('sha1').update(s).digest('hex').slice(0, 12);
+const stripComments = (md) => md.replace(/<!--[\s\S]*?-->\n?/g, '');
+
+/** md 안 상대 링크를 저장소 절대 주소로 바꾼다(llms 파일만 받아 읽어도 링크가 산다). 번역도 원본 위치 기준으로 링크를 쓴다. */
+function absolutize(md, file) {
+  const dir = relative(root, join(file, '..')).split('\\').join('/') + '/';
+  return md.replace(/\]\((?!https?:|mailto:|#)([^)\s]+)\)/g, (_, href) => `](${new URL(href, REPO + dir).href})`);
+}
+const titleOf = (md, fallback) => (md.match(/^#\s+(.+)$/m) || [])[1]?.trim() || fallback;
+
+const stale = [];
+const missing = [];
+function load(lang) {
+  return sources.map(([koPath, enPath]) => {
+    const ko = readFileSync(koPath, 'utf8').trim();
+    let md = ko;
+    let shown = koPath;
+    if (lang === 'en') {
+      if (existsSync(enPath)) {
+        const en = readFileSync(enPath, 'utf8');
+        const mark = en.match(/<!--\s*translated-from:\s*\S+\s+sha1:([0-9a-f]+)\s*-->/);
+        if (!mark || mark[1] !== sha1(ko)) stale.push(rel(enPath));
+        md = stripComments(en).trim();
+        shown = enPath;
+      } else missing.push(rel(koPath));
+    }
+    return { rel: rel(shown), title: titleOf(md, rel(shown)), md: absolutize(md, koPath) };
+  });
+}
+
+const INTRO = {
+  en: [
+    '# Hana UI',
+    '',
+    '> Hana UI is a design system built on Base UI. Build app screens only from @dokdo2013/hana-ui-react components and semantic tokens (--color-*, --space-*, --radius-*, --font-*, --duration-*). Web (React) is the reference; Android (Compose) and iOS (SwiftUI) follow the same names and tokens.',
+    '',
+    'This file is packages/ui/guidelines/*.md and packages/ui-react/CONVENTIONS.md (English translations in apps/docs/content/en/) combined at build time. Props and examples for each component are on the docs site at #/components/<component>. Korean: llms.ko.txt.',
+    '',
+    '## Documents',
+  ],
+  ko: [
+    '# Hana UI',
+    '',
+    '> Hana UI는 Base UI 위에 만든 디자인 시스템이다. 앱 화면은 @dokdo2013/hana-ui-react 부품과 semantic 토큰(--color-*, --space-*, --radius-*, --font-*, --duration-*)만으로 만든다. 원장은 Web(React)이고 Android(Compose)와 iOS(SwiftUI)는 같은 이름과 토큰을 따른다.',
+    '',
+    '이 파일은 packages/ui/guidelines/*.md와 packages/ui-react/CONVENTIONS.md를 빌드 때 합친 것이다. 부품별 prop과 예제는 문서 사이트 #/components/<부품>에 있다. 영어: llms.txt.',
+    '',
+    '## 문서',
+  ],
+};
+
+function build(lang) {
+  const docs = load(lang);
+  const out = [
+    ...INTRO[lang],
+    '',
+    ...docs.map((d) => `- [${d.title}](${REPO}${d.rel})`),
+    '',
+    ...docs.flatMap((d) => ['---', '', `<!-- ${lang === 'en' ? 'source' : '원본'}: ${d.rel} -->`, '', d.md, '']),
+  ].join('\n');
+  if (out.includes('\u2014')) {
+    console.error(`llms: em dash가 들어 있습니다 (${lang})`);
+    process.exit(1);
+  }
+  return { out, count: docs.length };
+}
+
+const en = build('en');
+const ko = build('ko');
+writeFileSync(join(dist, 'llms.txt'), en.out);
+writeFileSync(join(dist, 'llms.ko.txt'), ko.out);
+console.log(`llms: ${en.count}개 문서 → apps/docs/dist/llms.txt (${en.out.length}자, 영어), llms.ko.txt (${ko.out.length}자)`);
+if (missing.length) console.warn(`llms: 영어 번역이 없어 원본을 넣었습니다: ${missing.join(', ')}`);
+if (stale.length) console.warn(`llms: 원본이 바뀌어 영어 번역을 다시 맞춰야 합니다: ${stale.join(', ')} (apps/docs/I18N.md)`);

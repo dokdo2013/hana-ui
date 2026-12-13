@@ -1,0 +1,76 @@
+/* 명령 팔레트: 위쪽에 붙는 대화상자 + 입력 + 묶음 결과
+   시작선: 입력 아이콘·묶음 이름·항목 아이콘은 판 왼쪽에서 16px(space-6) 한 선, 입력 글자와 항목 글자는 아이콘 칸(20px) + 8px 뒤 한 선.
+   항목 강조 배경은 body 여백(4px)까지 바깥으로 넓고, 글자는 항목 안쪽 12px로 위 선에 맞춘다. */
+.h-cmdk-viewport {
+  position: fixed; inset: 0; z-index: var(--z-index-modal);
+  display: flex; justify-content: center; align-items: flex-start;
+  padding: min(12vh, 120px) var(--space-6) var(--space-6);
+}
+.h-cmdk {
+  box-sizing: border-box; display: flex; flex-direction: column;
+  width: 100%; max-width: 600px; max-height: min(70dvh, 560px);
+  background: var(--color-surface-overlay); color: var(--color-text-primary);
+  border: var(--border-width-thin) solid var(--color-border-overlay); border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg); overflow: hidden; outline: none;
+  transition: opacity var(--duration-fast) var(--easing-out), transform var(--duration-fast) var(--easing-out);
+}
+.h-cmdk[data-starting-style], .h-cmdk[data-ending-style] { opacity: 0; transform: scale(0.98) translateY(-4px); }
+.h-cmdk-input-row {
+  flex: none; display: flex; align-items: center; gap: var(--space-4);
+  padding: 0 var(--space-6); height: calc(var(--size-control-lg) + var(--space-4));
+  border-bottom: var(--border-width-thin) solid var(--color-border);
+}
+.h-cmdk-input-icon { flex: none; width: var(--size-icon-md); height: var(--size-icon-md); color: var(--color-text-tertiary); }
+.h-cmdk-input {
+  flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: none; padding: 0;
+  font: inherit; font-size: var(--text-body-lg-size); color: var(--color-text-primary);
+}
+.h-cmdk-input::placeholder { color: var(--color-text-placeholder); }
+.h-cmdk-spinner { flex: none; color: var(--color-text-tertiary); }
+.h-cmdk-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-2); }
+.h-cmdk-list:empty { display: none; }
+.h-cmdk-group + .h-cmdk-group { margin-top: var(--space-3); }
+.h-cmdk-group-label {
+  padding: var(--space-3) var(--space-5) var(--space-2);
+  font-size: var(--text-caption-size); line-height: var(--text-caption-lh); font-weight: var(--font-weight-medium); color: var(--color-text-secondary);
+}
+.h-cmdk-item {
+  display: flex; align-items: center; gap: var(--space-4);
+  min-height: var(--size-control-lg); padding: var(--space-2) var(--space-5); border-radius: var(--radius-sm);
+  font-size: var(--text-body-size); line-height: var(--text-body-lh); color: var(--color-text-primary);
+  text-decoration: none; cursor: default; outline: none; user-select: none;
+}
+.h-cmdk-item[data-highlighted] { background: var(--color-state-hover); }
+.h-cmdk-item[data-disabled] { color: var(--color-text-disabled); }
+.h-cmdk-item[data-more] { color: var(--color-text-secondary); font-size: var(--text-callout-size); min-height: var(--size-control-md); }
+.h-cmdk-item[data-more][data-indent] { padding-left: calc(var(--space-5) + var(--size-icon-md) + var(--space-4)); }
+.h-cmdk-leading { display: inline-grid; place-items: center; flex: none; width: var(--size-icon-md); color: var(--color-text-secondary); }
+.h-cmdk-leading svg { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+.h-cmdk-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h-cmdk-trailing { flex: none; font-size: var(--text-callout-size); color: var(--color-text-tertiary); }
+.h-cmdk-empty:empty { display: none; }
+.h-cmdk-empty, .h-cmdk-status {
+  display: flex; align-items: center; justify-content: center; gap: var(--space-4);
+  min-height: 96px; padding: var(--space-6);
+  font-size: var(--text-body-size); color: var(--color-text-secondary);
+}
+.h-cmdk-status { color: var(--color-danger-text); }
+.h-cmdk-retry {
+  appearance: none; border: var(--border-width-thin) solid var(--color-border-strong); background: none; cursor: pointer;
+  font: inherit; font-size: var(--text-callout-size); font-weight: var(--font-weight-medium); color: var(--color-text-primary);
+  height: var(--size-control-sm); padding: 0 var(--space-5); border-radius: var(--radius-full);
+}
+.h-cmdk-retry:hover { background: var(--color-state-hover); }
+.h-cmdk-retry:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
+.h-cmdk-footer {
+  flex: none; display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2);
+  padding: var(--space-3) var(--space-6); border-top: var(--border-width-thin) solid var(--color-border);
+  font-size: var(--text-caption-size); color: var(--color-text-tertiary);
+}
+@media (max-width: 480px) {
+  .h-cmdk-viewport { padding: var(--space-5); }
+  .h-cmdk { max-height: calc(100dvh - var(--space-9)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-cmdk { transition-duration: 0ms; }
+}

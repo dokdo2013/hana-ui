@@ -1,0 +1,82 @@
+/* 코드 (CodeBlock, InlineCode) */
+.h-code {
+  position: relative; min-width: 0; margin: 0;
+  background: var(--color-surface-secondary); color: var(--color-text-primary);
+  border-radius: var(--radius-md); overflow: hidden;
+}
+.h-code-header {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+  height: 36px; padding: 0 var(--space-3) 0 var(--space-6);
+  font-size: var(--text-caption-size); color: var(--color-text-secondary);
+}
+.h-code-lang { font-weight: var(--font-weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h-code-actions { display: inline-flex; align-items: center; gap: var(--space-1); }
+.h-code-floating { position: absolute; top: var(--space-3); right: var(--space-3); z-index: 1; opacity: 0; transition: opacity var(--duration-fast) var(--easing-standard); }
+.h-code:hover .h-code-floating, .h-code:focus-within .h-code-floating { opacity: 1; }
+@media (hover: none) { .h-code-floating { opacity: 1; } }
+
+.h-code-pre {
+  margin: 0; padding: var(--space-2) var(--space-6) var(--space-5);
+  font-family: var(--font-mono); font-size: var(--text-callout-size); line-height: 1.6;
+  overflow-x: auto; white-space: pre; tab-size: 2; outline: none;
+}
+.h-code[data-bare] .h-code-pre { padding: var(--space-5) var(--space-6); }
+.h-code-pre:focus-visible { box-shadow: inset 0 0 0 var(--focus-ring-width) var(--color-focus-ring); }
+.h-code-pre code { font: inherit; display: block; width: max-content; min-width: 100%; }
+.h-code-line { display: block; min-height: 1.6em; }
+.h-code[data-wrap] .h-code-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.h-code[data-wrap] .h-code-pre code { width: auto; }
+
+/* 줄번호 */
+.h-code[data-line-numbers] .h-code-pre code { counter-reset: h-code-line; }
+.h-code[data-line-numbers] .h-code-line { counter-increment: h-code-line; padding-left: 3.25em; position: relative; }
+.h-code[data-line-numbers] .h-code-line::before {
+  content: counter(h-code-line); position: absolute; left: 0; width: 2.25em; text-align: right;
+  color: var(--color-text-tertiary); font-variant-numeric: tabular-nums; user-select: none;
+}
+
+/* 접기 */
+.h-code[data-folded] .h-code-pre { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent); }
+.h-code-fold {
+  appearance: none; font: inherit; margin: 0; border: 0; cursor: pointer; display: block; width: 100%;
+  padding: var(--space-3) var(--space-6) var(--space-4); text-align: left; background: transparent;
+  font-size: var(--text-caption-size); font-weight: var(--font-weight-medium); color: var(--color-text-secondary);
+}
+.h-code-fold:hover { color: var(--color-text-primary); }
+.h-code-fold:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: -2px; }
+
+/* 강조(Shiki CSS 변수 테마). 토큰 색은 semantic 토큰이라 밝은·어두운 테마를 따른다 */
+.h-code {
+  --h-code-foreground: var(--color-text-primary);
+  --h-code-background: transparent;
+  --h-code-token-comment: var(--color-text-tertiary);
+  --h-code-token-keyword: var(--color-violet-text);
+  --h-code-token-string: var(--color-success-text);
+  --h-code-token-string-expression: var(--color-success-text);
+  --h-code-token-constant: var(--color-warning-text);
+  --h-code-token-function: var(--color-info-text);
+  --h-code-token-parameter: var(--color-text-primary);
+  --h-code-token-punctuation: var(--color-text-secondary);
+  --h-code-token-link: var(--color-info-text);
+  --h-code-token-inserted: var(--color-success-text);
+  --h-code-token-deleted: var(--color-danger-text);
+  --h-code-token-changed: var(--color-warning-text);
+}
+
+/* 강조 줄({1,3-5})과 diff 줄: 줄 바탕이 상자 끝까지 닿게 안쪽 여백만큼 넓힌다 */
+.h-code-line[data-mark], .h-code-line[data-diff] {
+  margin-inline: calc(var(--space-6) * -1); padding-inline: var(--space-6);
+}
+.h-code-line[data-mark] { background: var(--color-accent-subtle); box-shadow: inset 3px 0 0 var(--color-accent); }
+.h-code-line[data-diff='add'] { background: var(--color-success-subtle); }
+.h-code-line[data-diff='del'] { background: var(--color-danger-subtle); }
+.h-code-line[data-diff='hunk'] { color: var(--color-text-tertiary); }
+.h-code[data-line-numbers] .h-code-line:is([data-mark], [data-diff]) { padding-left: calc(var(--space-6) + 3.25em); }
+.h-code[data-line-numbers] .h-code-line:is([data-mark], [data-diff])::before { left: var(--space-6); }
+
+.h-code-inline {
+  font-family: var(--font-mono); font-size: 0.88em; background: var(--color-surface-secondary);
+  padding: 0.1em 0.4em; border-radius: var(--radius-xs); overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) { .h-code-floating { transition: none; } }

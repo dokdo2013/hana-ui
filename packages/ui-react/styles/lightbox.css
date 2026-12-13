@@ -1,0 +1,65 @@
+/* 그림 크게 보기. 판·버튼·글자는 미디어 위 토큰(--color-media-scrim-strong, --color-*-on-media)으로 그려 밝은·어두운 테마 모두 같은 어두운 판이다 */
+.h-lightbox {
+  position: fixed; inset: 0; z-index: var(--z-index-modal);
+  display: flex; flex-direction: column;
+  background: var(--color-media-scrim-strong);
+  color: var(--color-text-on-media);
+  outline: none; overscroll-behavior: contain;
+  transition: opacity var(--duration-base) var(--easing-standard);
+}
+.h-lightbox[data-starting-style], .h-lightbox[data-ending-style] { opacity: 0; }
+.h-lightbox-bar {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-5);
+  padding: calc(var(--space-4) + env(safe-area-inset-top, 0px)) var(--space-5) var(--space-4) var(--space-7);
+  pointer-events: none;
+}
+.h-lightbox-bar > * { pointer-events: auto; }
+.h-lightbox-count { font-size: var(--text-callout-size); color: var(--color-text-on-media-secondary); font-variant-numeric: tabular-nums; }
+.h-lightbox-tools { display: flex; gap: var(--space-2); }
+.h-lightbox-btn, .h-lightbox-nav {
+  appearance: none; font: inherit; cursor: pointer; color: var(--color-text-on-media);
+  border: var(--border-width-thin) solid var(--color-border-on-media); box-sizing: border-box;
+  display: inline-grid; place-items: center; width: var(--size-touch-target); height: var(--size-touch-target);
+  border-radius: var(--radius-full); background: var(--color-surface-on-media);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+.h-lightbox-btn:hover, .h-lightbox-nav:hover { background: var(--color-surface-on-media-hover); }
+.h-lightbox-btn:focus-visible, .h-lightbox-nav:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
+.h-lightbox-btn svg, .h-lightbox-nav svg { width: var(--size-icon-md); height: var(--size-icon-md); }
+.h-lightbox-nav { position: absolute; top: 50%; translate: 0 -50%; z-index: 2; }
+.h-lightbox-nav[data-dir='prev'] { left: var(--space-5); }
+.h-lightbox-nav[data-dir='next'] { right: var(--space-5); }
+@media (pointer: coarse) { .h-lightbox-nav { display: none; } }
+
+.h-lightbox-stage {
+  position: relative; flex: 1; min-height: 0; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  padding: var(--space-12) var(--space-6);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.h-lightbox-img {
+  max-width: 100%; max-height: 100%; object-fit: contain; display: block;
+  border-radius: var(--radius-sm);
+  cursor: zoom-in;
+  transition: transform var(--duration-base) var(--easing-out), opacity var(--duration-base) var(--easing-standard);
+  will-change: transform;
+}
+.h-lightbox-img[data-status='loading'] { opacity: 0; }
+.h-lightbox-stage[data-zoomed] .h-lightbox-img { cursor: grab; }
+.h-lightbox-stage[data-dragging] .h-lightbox-img { transition: none; }
+.h-lightbox-status {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4);
+  color: var(--color-text-on-media-secondary); font-size: var(--text-body-size);
+}
+.h-lightbox-status-icon { width: var(--size-icon-lg); height: var(--size-icon-lg); }
+.h-lightbox-status-link { color: var(--color-text-on-media); font-weight: var(--font-weight-medium); }
+
+.h-lightbox-trigger { display: inline-block; cursor: zoom-in; border-radius: var(--radius-md); }
+.h-lightbox-trigger:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
+.h-lightbox-trigger img { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .h-lightbox, .h-lightbox-img { transition-duration: 0ms; }
+}

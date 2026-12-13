@@ -1,0 +1,84 @@
+/* ── 입력 틀(Field 공용) ── */
+/* 입력 부품이 같이 쓰는 자리표시 글 색: 입력칸 바탕과 hover 바탕 위에서 4.5:1 이상 */
+:root, [data-theme] { --h-placeholder: var(--color-text-placeholder); }
+.h-field { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.h-field-label { font-size: var(--text-callout-size); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); }
+.h-field-required { color: var(--color-danger-text); margin-left: 2px; }
+.h-field-desc { margin: 0; font-size: var(--text-caption-size); line-height: var(--text-caption-lh); color: var(--color-text-secondary); }
+.h-field-error { margin: 0; font-size: var(--text-caption-size); line-height: var(--text-caption-lh); color: var(--color-danger-text); }
+.h-field-label { margin: 0; line-height: var(--text-callout-lh); }
+.h-field[data-disabled] .h-field-label { color: var(--color-text-disabled); }
+
+/* 맨 입력(Field.Control) */
+.h-input, .h-textarea {
+  appearance: none; margin: 0; width: 100%;
+  font: inherit; font-size: var(--text-body-lg-size); color: var(--color-text-primary);
+  background: var(--color-surface-secondary); border: var(--border-width-thick) solid transparent;
+  border-radius: var(--radius-md); padding: 0 var(--space-6); height: var(--size-control-lg);
+  transition: border-color var(--duration-fast), background-color var(--duration-fast);
+}
+.h-textarea { height: auto; padding: var(--space-5) var(--space-6); line-height: var(--text-body-lh); resize: vertical; display: block; }
+.h-textarea[data-autoresize] { resize: none; overflow-y: hidden; }
+.h-textarea[data-size='md'] { font-size: var(--text-body-size); padding: var(--space-4) var(--space-5); border-radius: var(--radius-sm); }
+.h-textarea[data-mono] { font-family: var(--font-mono); font-size: var(--text-callout-size); }
+.h-input::placeholder, .h-textarea::placeholder { color: var(--h-placeholder); }
+.h-input:hover, .h-textarea:hover { background: var(--color-surface-tertiary); }
+.h-input:focus, .h-textarea:focus { outline: none; border-color: var(--color-text-primary); background: var(--color-surface); }
+[data-theme='dark'] .h-input:focus, [data-theme='dark'] .h-textarea:focus { border-color: var(--color-accent); }
+.h-input[data-invalid], .h-textarea[data-invalid], .h-textarea[aria-invalid='true'] { border-color: var(--color-danger-text); background: var(--color-danger-subtle); }
+.h-input:disabled, .h-textarea:disabled { color: var(--color-text-disabled); cursor: not-allowed; background: var(--color-surface-secondary); }
+.h-input[data-size='md'] { height: var(--size-control-md); font-size: var(--text-body-size); padding: 0 var(--space-5); border-radius: var(--radius-sm); }
+.h-input[data-size='sm'] { height: var(--size-control-sm); font-size: var(--text-callout-size); padding: 0 var(--space-4); border-radius: var(--radius-sm); }
+.h-textarea[data-size='sm'] { font-size: var(--text-callout-size); padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); }
+
+/* ── 칸(TextField·SearchField·NumberField·Combobox 공용) ── */
+.h-control {
+  display: flex; align-items: center; gap: var(--space-3); width: 100%; min-width: 0;
+  height: var(--size-control-lg); padding: 0 var(--space-4) 0 var(--space-6);
+  font-size: var(--text-body-lg-size); color: var(--color-text-primary);
+  background: var(--color-surface-secondary); border: var(--border-width-thick) solid transparent; border-radius: var(--radius-md);
+  cursor: text; transition: border-color var(--duration-fast), background-color var(--duration-fast);
+}
+.h-control:hover { background: var(--color-surface-tertiary); }
+.h-control:focus-within { border-color: var(--color-text-primary); background: var(--color-surface); }
+[data-theme='dark'] .h-control:focus-within { border-color: var(--color-accent); }
+/* Field(error)로 감싼 컨트롤도 오류 테두리(Field → 컨트롤 전파) */
+.h-field[data-invalid] > :is(.h-control, .h-input, .h-textarea, .h-select-trigger), .h-field[data-invalid] > .h-number > .h-control,
+.h-control[data-invalid], .h-control:has(> .h-control-input[aria-invalid='true']), .h-control:has(.h-number-input[aria-invalid='true']), .h-control:has(.h-control-input[data-invalid]) { border-color: var(--color-danger-text); background: var(--color-danger-subtle); }
+.h-control[data-disabled] { color: var(--color-text-disabled); background: var(--color-surface-secondary); cursor: not-allowed; }
+.h-control[data-size='md'] { height: var(--size-control-md); font-size: var(--text-body-size); padding: 0 var(--space-3) 0 var(--space-5); border-radius: var(--radius-sm); }
+.h-control[data-size='sm'] { height: var(--size-control-sm); font-size: var(--text-callout-size); padding: 0 var(--space-2) 0 var(--space-4); border-radius: var(--radius-sm); gap: var(--space-2); }
+.h-control-input {
+  flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; outline: none; background: none;
+  font: inherit; color: inherit; appearance: none;
+}
+.h-control-input::placeholder { color: var(--h-placeholder); }
+.h-control-input:disabled { cursor: not-allowed; color: var(--color-text-disabled); }
+.h-control-input::-webkit-search-cancel-button, .h-control-input::-webkit-search-decoration { appearance: none; display: none; }
+.h-control[data-mono] .h-control-input { font-family: var(--font-mono); font-size: 0.93em; }
+.h-control-slot { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; color: var(--color-text-tertiary); }
+.h-control-slot svg { width: var(--size-icon-md); height: var(--size-icon-md); }
+.h-control[data-size='sm'] .h-control-slot svg { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+.h-control-suffix { flex: none; color: var(--color-text-secondary); font-size: 0.93em; white-space: nowrap; }
+.h-control-btn {
+  appearance: none; flex: none; display: inline-grid; place-items: center;
+  width: 28px; height: 28px; padding: 0; margin: 0; border: 0; border-radius: var(--radius-full);
+  background: transparent; color: var(--color-text-tertiary); cursor: pointer;
+  transition: background-color var(--duration-fast), color var(--duration-fast);
+}
+.h-control-btn:hover { background: var(--color-state-hover); color: var(--color-text-primary); }
+.h-control-btn:active { background: var(--color-state-pressed); }
+.h-control-btn:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 1px; }
+.h-control-btn:disabled { cursor: not-allowed; opacity: 0.5; }
+.h-control-btn svg { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+.h-control-btn[aria-pressed='true'] { color: var(--color-text-primary); }
+.h-control[data-size='sm'] .h-control-btn { width: 24px; height: 24px; }
+
+/* ── SearchField ── */
+.h-search { padding-left: var(--space-5); }
+.h-search[data-pill] { border-radius: var(--radius-full); }
+.h-search[data-size='sm'] { padding-left: var(--space-4); }
+.h-search-icon svg { width: var(--size-icon-md); height: var(--size-icon-md); }
+.h-search[data-size='sm'] .h-search-icon svg { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+.h-search-chips { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; max-width: 60%; overflow-x: auto; scrollbar-width: none; }
+.h-search-chips::-webkit-scrollbar { display: none; }

@@ -1,0 +1,92 @@
+/* 입력창 (PromptInput.Root·Header·Textarea·Toolbar·Button·Submit·AttachButton) */
+.h-prompt {
+  position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2);
+  width: 100%; min-width: 0; margin: 0; padding: var(--space-3);
+  background: var(--color-surface); color: var(--color-text-primary);
+  border: var(--border-width-thin) solid var(--color-border); border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-sm); cursor: text;
+  transition: border-color var(--duration-fast) var(--easing-standard);
+}
+.h-prompt:focus-within { border-color: var(--color-border-strong); }
+.h-prompt[data-disabled] { opacity: 0.6; cursor: not-allowed; }
+.h-prompt > * { cursor: auto; }
+
+/* 머리 자리: 비면 사라짐 */
+.h-prompt-header {
+  flex: 1 0 100%; min-width: 0; display: flex; align-items: center; gap: var(--space-3);
+  overflow-x: auto; scrollbar-width: none; padding: var(--space-1) var(--space-1) var(--space-2);
+}
+.h-prompt-header::-webkit-scrollbar { display: none; }
+.h-prompt-header:empty { display: none; }
+
+.h-prompt-textarea {
+  flex: 1 1 0; min-width: 0; margin: 0; border: 0; outline: none; resize: none; background: transparent;
+  font: inherit; font-size: var(--text-body-lg-size); line-height: 22px; letter-spacing: var(--text-body-lg-ls);
+  color: var(--color-text-primary); padding: 7px var(--space-4); overflow-y: hidden; scrollbar-width: thin;
+}
+.h-prompt-textarea::placeholder { color: var(--color-text-placeholder); }
+.h-prompt-textarea:disabled { cursor: not-allowed; }
+/* 도구줄이 있으면 입력칸이 한 줄을 다 쓴다 */
+.h-prompt:has(> .h-prompt-toolbar) > .h-prompt-textarea { flex-basis: 100%; }
+
+.h-prompt-toolbar { flex: 1 0 100%; min-width: 0; display: flex; align-items: center; gap: var(--space-2); cursor: text; }
+.h-prompt-toolbar-start {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--space-2);
+  overflow-x: auto; scrollbar-width: none; cursor: text;
+}
+.h-prompt-toolbar-start::-webkit-scrollbar { display: none; }
+.h-prompt-toolbar-end { flex: none; margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
+
+/* 도구줄 버튼 */
+.h-prompt-btn {
+  appearance: none; font: inherit; margin: 0; cursor: pointer; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  height: 36px; padding: 0 var(--space-5); border: 0; border-radius: var(--radius-full);
+  background: transparent; color: var(--color-text-secondary);
+  font-size: var(--text-label-size); font-weight: var(--font-weight-medium); white-space: nowrap;
+  transition: background var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard);
+}
+.h-prompt-btn[data-icon-only] { width: 36px; padding: 0; }
+.h-prompt-btn svg { width: var(--size-icon-md); height: var(--size-icon-md); flex: none; }
+.h-prompt-btn:not([data-icon-only]) svg { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+.h-prompt-btn:hover { background: var(--color-state-hover); color: var(--color-text-primary); }
+.h-prompt-btn:active { background: var(--color-state-pressed); }
+.h-prompt-btn[data-pressed] { background: var(--color-accent-subtle); color: var(--color-accent-subtle-text); }
+.h-prompt-btn:disabled { color: var(--color-text-disabled); background: transparent; cursor: not-allowed; }
+.h-prompt-btn-label { overflow: hidden; text-overflow: ellipsis; }
+.h-prompt-btn:focus-visible, .h-prompt-submit:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
+
+/* 보내기·중지 */
+.h-prompt-submit {
+  appearance: none; font: inherit; margin: 0 0 0 auto; padding: 0; cursor: pointer; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border: 0; border-radius: var(--radius-full);
+  background: var(--color-surface-secondary); color: var(--color-text-disabled);
+  transition: background var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard), transform var(--duration-instant) var(--easing-standard);
+}
+.h-prompt-submit svg { width: 18px; height: 18px; }
+.h-prompt-submit[data-ready] { background: var(--color-accent); color: var(--color-text-on-accent); }
+.h-prompt-submit[data-ready]:hover { background: var(--color-accent-hover); }
+.h-prompt-submit[data-status='streaming'] { background: var(--color-surface-inverse); color: var(--color-text-inverse); }
+.h-prompt-submit[data-status='streaming'] svg { width: 14px; height: 14px; }
+.h-prompt-submit[data-status='submitting'] { color: var(--color-text-secondary); }
+.h-prompt-submit:active:not(:disabled) { transform: scale(var(--scale-pressed)); }
+.h-prompt-submit:disabled { cursor: default; }
+.h-prompt-submit-spin {
+  width: 16px; height: 16px; border-radius: var(--radius-full);
+  border: 2px solid currentColor; border-right-color: transparent;
+  animation: h-prompt-spin 0.8s linear infinite;
+}
+@keyframes h-prompt-spin { to { transform: rotate(360deg); } }
+
+/* 끌어 놓기 덮개 */
+.h-prompt[data-dragging]::after {
+  content: ''; position: absolute; inset: calc(var(--border-width-thin) * -1); pointer-events: none;
+  border-radius: inherit; border: var(--border-width-thick) dashed var(--color-accent-text);
+  background: color-mix(in oklab, var(--color-accent-subtle) 70%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h-prompt, .h-prompt-btn, .h-prompt-submit { transition: none; }
+  .h-prompt-submit-spin { animation-duration: 2.4s; }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "hana-ui-monorepo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gen": "pnpm --filter @dokdo2013/hana-ui build && node scripts/gen-barrels.mjs",
+    "dev": "pnpm gen && pnpm --filter @dokdo2013/hana-ui-react build && pnpm --filter @hana/docs dev",
+    "typecheck": "pnpm gen && pnpm --filter @dokdo2013/hana-ui-react build && tsc --noEmit -p tsconfig.json",
+    "build": "pnpm typecheck && pnpm --filter @hana/docs build"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2",
+    "vite": "8.4.2"
+  },
+  "packageManager": "pnpm@12.26.0",
+  "description": "Hana UI: platform-neutral tokens and icons (@dokdo2013/hana-ui), React components (@dokdo2013/hana-ui-react), ESLint guard (@dokdo2013/hana-ui-eslint), docs site"
+}

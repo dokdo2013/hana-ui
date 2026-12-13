@@ -1,0 +1,14 @@
+/* 스피너. 색은 currentColor(부모 글자 색)를 따른다 */
+.h-spinner {
+  display: inline-block; flex: none; vertical-align: middle;
+  width: 20px; height: 20px; color: inherit;
+  animation: h-spinner-rotate 0.8s linear infinite;
+}
+.h-spinner[data-size='xs'] { width: 12px; height: 12px; }
+.h-spinner[data-size='sm'] { width: 16px; height: 16px; }
+.h-spinner[data-size='lg'] { width: 28px; height: 28px; }
+@keyframes h-spinner-rotate { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  /* 멈춘 호도 "불러오는 중"으로 읽힌다. 뜻은 label(role=status)로 전한다 */
+  .h-spinner { animation: none; }
+}

@@ -1,0 +1,30 @@
+/* 당겨서 새로 고침. 터치에서만 움직인다 */
+.h-ptr {
+  --h-ptr-pull: 0px; --h-ptr-progress: 0;
+  position: relative; overscroll-behavior-y: contain;
+}
+.h-ptr-content {
+  transform: translateY(var(--h-ptr-pull));
+  transition: transform var(--duration-slow) var(--easing-out);
+}
+.h-ptr-indicator {
+  position: absolute; left: 50%; top: 0; z-index: 1; pointer-events: none;
+  width: var(--h-ptr-size); height: var(--h-ptr-size); display: grid; place-items: center;
+  border-radius: var(--radius-full); background: var(--color-surface-overlay); box-shadow: var(--shadow-md);
+  border: var(--border-width-thin) solid var(--color-border-overlay); color: var(--color-text-secondary);
+  transform: translate(-50%, calc((var(--h-ptr-pull) - var(--h-ptr-size)) / 2));
+  opacity: var(--h-ptr-progress);
+  transition: transform var(--duration-slow) var(--easing-out), opacity var(--duration-base) var(--easing-standard);
+}
+.h-ptr[data-dragging] .h-ptr-content, .h-ptr[data-dragging] .h-ptr-indicator { transition: none; }
+.h-ptr-arc { width: 18px; height: 18px; transform: rotate(calc(var(--h-ptr-progress) * 270deg - 90deg)); }
+.h-ptr-arc-ind { stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--h-ptr-progress) * 80); }
+.h-ptr[data-state='armed'] .h-ptr-indicator { color: var(--color-text-primary); }
+.h-ptr-status {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-ptr-content, .h-ptr-indicator { transition: none; }
+  .h-ptr-arc { transform: none; }
+  .h-ptr .h-spinner { animation: none; }
+}

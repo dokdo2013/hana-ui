@@ -1,0 +1,12 @@
+{
+  "size": {
+    "$type": "dimension",
+    "control-sm": { "$value": { "value": 32, "unit": "px" } },
+    "control-md": { "$value": { "value": 40, "unit": "px" } },
+    "control-lg": { "$value": { "value": 52, "unit": "px" } },
+    "touch-target": { "$value": { "value": 44, "unit": "px" } },
+    "icon-sm": { "$value": { "value": 16, "unit": "px" } },
+    "icon-md": { "$value": { "value": 20, "unit": "px" } },
+    "icon-lg": { "$value": { "value": 24, "unit": "px" } }
+  }
+}

@@ -1,0 +1,32 @@
+/* 대화 스크롤 영역 (Conversation) */
+.h-convo { position: relative; display: flex; flex-direction: column; min-height: 0; height: 100%; }
+.h-convo-viewport { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; outline: none; display: flex; flex-direction: column; }
+.h-convo-viewport:focus-visible { box-shadow: inset 0 0 0 var(--focus-ring-width) var(--color-focus-ring); }
+.h-convo-content {
+  display: flex; flex-direction: column; gap: var(--space-9);
+  width: 100%; max-width: var(--container-narrow); margin: 0 auto; padding: var(--space-8) var(--space-6);
+}
+.h-convo-empty {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4);
+  padding: var(--space-10) var(--space-6); text-align: center;
+}
+.h-convo-empty-leading { display: flex; color: var(--color-text-tertiary); margin-bottom: var(--space-2); }
+.h-convo-empty-leading svg { width: 32px; height: 32px; }
+.h-convo-empty-title { font-size: var(--text-title-3-size); line-height: var(--text-title-3-lh); letter-spacing: var(--text-title-3-ls); font-weight: var(--text-title-3-weight); color: var(--color-text-primary); }
+.h-convo-empty-desc { font-size: var(--text-body-size); color: var(--color-text-secondary); max-width: 420px; }
+
+.h-convo-scroll {
+  appearance: none; font: inherit; margin: 0; padding: 0; cursor: pointer;
+  position: absolute; left: 50%; bottom: var(--space-6); z-index: var(--z-index-sticky);
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: var(--radius-full);
+  background: var(--color-surface-overlay); color: var(--color-text-primary);
+  border: var(--border-width-thin) solid var(--color-border); box-shadow: var(--shadow-md);
+  opacity: 0; pointer-events: none; transform: translate(-50%, var(--space-4));
+  transition: opacity var(--duration-fast) var(--easing-standard), transform var(--duration-fast) var(--easing-standard);
+}
+.h-convo-scroll svg { width: 16px; height: 16px; }
+.h-convo-scroll[data-visible] { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.h-convo-scroll:hover { background: var(--color-surface-secondary); }
+.h-convo-scroll:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .h-convo-scroll { transition: none; } }

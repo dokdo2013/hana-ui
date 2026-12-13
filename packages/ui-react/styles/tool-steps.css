@@ -1,0 +1,41 @@
+/* 작업 단계 (ToolSteps, ToolCall) */
+.h-steps { min-width: 0; }
+.h-steps[data-status='failed'] > .h-fold-trigger { color: var(--color-danger-text); }
+.h-steps-time { color: var(--color-text-tertiary); font-weight: var(--font-weight-regular); font-variant-numeric: tabular-nums; }
+.h-steps-list { list-style: none; margin: var(--space-2) 0 var(--space-3); padding: 0 0 0 var(--space-2); display: flex; flex-direction: column; }
+
+.h-tool { min-width: 0; list-style: none; }
+.h-tool-row {
+  appearance: none; font: inherit; margin: 0; border: 0; background: transparent; text-align: left;
+  display: flex; align-items: center; gap: var(--space-4); width: 100%; min-width: 0; min-height: 30px;
+  padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm);
+  font-size: var(--text-callout-size); line-height: var(--text-callout-lh); color: var(--color-text-secondary);
+}
+.h-tool-row[data-expandable] { cursor: pointer; }
+.h-tool-row[data-expandable]:hover { background: var(--color-state-hover); color: var(--color-text-primary); }
+.h-tool-row:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: -2px; }
+.h-tool-icon { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; flex: none; color: var(--color-text-tertiary); }
+.h-tool-icon svg { width: 13px; height: 13px; }
+.h-tool[data-status='done'] .h-tool-icon { color: var(--color-success-text); }
+.h-tool[data-status='failed'] .h-tool-icon, .h-tool[data-status='failed'] .h-tool-name { color: var(--color-danger-text); }
+.h-tool[data-status='stopped'] .h-tool-icon svg { width: 10px; height: 10px; }
+.h-tool-name { flex: none; font-weight: var(--font-weight-medium); color: var(--color-text-primary); white-space: nowrap; }
+.h-tool[data-status='pending'] .h-tool-name { color: var(--color-text-tertiary); }
+.h-tool-target { flex: 0 1 auto; min-width: 0; font-family: var(--font-mono); font-size: var(--text-caption-size); color: var(--color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h-tool-meta { margin-left: auto; flex: none; font-size: var(--text-caption-size); color: var(--color-text-tertiary); font-variant-numeric: tabular-nums; }
+.h-tool-row > .h-fold-caret { margin-left: auto; }
+.h-tool-meta + .h-fold-caret { margin-left: 0; }
+.h-tool-spin {
+  width: 12px; height: 12px; border-radius: var(--radius-full);
+  border: 1.75px solid currentColor; border-right-color: transparent;
+  animation: h-tool-spin 0.8s linear infinite;
+}
+@keyframes h-tool-spin { to { transform: rotate(360deg); } }
+
+.h-tool-detail { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-2) 0 var(--space-4) calc(var(--space-3) + 16px + var(--space-4)); }
+.h-tool-section { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.h-tool-section-label { font-size: var(--text-caption-size); font-weight: var(--font-weight-medium); color: var(--color-text-tertiary); }
+.h-tool-section .h-code-pre { font-size: var(--text-caption-size); padding: var(--space-4) var(--space-5); }
+.h-tool-error { font-size: var(--text-callout-size); color: var(--color-danger-text); white-space: pre-wrap; }
+
+@media (prefers-reduced-motion: reduce) { .h-tool-spin { animation-duration: 2.4s; } }

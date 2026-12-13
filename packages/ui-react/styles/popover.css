@@ -1,0 +1,34 @@
+/* 팝오버 */
+.h-popover-positioner { z-index: var(--z-index-popover); outline: none; }
+.h-popover {
+  position: relative; box-sizing: border-box;
+  width: var(--h-popover-width, auto); max-width: min(360px, calc(100vw - var(--space-6)));
+  max-height: var(--available-height, 100dvh); overflow-y: auto;
+  padding: var(--space-6);
+  background: var(--color-surface-overlay); color: var(--color-text-primary);
+  border: var(--border-width-thin) solid var(--color-border-overlay);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+  font-size: var(--text-body-size); line-height: var(--text-body-lh);
+  outline: none;
+  transform-origin: var(--transform-origin);
+  transition: opacity var(--duration-fast) var(--easing-standard), transform var(--duration-fast) var(--easing-standard);
+}
+.h-popover:has(.h-popover-arrow) { overflow: visible; }
+.h-popover[data-starting-style], .h-popover[data-ending-style] { opacity: 0; transform: scale(0.97); }
+.h-popover > .h-overlay-close { position: absolute; top: var(--space-3); right: var(--space-3); }
+.h-popover[data-close] > .h-popover-title { padding-right: var(--space-8); }
+.h-popover-title { margin: 0; font-size: var(--text-headline-size); line-height: var(--text-headline-lh); font-weight: var(--font-weight-semibold); }
+.h-popover-desc { margin: var(--space-2) 0 0; font-size: var(--text-body-size); line-height: var(--text-body-lh); color: var(--color-text-secondary); }
+.h-popover-desc + *:not(.h-overlay-close), .h-popover-title + *:not(.h-popover-desc):not(.h-overlay-close) { margin-top: var(--space-5); }
+
+.h-popover-arrow { display: flex; width: 16px; height: 8px; }
+.h-popover-arrow[data-side='bottom'] { top: -8px; }
+.h-popover-arrow[data-side='top'] { bottom: -8px; rotate: 180deg; }
+.h-popover-arrow[data-side='left'] { right: -12px; rotate: 90deg; }
+.h-popover-arrow[data-side='right'] { left: -12px; rotate: -90deg; }
+.h-popover-arrow-fill { fill: var(--color-surface-overlay); }
+.h-popover-arrow-stroke { stroke: var(--color-border-overlay); stroke-width: var(--border-width-thin); }
+
+@media (prefers-reduced-motion: reduce) {
+  .h-popover { transition-duration: 0ms; }
+}

@@ -1,0 +1,22 @@
+/* 빈 상태·오류 */
+.h-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-3); padding: var(--space-10) var(--space-7); color: var(--color-text-primary); }
+.h-empty-icon { display: inline-flex; color: var(--color-text-tertiary); margin-bottom: var(--space-2); }
+.h-empty-icon svg { width: 32px; height: 32px; }
+.h-empty-text { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+.h-empty-title { font-size: var(--text-headline-size); font-weight: var(--font-weight-semibold); letter-spacing: var(--text-headline-ls); }
+.h-empty-desc { font-size: var(--text-body-size); color: var(--color-text-secondary); max-width: 320px; }
+.h-empty-action { display: flex; gap: var(--space-3); margin-top: var(--space-4); }
+.h-empty[data-tone='error'] .h-empty-icon { color: var(--color-danger-text); }
+.h-empty[data-variant='dashed'] { border: var(--border-width-thick) dashed color-mix(in oklab, var(--color-border-strong) 45%, var(--color-text-tertiary)); border-radius: var(--radius-lg); }
+
+/* 칸 안 한 줄 */
+.h-empty[data-size='compact'] { flex-direction: row; text-align: left; gap: var(--space-4); padding: var(--space-5) var(--space-6); }
+.h-empty[data-size='compact'] .h-empty-icon { margin: 0; }
+.h-empty[data-size='compact'] .h-empty-icon svg { width: var(--size-icon-md); height: var(--size-icon-md); }
+.h-empty[data-size='compact'] .h-empty-text { flex: 1; min-width: 0; flex-direction: row; align-items: baseline; flex-wrap: wrap; column-gap: var(--space-3); row-gap: 0; }
+.h-empty[data-size='compact'] .h-empty-title { font-size: var(--text-body-size); font-weight: var(--font-weight-medium); letter-spacing: 0; }
+.h-empty[data-size='compact'][data-tone='neutral'] .h-empty-title { color: var(--color-text-secondary); }
+.h-empty[data-size='compact'][data-tone='error'] .h-empty-title { color: var(--color-danger-text); }
+.h-empty[data-size='compact'] .h-empty-desc { font-size: var(--text-callout-size); color: var(--color-text-secondary); max-width: none; }
+.h-empty[data-size='compact'] .h-empty-action { margin: calc(var(--space-2) * -1) 0; flex: none; }
+.h-empty[data-size='compact'][data-variant='dashed'] { border-radius: var(--radius-md); }

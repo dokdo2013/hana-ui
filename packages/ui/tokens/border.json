@@ -1,0 +1,8 @@
+{
+  "border-width": {
+    "$type": "dimension",
+    "thin": { "$value": { "value": 1, "unit": "px" } },
+    "thick": { "$value": { "value": 1.5, "unit": "px" } }
+  },
+  "focus-ring-width": { "$type": "dimension", "$value": { "value": 2, "unit": "px" } }
+}

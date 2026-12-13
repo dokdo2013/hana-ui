@@ -1,0 +1,5 @@
+/* 나눔선 */
+.h-divider { border: 0; height: var(--border-width-thin); background: var(--color-border); margin: 0; flex: none; }
+.h-divider[data-inset] { margin-left: var(--space-6); }
+.h-divider[data-orientation='vertical'] { width: var(--border-width-thin); height: auto; align-self: stretch; }
+.h-divider[data-orientation='vertical'][data-inset] { margin: var(--space-2) 0; }

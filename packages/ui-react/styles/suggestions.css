@@ -1,0 +1,25 @@
+/* 제안 칩 (Suggestions, Suggestion) */
+.h-suggestions { display: flex; gap: var(--space-3); min-width: 0; }
+.h-suggestions[data-layout='scroll'] {
+  overflow-x: auto; scrollbar-width: none; padding: var(--space-1); margin: calc(var(--space-1) * -1);
+  -webkit-mask-image: linear-gradient(to right, transparent, black var(--space-2), black calc(100% - var(--space-8)), transparent);
+  mask-image: linear-gradient(to right, transparent, black var(--space-2), black calc(100% - var(--space-8)), transparent);
+}
+.h-suggestions[data-layout='scroll']::-webkit-scrollbar { display: none; }
+.h-suggestions[data-layout='wrap'] { flex-wrap: wrap; }
+.h-suggestion {
+  appearance: none; font: inherit; margin: 0; cursor: pointer; flex: none; text-decoration: none;
+  display: inline-flex; align-items: center; gap: var(--space-3); max-width: 320px;
+  height: var(--size-control-md); padding: 0 var(--space-6); border-radius: var(--radius-full);
+  background: var(--color-surface); color: var(--color-text-primary);
+  border: var(--border-width-thin) solid var(--color-border);
+  font-size: var(--text-body-size); white-space: nowrap;
+  transition: background var(--duration-fast) var(--easing-standard), border-color var(--duration-fast) var(--easing-standard), transform var(--duration-instant) var(--easing-standard);
+}
+.h-suggestion svg { width: var(--size-icon-sm); height: var(--size-icon-sm); color: var(--color-text-secondary); flex: none; }
+.h-suggestion-label { overflow: hidden; text-overflow: ellipsis; }
+.h-suggestion:hover { background: var(--color-state-hover); border-color: var(--color-border-strong); }
+.h-suggestion:active { transform: scale(var(--scale-pressed)); }
+.h-suggestion:disabled { color: var(--color-text-disabled); cursor: not-allowed; transform: none; background: var(--color-surface); border-color: var(--color-border); }
+.h-suggestion:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .h-suggestion { transition: none; } .h-suggestion:active { transform: none; } }

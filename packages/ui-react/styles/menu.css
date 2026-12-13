@@ -1,0 +1,62 @@
+/* 메뉴, 맥락 메뉴 */
+.h-menu-positioner { z-index: var(--z-index-popover); outline: none; }
+.h-menu {
+  box-sizing: border-box;
+  min-width: var(--h-menu-min-width, 200px); max-width: min(360px, calc(100vw - var(--space-6)));
+  max-height: min(var(--h-menu-max-height, 9999px), var(--available-height, 100dvh));
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--space-2);
+  background: var(--color-surface-overlay); color: var(--color-text-primary);
+  border: var(--border-width-thin) solid var(--color-border-overlay);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+  outline: none;
+  transform-origin: var(--transform-origin);
+  transition: opacity var(--duration-fast) var(--easing-standard), transform var(--duration-fast) var(--easing-standard);
+}
+.h-menu[data-starting-style], .h-menu[data-ending-style] { opacity: 0; transform: scale(0.97); }
+.h-menu[data-instant] { transition: none; }
+
+.h-menu-item {
+  display: flex; align-items: center; gap: var(--space-4);
+  min-height: var(--size-control-md); padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm);
+  font-size: var(--text-body-size); line-height: var(--text-body-lh); color: var(--color-text-primary);
+  text-decoration: none; cursor: default; outline: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.h-menu-item[data-highlighted] { background: var(--color-state-hover); }
+.h-menu-item[data-popup-open]:not([data-highlighted]) { background: var(--color-state-hover); }
+.h-menu-item:active { background: var(--color-state-pressed); }
+.h-menu-item[data-disabled] { color: var(--color-text-disabled); }
+.h-menu-item[data-tone='danger'] { color: var(--color-danger-text); }
+.h-menu-leading { display: inline-grid; place-items: center; flex: none; color: var(--color-text-secondary); }
+.h-menu-item[data-tone='danger'] .h-menu-leading, .h-menu-item[data-disabled] .h-menu-leading { color: inherit; }
+.h-menu-leading svg { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+.h-menu-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h-menu-trailing { flex: none; color: var(--color-text-tertiary); font-size: var(--text-callout-size); }
+.h-menu-shortcut {
+  flex: none; font-family: inherit; font-size: var(--text-caption-size); color: var(--color-text-tertiary);
+  letter-spacing: 0.04em; font-variant-numeric: tabular-nums;
+}
+.h-menu-indicator { display: inline-grid; place-items: center; flex: none; margin-left: auto; color: var(--color-text-primary); }
+.h-menu-check { display: inline-grid; place-items: center; }
+.h-menu-indicator svg { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+.h-menu-caret { display: inline-grid; place-items: center; flex: none; color: var(--color-text-tertiary); }
+.h-menu-caret svg { width: 12px; height: 12px; }
+
+.h-menu-group + .h-menu-group, .h-menu-group + .h-menu-item, .h-menu-item + .h-menu-group { margin-top: var(--space-2); }
+.h-menu-group-label {
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  font-size: var(--text-caption-size); line-height: var(--text-caption-lh); font-weight: var(--font-weight-medium); color: var(--color-text-secondary);
+}
+.h-menu-separator { height: var(--border-width-thin); background: var(--color-border); margin: var(--space-2) var(--space-3); }
+.h-menu-header { padding: var(--space-3) var(--space-4) var(--space-4); margin-bottom: var(--space-2); border-bottom: var(--border-width-thin) solid var(--color-border); }
+
+@media (pointer: coarse) {
+  .h-menu-item { min-height: var(--size-touch-target); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-menu { transition-duration: 0ms; }
+}
+
+/* 맥락 메뉴를 받는 영역: 길게 누를 때 글자 선택·시스템 메뉴가 뜨지 않게 */
+.h-context-trigger { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

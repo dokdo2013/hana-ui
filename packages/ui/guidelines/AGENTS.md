@@ -1,0 +1,89 @@
+# AI 작업 규칙
+
+앱에서 AI가 UI 코드를 짤 때 따르는 규칙입니다. 앱 저장소의 `AGENTS.md`나 `CLAUDE.md`에서 이 파일(또는 문서 사이트 루트의 `/llms.txt`)을 가리키게 하면 됩니다. 사람이 읽어도 같은 규칙입니다.
+
+## 한 줄 요약
+
+화면은 `@dokdo2013/hana-ui-react` 컴포넌트와 시맨틱 토큰으로만 만든다. 컴포넌트가 없으면 만들지 말고 멈춰서 알린다.
+
+## 컴포넌트 선택 순서
+
+1. **이미 있는 컴포넌트를 찾는다.** 문서 사이트의 Components 목록과 이 파일의 [컴포넌트 선택](#컴포넌트-선택)을 본다. 이름이 비슷한 컴포넌트가 여럿이면 각 컴포넌트 문서의 "언제 쓰고 언제 쓰지 않는지"를 따른다.
+2. **컴포넌트의 슬롯과 합성으로 해결한다.** `leading`, `trailing`, `action`, `meta`, `title`, `description` 슬롯에 다른 컴포넌트를 넣고, 링크는 `render={<a href />}`(Next.js는 `render={<Link href />}`), 열고 닫기와 값은 제어형 prop(`open`/`onOpenChange`, `value`/`onValueChange`)으로 다룬다. compound API(`Dialog.Root`, `Dialog.Content` 등)가 있으면 그것을 쓴다.
+3. **variant, tone, size로 모습을 선택한다.** `className`이나 `style`로 컴포넌트 모습을 바꾸지 않는다.
+4. **배치는 레이아웃만 짠다.** 컴포넌트 사이 배치용 `div`와 `display: flex`, `grid`는 괜찮다. 간격은 `var(--space-*)`만 쓴다.
+5. **그래도 안 되면 멈춘다.** 네이티브 요소나 다른 라이브러리로 흉내 내지 않는다. 무엇이 모자란지(컴포넌트, prop, variant) 한 줄로 알리고, 꼭 임시로 만들어야 하면 [예외 절차](./adoption.md#예외-절차)를 따른다.
+
+## 컴포넌트 선택
+
+| 하려는 것 | 컴포넌트 |
+| --- | --- |
+| 동작 실행 | Button (아이콘만 있으면 IconButton) |
+| 페이지 이동 | Link, 또는 Button `render={<a href />}` |
+| 텍스트 입력 | TextField, 여러 줄은 Textarea |
+| 숫자 입력 | NumberField |
+| 검색 | SearchField |
+| 여러 개 중 하나(목록이 길다) | Select |
+| 여러 개 중 하나(2~5개, 한눈에) | SegmentedControl 또는 RadioGroup |
+| 켜고 끄기(즉시 적용) | Switch |
+| 동의, 여러 개 선택 | Checkbox |
+| 범위 값 | Slider |
+| 같은 화면의 내용 나누기 | Tabs ([Tabs 쓰는 기준](./tabs.md)) |
+| 앱의 주요 영역 간 이동 | TabBar (모바일), Sidebar (데스크톱) |
+| 확인을 받아야 하는 일 | Dialog (모바일 아래에서 올라오면 BottomSheet) |
+| 몇 가지 동작 중 선택 | Menu |
+| 짧은 결과 알림 | Toast |
+| 화면 위쪽의 지속 알림 | Banner |
+| 관련 내용을 담는 박스 | Card |
+| 목록 한 행 | ListRow |
+| 분류 표시 | Tag ([Tag 쓰는 기준](./tag.md)) |
+| 개수, 새 소식 표시 | Badge |
+| 상태 점 | StatusDot |
+| 진행률 | Progress, 끝을 모르면 Spinner |
+| 로딩 중 플레이스홀더 | Skeleton |
+| 빈 화면, 오류와 다시 시도 | EmptyState |
+| 숫자 하나 강조 | Stat |
+| 키와 값 목록 | DescriptionList |
+| 표 | Table |
+| 페이지 제목 | PageHeader, 섹션 제목은 SectionTitle |
+| 대화 | Message, PromptInput |
+| 아이콘, 브랜드 로고 | Icon |
+
+## 화면 짜기
+
+여러 컴포넌트를 한 화면으로 조합할 때는 문서 사이트의 화면 패턴(`#/patterns/<패턴>`)을 따른다: Settings, Dashboard, Search & Filter, Form Validation, Loading, Empty & Error, Destructive Actions, AI Conversation, Responsive Navigation. 패턴마다 컴포넌트 순서, 간격 토큰, 버튼 위치, Do/Don't가 있다.
+
+컨트롤 크기는 컴포넌트마다 정하지 않고 화면의 정보 밀도로 선택한다. 정보가 많은 화면(관리자, 표, 개발 도구)은 `size="sm"`(32px), 일반 웹 화면은 `md`(40px), 휴대폰 화면은 `lg`(52px)를 쓴다. 모든 입력 컴포넌트(Button, TextField, SearchField, Select, Combobox, NumberField)에 sm, md, lg가 같은 높이로 있어 한 줄에 섞어도 맞는다. 툴바나 폼 하나에는 한 크기만 쓰고, `Table density="sm"`은 sm 컨트롤과 함께 쓴다. 따로 밀도 설정은 없다.
+
+## 하지 않는 것
+
+- 네이티브 `button`, `input`, `select`, `textarea`, `dialog`, `table`, `progress`, `hr`, `details`를 쓰지 않는다(컴포넌트의 `render` 슬롯 안은 예외).
+- 다른 UI 라이브러리(`@mui`, `antd`, `@chakra-ui`, `@radix-ui`, `@headlessui`, shadcn 복사본)와 `@base-ui/react`를 직접 가져오지 않는다.
+- 아이콘 라이브러리(`lucide-react`, `@phosphor-icons/react` 등)와 네이티브 `<svg>` 아이콘을 쓰지 않는다. `Icon`을 쓴다.
+- hex, `rgb()`, `hsl()`, Tailwind 임의 색(`bg-[#...]`), 기본 팔레트(`bg-red-500`)를 쓰지 않는다. `var(--color-*)`나 컴포넌트의 `tone`을 쓴다.
+- px 간격(`padding: 12`, `p-[13px]`)을 쓰지 않는다. `var(--space-*)`를 쓴다.
+- 프리미티브 토큰(`--gray-12`, `--yellow-6`)을 쓰지 않는다. 시맨틱 토큰만 쓴다.
+- 컴포넌트를 감싸서 모습을 바꾸는 앱 전용 래퍼를 만들지 않는다.
+- 화면에 설명 텍스트("Z 키로 되돌릴 수 있습니다" 같은 사용법 안내), 행마다 아이콘 박스, 가운뎃점으로 이어 붙인 메타 텍스트, em dash를 넣지 않는다. 문구는 짧은 동사와 명사로 쓴다.
+- 린트를 `eslint-disable`로 끄지 않는다. 꼭 꺼야 하면 `-- 사유`를 적고 왜 컴포넌트로 안 되는지 알린다.
+
+## 사진·영상 위에 얹기
+
+이미지 위의 텍스트·버튼·태그는 이미지가 밝든 어둡든, 화면이 라이트 테마든 다크 테마든 같은 어두운 유리로 렌더링한다. 컴포넌트의 미디어 변형을 쓴다: `Tag variant="overlay"`, `Button tone="on-media"`, `MediaThumbnail`의 `duration`·`progress` 슬롯. 직접 꾸밀 때는 미디어 토큰만 쓴다: 배경 `--color-surface-on-media`(호버하면 `-hover`), 텍스트·아이콘 `--color-text-on-media`(약하게 `-secondary`), 테두리·진행 바 배경 `--color-border-on-media`, 이미지 전체를 어둡게 덮을 때 `--color-media-scrim`, 전체 화면 보기 배경 `--color-media-scrim-strong`. 어두운 색을 빌리려고 `data-theme="dark"`를 붙이지 않는다(안의 컴포넌트까지 다크 테마가 되어 메뉴·툴팁 색이 틀어진다). 이미지 위 오버레이는 모서리마다 하나, 짧게 둔다.
+
+## 끝내기 전에 확인
+
+- `pnpm eslint .`이 `@hana/*` 위반 없이 통과한다.
+- `pnpm hana-ui-audit src`의 위반 수가 늘지 않았다.
+- 라이트 테마와 다크 테마 둘 다에서 토큰 색으로 보인다(하드코딩 색이 없으면 자동으로 맞다).
+
+## 기준 문서
+
+- [API 규칙](../../ui-react/CONVENTIONS.md): 제어형과 비제어형, 트리거 없이, `render`, ReactNode 슬롯, 같은 이름
+- [앱에 적용하기](./adoption.md): 설치, 린트, CI, 예외 절차
+- [린트 규칙](./lint-rules.md): `@dokdo2013/hana-ui-eslint` 규칙과 옵션
+- [멀티 플랫폼](./multi-platform.md): Compose, SwiftUI 이름과 가드
+- [Tabs 쓰는 기준](./tabs.md): 밑줄과 pill 모양 중 선택하는 기준
+- [Tag 쓰는 기준](./tag.md): Tag와 Badge, StatusDot 중 선택하는 기준
+- 화면 패턴: 문서 사이트 `#/patterns/<패턴>`
+- 컴포넌트별 문서: 문서 사이트 `#/components/<컴포넌트>`

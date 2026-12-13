@@ -1,0 +1,6 @@
+/* 링크: 글 안의 이동. 밑줄은 강조색, 올리면 글자색 */
+.h-link { color: var(--color-text-primary); text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; cursor: pointer; font-weight: var(--font-weight-medium); border-radius: 2px; }
+.h-link:hover { text-decoration-color: var(--color-text-primary); }
+.h-link:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
+.h-link[data-variant='quiet'] { text-decoration: none; color: var(--color-accent-text); }
+.h-link[data-variant='quiet']:hover { text-decoration: underline; }

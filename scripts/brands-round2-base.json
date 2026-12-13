@@ -1,0 +1,3456 @@
+{
+  "$description": "Hana UI brand marks. mono = single color (currentColor). color = official colors (a separate upstream color file, or the mono shape filled with hex). on-dark is generated for dark marks. Trademarks belong to their owners; marks identify which company or service a thing belongs to. category groups marks for docs and pickers (see categories).",
+  "sources": {
+    "simple-icons": {
+      "package": "simple-icons",
+      "version": "16.40.0",
+      "license": "CC0-1.0",
+      "url": "https://github.com/simple-icons/simple-icons"
+    },
+    "lobehub": {
+      "package": "@lobehub/icons-static-svg",
+      "version": "1.107.0",
+      "license": "MIT",
+      "url": "https://github.com/lobehub/lobe-icons"
+    },
+    "hana": {
+      "repo": "dokdo2013/hana-llm",
+      "file": "assets/logo/hana-mark-mono.svg",
+      "license": "Owned by Hana (dokdo2013)"
+    },
+    "official": {
+      "license": "Trademark of its owner. Used only to identify the service (nominative use).",
+      "note": "Official SVG published by the company itself (brand-asset page, site header inline SVG, favicon.svg) kept unchanged in icons/brand/official/<file>.svg, with its download url and date in the brand entry. Used only when no CC0 or MIT source exists or the free source is out of date. Raster-only marks are not added (no tracing of raster logos). Entries with normalize are cleaned with svgo; entries with trace get their one-color mark by rendering the vendor vector and outlining it (scripts/lib/brand-svg.mjs)."
+    },
+    "thesvg": {
+      "package": "@iconify-json/thesvg",
+      "version": "1.2.23",
+      "colorPackage": "@iconify-json/thesvg-color",
+      "colorVersion": "1.2.36",
+      "license": "MIT",
+      "url": "https://github.com/glincker/thesvg"
+    },
+    "wikimedia": {
+      "license": "Trademark of its owner. Used only to identify the service (nominative use). SVG files from Wikimedia Commons; each file page is in the brand entry.",
+      "note": "Used when neither a CC0/MIT set nor the company site has an SVG. Kept unchanged in icons/brand/wikimedia/<file>.svg."
+    }
+  },
+  "categories": {
+    "ai": "AI",
+    "dev": "개발",
+    "cloud": "클라우드·인프라",
+    "messenger": "메신저·SNS",
+    "work": "업무·생산성",
+    "media": "미디어·정보",
+    "korea": "한국 서비스",
+    "payment": "결제·금융",
+    "travel": "여행·교통",
+    "home": "집·기기",
+    "company": "회사·플랫폼",
+    "browser": "브라우저",
+    "streaming": "방송·스트리밍",
+    "naver": "네이버",
+    "connect": "연결·규격"
+  },
+  "excluded": {
+    "slack": "No CC0 or MIT source (removed from Simple Icons, not in lobehub).",
+    "wechat-pay": "Not in Simple Icons 16.40.0 or lobehub 1.107.0; no official SVG download found."
+  },
+  "brands": {
+    "openai": {
+      "title": "OpenAI",
+      "category": "ai",
+      "aliases": ["chatgpt", "gpt", "오픈AI", "챗GPT", "chatgpt-pro", "chatgpt-credits", "openai-credits"],
+      "hex": "#000000",
+      "mono": { "from": "lobehub", "file": "openai" },
+      "color": "fill"
+    },
+    "anthropic": {
+      "title": "Anthropic",
+      "category": "ai",
+      "aliases": ["앤트로픽"],
+      "hex": "#191919",
+      "mono": { "from": "simple-icons", "slug": "anthropic" },
+      "color": "fill"
+    },
+    "claude": {
+      "title": "Claude",
+      "category": "ai",
+      "aliases": ["클로드", "claude-max", "claude-credits"],
+      "hex": "#D97757",
+      "mono": { "from": "simple-icons", "slug": "claude" },
+      "color": "fill"
+    },
+    "google": {
+      "title": "Google",
+      "category": "company",
+      "aliases": ["구글"],
+      "hex": "#4285F4",
+      "mono": { "from": "simple-icons", "slug": "google" },
+      "color": { "from": "lobehub", "file": "google-color" }
+    },
+    "gemini": {
+      "title": "Google Gemini",
+      "category": "ai",
+      "aliases": ["googlegemini", "제미나이", "gemini-credits", "gemini-credits-pin"],
+      "hex": "#3186FF",
+      "mono": { "from": "simple-icons", "slug": "googlegemini" },
+      "color": { "from": "lobehub", "file": "gemini-color" }
+    },
+    "deepseek": {
+      "title": "DeepSeek",
+      "category": "ai",
+      "aliases": ["딥시크"],
+      "hex": "#5786FE",
+      "mono": { "from": "simple-icons", "slug": "deepseek" },
+      "color": "fill"
+    },
+    "xai": {
+      "title": "xAI",
+      "category": "ai",
+      "aliases": ["x-ai"],
+      "hex": "#000000",
+      "mono": { "from": "lobehub", "file": "xai" },
+      "color": "fill",
+      "box": [0.99, 0.99, 22.04, 22.04]
+    },
+    "grok": {
+      "title": "Grok",
+      "category": "ai",
+      "aliases": ["supergrok"],
+      "hex": "#000000",
+      "mono": { "from": "lobehub", "file": "grok" },
+      "color": "fill"
+    },
+    "meta": {
+      "title": "Meta",
+      "category": "company",
+      "aliases": ["llama", "메타"],
+      "hex": "#0467DF",
+      "mono": { "from": "simple-icons", "slug": "meta" },
+      "color": { "from": "lobehub", "file": "meta-color" }
+    },
+    "mistral": {
+      "title": "Mistral AI",
+      "category": "ai",
+      "aliases": ["mistralai", "le-chat", "mistral-vibe"],
+      "hex": "#FA520F",
+      "mono": { "from": "simple-icons", "slug": "mistralai" },
+      "color": { "from": "lobehub", "file": "mistral-color" }
+    },
+    "perplexity": {
+      "title": "Perplexity",
+      "category": "ai",
+      "aliases": [],
+      "hex": "#1FB8CD",
+      "mono": { "from": "simple-icons", "slug": "perplexity" },
+      "color": "fill"
+    },
+    "antigravity": {
+      "title": "Google Antigravity",
+      "category": "ai",
+      "aliases": ["agy", "agy-cli"],
+      "hex": "#3186FF",
+      "mono": { "from": "lobehub", "file": "antigravity" },
+      "color": { "from": "lobehub", "file": "antigravity-color" }
+    },
+    "openrouter": {
+      "title": "OpenRouter",
+      "category": "ai",
+      "aliases": ["open-router"],
+      "hex": "#7624F4",
+      "mono": { "from": "official", "file": "openrouter-glyph-ink", "url": "https://openrouter.ai/brand/logos/transparent/glyph/svg/glyph-ink.svg", "fetched": "2026-12-12", "note": "trademark, nominative use to identify the service" },
+      "color": "fill",
+      "darkHex": "#C8FF00"
+    },
+    "opencode": {
+      "title": "OpenCode",
+      "category": "ai",
+      "aliases": ["opencode-go", "opencode-go2", "opencode-go3"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "opencode" },
+      "color": "fill"
+    },
+    "commandcode": {
+      "title": "Command Code",
+      "category": "ai",
+      "aliases": ["command-code", "commandcode2", "commandcode3"],
+      "hex": "#000000",
+      "mono": { "from": "lobehub", "file": "commandcode" },
+      "color": "fill"
+    },
+    "kimi": {
+      "title": "Kimi",
+      "category": "ai",
+      "aliases": ["kimi-code"],
+      "hex": "#1783FF",
+      "mono": { "from": "simple-icons", "slug": "kimi" },
+      "color": { "from": "lobehub", "file": "kimi-color" }
+    },
+    "moonshot": {
+      "title": "Moonshot AI",
+      "category": "ai",
+      "aliases": ["moonshotai"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "moonshotai" },
+      "color": "fill"
+    },
+    "zhipu": {
+      "title": "Zhipu AI",
+      "category": "ai",
+      "aliases": ["chatglm", "bigmodel", "智谱"],
+      "hex": "#3859FF",
+      "mono": { "from": "lobehub", "file": "zhipu" },
+      "color": { "from": "lobehub", "file": "zhipu-color" }
+    },
+    "qwen": {
+      "title": "Qwen",
+      "category": "ai",
+      "aliases": ["tongyi"],
+      "hex": "#6950EF",
+      "mono": { "from": "simple-icons", "slug": "qwen" },
+      "color": "fill"
+    },
+    "minimax": {
+      "title": "MiniMax",
+      "category": "ai",
+      "aliases": ["hailuo"],
+      "hex": "#E73562",
+      "mono": { "from": "lobehub", "file": "minimax" },
+      "color": { "from": "lobehub", "file": "minimax-color" }
+    },
+    "alibaba": {
+      "title": "Alibaba",
+      "category": "company",
+      "aliases": ["alibabacloud", "알리바바", "bailian", "bailian-token-plan"],
+      "hex": "#FF6003",
+      "mono": { "from": "lobehub", "file": "alibaba" },
+      "color": { "from": "lobehub", "file": "alibaba-color" }
+    },
+    "tencent": {
+      "title": "Tencent",
+      "category": "company",
+      "aliases": ["텐센트"],
+      "hex": "#0052D9",
+      "mono": { "from": "lobehub", "file": "tencent" },
+      "color": { "from": "lobehub", "file": "tencent-color" },
+      "box": [0.99, 0.51, 23.02, 23.02]
+    },
+    "stepfun": {
+      "title": "StepFun",
+      "category": "ai",
+      "aliases": [],
+      "hex": "#0160FF",
+      "mono": { "from": "lobehub", "file": "stepfun" },
+      "color": { "from": "lobehub", "file": "stepfun-color" }
+    },
+    "meituan": {
+      "title": "Meituan",
+      "category": "company",
+      "aliases": ["메이투안", "美团"],
+      "hex": "#FFD100",
+      "mono": { "from": "simple-icons", "slug": "meituan" },
+      "color": "fill"
+    },
+    "xiaomi": {
+      "title": "Xiaomi",
+      "category": "home",
+      "aliases": ["샤오미"],
+      "hex": "#FF6900",
+      "mono": { "from": "simple-icons", "slug": "xiaomi" },
+      "color": "fill"
+    },
+    "nvidia": {
+      "title": "NVIDIA",
+      "category": "company",
+      "aliases": ["엔비디아"],
+      "hex": "#76B900",
+      "mono": { "from": "simple-icons", "slug": "nvidia" },
+      "color": "fill"
+    },
+    "huggingface": {
+      "title": "Hugging Face",
+      "category": "ai",
+      "aliases": [],
+      "hex": "#FFD21E",
+      "mono": { "from": "simple-icons", "slug": "huggingface" },
+      "color": { "from": "lobehub", "file": "huggingface-color" }
+    },
+    "ollama": {
+      "title": "Ollama",
+      "category": "ai",
+      "aliases": [],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "ollama" },
+      "color": "fill"
+    },
+    "cursor": {
+      "title": "Cursor",
+      "category": "ai",
+      "aliases": [],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "cursor" },
+      "color": "fill"
+    },
+    "github-copilot": {
+      "title": "GitHub Copilot",
+      "category": "ai",
+      "aliases": ["githubcopilot", "copilot"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "githubcopilot" },
+      "color": "fill"
+    },
+    "hana": {
+      "title": "Hana",
+      "category": "ai",
+      "aliases": ["hana-local", "하나"],
+      "hex": "#E3A53D",
+      "mono": { "from": "hana", "file": "hana-mark-mono" },
+      "color": "fill"
+    },
+    "github": {
+      "title": "GitHub",
+      "category": "dev",
+      "aliases": ["깃허브"],
+      "hex": "#181717",
+      "mono": { "from": "simple-icons", "slug": "github" },
+      "color": "fill"
+    },
+    "discord": {
+      "title": "Discord",
+      "category": "messenger",
+      "aliases": ["디스코드"],
+      "hex": "#5865F2",
+      "mono": { "from": "simple-icons", "slug": "discord" },
+      "color": "fill"
+    },
+    "notion": {
+      "title": "Notion",
+      "category": "work",
+      "aliases": ["노션"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "notion" },
+      "color": "fill"
+    },
+    "apple": {
+      "title": "Apple",
+      "category": "company",
+      "aliases": ["애플"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "apple" },
+      "color": "fill"
+    },
+    "kakaotalk": {
+      "title": "KakaoTalk",
+      "category": "messenger",
+      "aliases": ["카카오톡"],
+      "hex": "#FFCD00",
+      "mono": { "from": "simple-icons", "slug": "kakaotalk" },
+      "color": "fill"
+    },
+    "naver": {
+      "title": "NAVER",
+      "category": "naver",
+      "aliases": ["네이버"],
+      "hex": "#03C75A",
+      "mono": { "from": "simple-icons", "slug": "naver" },
+      "color": "fill"
+    },
+    "gmail": {
+      "title": "Gmail",
+      "category": "work",
+      "aliases": ["지메일"],
+      "hex": "#EA4335",
+      "mono": { "from": "simple-icons", "slug": "gmail" },
+      "color": "fill"
+    },
+    "google-calendar": {
+      "title": "Google Calendar",
+      "category": "work",
+      "aliases": ["googlecalendar", "구글 캘린더"],
+      "hex": "#4285F4",
+      "mono": { "from": "simple-icons", "slug": "googlecalendar" },
+      "color": "fill"
+    },
+    "youtube": {
+      "title": "YouTube",
+      "category": "media",
+      "aliases": ["유튜브"],
+      "hex": "#FF0000",
+      "mono": { "from": "simple-icons", "slug": "youtube" },
+      "color": "fill"
+    },
+    "telegram": {
+      "title": "Telegram",
+      "category": "messenger",
+      "aliases": ["텔레그램"],
+      "hex": "#26A5E4",
+      "mono": { "from": "simple-icons", "slug": "telegram" },
+      "color": "fill"
+    },
+    "x": {
+      "title": "X",
+      "category": "messenger",
+      "aliases": ["twitter", "트위터"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "x" },
+      "color": "fill"
+    },
+    "samsung": {
+      "title": "Samsung",
+      "category": "home",
+      "aliases": ["삼성"],
+      "hex": "#1428A0",
+      "mono": { "from": "simple-icons", "slug": "samsung" },
+      "color": "fill"
+    },
+    "cloudflare": {
+      "title": "Cloudflare",
+      "category": "cloud",
+      "aliases": ["클라우드플레어"],
+      "hex": "#F38020",
+      "mono": { "from": "simple-icons", "slug": "cloudflare" },
+      "color": "fill"
+    },
+    "tailscale": {
+      "title": "Tailscale",
+      "category": "cloud",
+      "aliases": ["테일스케일"],
+      "hex": "#242424",
+      "mono": { "from": "simple-icons", "slug": "tailscale" },
+      "color": "fill"
+    },
+    "home-assistant": {
+      "title": "Home Assistant",
+      "category": "home",
+      "aliases": ["homeassistant", "ha"],
+      "hex": "#18BCF2",
+      "mono": { "from": "simple-icons", "slug": "homeassistant" },
+      "color": "fill"
+    },
+    "1password": {
+      "title": "1Password",
+      "category": "work",
+      "aliases": ["onepassword"],
+      "hex": "#145FE4",
+      "mono": { "from": "simple-icons", "slug": "1password" },
+      "color": "fill"
+    },
+    "linear": {
+      "title": "Linear",
+      "category": "work",
+      "aliases": [],
+      "hex": "#5E6AD2",
+      "mono": { "from": "simple-icons", "slug": "linear" },
+      "color": "fill"
+    },
+    "zai": {
+      "title": "Z.ai",
+      "category": "ai",
+      "aliases": ["glm", "z-ai", "zhipu-glm", "zdotai"],
+      "hex": "#2D2D2D",
+      "mono": { "from": "simple-icons", "slug": "zdotai" },
+      "color": "fill"
+    },
+    "meta-ai": {
+      "title": "Meta AI",
+      "category": "ai",
+      "aliases": ["metaai"],
+      "hex": "#9844FF",
+      "mono": { "from": "simple-icons", "slug": "metaai" },
+      "color": { "from": "lobehub", "file": "metaai-color" }
+    },
+    "codex": {
+      "title": "Codex",
+      "category": "ai",
+      "aliases": ["openai-codex", "코덱스"],
+      "hex": "#FFF",
+      "mono": { "from": "lobehub", "file": "codex" },
+      "color": { "from": "lobehub", "file": "codex-color" }
+    },
+    "claude-code": {
+      "title": "Claude Code",
+      "category": "ai",
+      "aliases": ["claudecode"],
+      "hex": "#D97757",
+      "mono": { "from": "simple-icons", "slug": "claudecode" },
+      "color": { "from": "lobehub", "file": "claudecode-color" }
+    },
+    "mcp": {
+      "title": "Model Context Protocol",
+      "category": "ai",
+      "aliases": ["modelcontextprotocol"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "modelcontextprotocol" },
+      "color": "fill"
+    },
+    "hermes-agent": {
+      "title": "Hermes Agent",
+      "category": "ai",
+      "aliases": ["hermes", "hermesagent"],
+      "hex": null,
+      "mono": { "from": "lobehub", "file": "hermesagent" },
+      "color": null,
+      "box": [0.5, 0, 24, 24]
+    },
+    "nous-research": {
+      "title": "Nous Research",
+      "category": "ai",
+      "aliases": ["nousresearch"],
+      "hex": null,
+      "mono": { "from": "lobehub", "file": "nousresearch" },
+      "color": null,
+      "box": [0.5, 0, 24, 24]
+    },
+    "openclaw": {
+      "title": "OpenClaw",
+      "category": "ai",
+      "aliases": [],
+      "hex": "#FF4D4D",
+      "mono": { "from": "lobehub", "file": "openclaw" },
+      "color": { "from": "lobehub", "file": "openclaw-color" },
+      "box": [0, 0.68, 24, 24]
+    },
+    "gemma": {
+      "title": "Gemma",
+      "category": "ai",
+      "aliases": [],
+      "hex": "#446EFF",
+      "mono": { "from": "lobehub", "file": "gemma" },
+      "color": { "from": "lobehub", "file": "gemma-color" }
+    },
+    "deepmind": {
+      "title": "Google DeepMind",
+      "category": "ai",
+      "aliases": ["googledeepmind"],
+      "hex": "#4285F4",
+      "mono": { "from": "lobehub", "file": "deepmind" },
+      "color": { "from": "lobehub", "file": "deepmind-color" }
+    },
+    "upstage": {
+      "title": "Upstage",
+      "category": "ai",
+      "aliases": ["solar", "업스테이지"],
+      "hex": "#AEBCFE",
+      "mono": { "from": "lobehub", "file": "upstage" },
+      "color": { "from": "lobehub", "file": "upstage-color" }
+    },
+    "elevenlabs": {
+      "title": "ElevenLabs",
+      "category": "ai",
+      "aliases": [],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "elevenlabs" },
+      "color": "fill"
+    },
+    "fireworks": {
+      "title": "Fireworks AI",
+      "category": "ai",
+      "aliases": ["fireworksai"],
+      "hex": "#5019C5",
+      "mono": { "from": "lobehub", "file": "fireworks" },
+      "color": { "from": "lobehub", "file": "fireworks-color" },
+      "box": [0, -1, 24, 24]
+    },
+    "together": {
+      "title": "Together AI",
+      "category": "ai",
+      "aliases": ["togetherai"],
+      "hex": "#EF2CC1",
+      "mono": { "from": "lobehub", "file": "together" },
+      "color": { "from": "lobehub", "file": "together-color" },
+      "box": [0, 0.66, 24, 24]
+    },
+    "vllm": {
+      "title": "vLLM",
+      "category": "ai",
+      "aliases": [],
+      "hex": "#30A2FF",
+      "mono": { "from": "lobehub", "file": "vllm" },
+      "color": { "from": "lobehub", "file": "vllm-color" },
+      "box": [-0.3, 0.02, 23.02, 23.02]
+    },
+    "langchain": {
+      "title": "LangChain",
+      "category": "ai",
+      "aliases": [],
+      "hex": "#7FC8FF",
+      "mono": { "from": "simple-icons", "slug": "langchain" },
+      "color": "fill"
+    },
+    "lovable": {
+      "title": "Lovable",
+      "category": "ai",
+      "aliases": [],
+      "hex": "#FE7B02",
+      "mono": { "from": "lobehub", "file": "lovable" },
+      "color": { "from": "lobehub", "file": "lovable-color" }
+    },
+    "longcat": {
+      "title": "LongCat",
+      "category": "ai",
+      "aliases": [],
+      "hex": "#29E154",
+      "mono": { "from": "lobehub", "file": "longcat" },
+      "color": { "from": "lobehub", "file": "longcat-color" },
+      "box": [0, -0.57, 24, 24]
+    },
+    "cohere": {
+      "title": "Cohere",
+      "category": "ai",
+      "aliases": [],
+      "hex": "#39594D",
+      "mono": { "from": "lobehub", "file": "cohere" },
+      "color": { "from": "lobehub", "file": "cohere-color" },
+      "box": [0.99, 0.99, 22.04, 22.04]
+    },
+    "stability": {
+      "title": "Stability AI",
+      "category": "ai",
+      "aliases": ["stabilityai"],
+      "hex": "#E80000",
+      "mono": { "from": "lobehub", "file": "stability" },
+      "color": { "from": "lobehub", "file": "stability-color" },
+      "box": [0.99, 0.99, 22.04, 22.04]
+    },
+    "bedrock": {
+      "title": "Amazon Bedrock",
+      "category": "ai",
+      "aliases": ["aws-bedrock"],
+      "hex": "#6350FB",
+      "mono": { "from": "lobehub", "file": "bedrock" },
+      "color": { "from": "lobehub", "file": "bedrock-color" },
+      "box": [1.48, 0.99, 22.04, 22.04]
+    },
+    "pytorch": {
+      "title": "PyTorch",
+      "category": "ai",
+      "aliases": [],
+      "hex": "#EE4C2C",
+      "mono": { "from": "simple-icons", "slug": "pytorch" },
+      "color": "fill"
+    },
+    "microsoft": {
+      "title": "Microsoft",
+      "category": "company",
+      "aliases": ["마이크로소프트"],
+      "hex": "#F25022",
+      "mono": { "from": "lobehub", "file": "microsoft" },
+      "color": { "from": "lobehub", "file": "microsoft-color" },
+      "box": [1.97, 1.97, 20.05, 20.05]
+    },
+    "bytedance": {
+      "title": "ByteDance",
+      "category": "company",
+      "aliases": ["바이트댄스"],
+      "hex": "#3C8CFF",
+      "mono": { "from": "lobehub", "file": "bytedance" },
+      "color": { "from": "lobehub", "file": "bytedance-color" },
+      "box": [0.99, 1.48, 22.04, 22.04]
+    },
+    "huawei": {
+      "title": "Huawei",
+      "category": "company",
+      "aliases": ["화웨이"],
+      "hex": "#FF0000",
+      "mono": { "from": "simple-icons", "slug": "huawei" },
+      "color": "fill"
+    },
+    "hyundai": {
+      "title": "Hyundai",
+      "category": "company",
+      "aliases": ["현대"],
+      "hex": "#002C5E",
+      "mono": { "from": "simple-icons", "slug": "hyundai" },
+      "color": "fill"
+    },
+    "twenty": {
+      "title": "Twenty",
+      "category": "work",
+      "aliases": ["twentycrm"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "twenty" },
+      "color": "fill"
+    },
+    "aws": {
+      "title": "AWS",
+      "category": "cloud",
+      "aliases": ["amazonwebservices", "amazon-web-services"],
+      "hex": "#F90",
+      "mono": { "from": "lobehub", "file": "aws" },
+      "color": { "from": "lobehub", "file": "aws-color" },
+      "box": [0, 1.17, 24, 24]
+    },
+    "azure": {
+      "title": "Microsoft Azure",
+      "category": "cloud",
+      "aliases": ["microsoftazure"],
+      "hex": "#0078D4",
+      "mono": { "from": "lobehub", "file": "azure" },
+      "color": { "from": "lobehub", "file": "azure-color" }
+    },
+    "google-cloud": {
+      "title": "Google Cloud",
+      "category": "cloud",
+      "aliases": ["googlecloud", "gcp"],
+      "hex": "#4285F4",
+      "mono": { "from": "simple-icons", "slug": "googlecloud" },
+      "color": { "from": "lobehub", "file": "googlecloud-color" }
+    },
+    "vercel": {
+      "title": "Vercel",
+      "category": "cloud",
+      "aliases": ["버셀"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "vercel" },
+      "color": "fill"
+    },
+    "cloudflare-pages": {
+      "title": "Cloudflare Pages",
+      "category": "cloud",
+      "aliases": ["cloudflarepages"],
+      "hex": "#F38020",
+      "mono": { "from": "simple-icons", "slug": "cloudflarepages" },
+      "color": "fill"
+    },
+    "cloudflare-workers": {
+      "title": "Cloudflare Workers",
+      "category": "cloud",
+      "aliases": ["cloudflareworkers"],
+      "hex": "#F38020",
+      "mono": { "from": "simple-icons", "slug": "cloudflareworkers" },
+      "color": "fill"
+    },
+    "hetzner": {
+      "title": "Hetzner",
+      "category": "cloud",
+      "aliases": [],
+      "hex": "#D50C2D",
+      "mono": { "from": "simple-icons", "slug": "hetzner" },
+      "color": "fill"
+    },
+    "proxmox": {
+      "title": "Proxmox",
+      "category": "cloud",
+      "aliases": ["pve", "프록스목스"],
+      "hex": "#E57000",
+      "mono": { "from": "simple-icons", "slug": "proxmox" },
+      "color": "fill"
+    },
+    "railway": {
+      "title": "Railway",
+      "category": "cloud",
+      "aliases": [],
+      "hex": "#0B0D0E",
+      "mono": { "from": "simple-icons", "slug": "railway" },
+      "color": "fill"
+    },
+    "supabase": {
+      "title": "Supabase",
+      "category": "cloud",
+      "aliases": [],
+      "hex": "#3FCF8E",
+      "mono": { "from": "simple-icons", "slug": "supabase" },
+      "color": "fill"
+    },
+    "firebase": {
+      "title": "Firebase",
+      "category": "cloud",
+      "aliases": [],
+      "hex": "#DD2C00",
+      "mono": { "from": "simple-icons", "slug": "firebase" },
+      "color": "fill"
+    },
+    "docker": {
+      "title": "Docker",
+      "category": "cloud",
+      "aliases": ["도커"],
+      "hex": "#6172FF",
+      "mono": { "from": "simple-icons", "slug": "docker" },
+      "color": "fill"
+    },
+    "kubernetes": {
+      "title": "Kubernetes",
+      "category": "cloud",
+      "aliases": ["k8s"],
+      "hex": "#326CE5",
+      "mono": { "from": "simple-icons", "slug": "kubernetes" },
+      "color": "fill"
+    },
+    "terraform": {
+      "title": "Terraform",
+      "category": "cloud",
+      "aliases": [],
+      "hex": "#844FBA",
+      "mono": { "from": "simple-icons", "slug": "terraform" },
+      "color": "fill"
+    },
+    "opentofu": {
+      "title": "OpenTofu",
+      "category": "cloud",
+      "aliases": [],
+      "hex": "#FFDA18",
+      "mono": { "from": "simple-icons", "slug": "opentofu" },
+      "color": "fill"
+    },
+    "nginx": {
+      "title": "NGINX",
+      "category": "cloud",
+      "aliases": [],
+      "hex": "#009639",
+      "mono": { "from": "simple-icons", "slug": "nginx" },
+      "color": "fill"
+    },
+    "wireguard": {
+      "title": "WireGuard",
+      "category": "cloud",
+      "aliases": [],
+      "hex": "#88171A",
+      "mono": { "from": "simple-icons", "slug": "wireguard" },
+      "color": "fill"
+    },
+    "grafana": {
+      "title": "Grafana",
+      "category": "cloud",
+      "aliases": [],
+      "hex": "#F46800",
+      "mono": { "from": "simple-icons", "slug": "grafana" },
+      "color": "fill"
+    },
+    "sentry": {
+      "title": "Sentry",
+      "category": "cloud",
+      "aliases": [],
+      "hex": "#362D59",
+      "mono": { "from": "simple-icons", "slug": "sentry" },
+      "color": "fill"
+    },
+    "ubuntu": {
+      "title": "Ubuntu",
+      "category": "cloud",
+      "aliases": [],
+      "hex": "#E95420",
+      "mono": { "from": "simple-icons", "slug": "ubuntu" },
+      "color": "fill"
+    },
+    "debian": {
+      "title": "Debian",
+      "category": "cloud",
+      "aliases": [],
+      "hex": "#A81D33",
+      "mono": { "from": "simple-icons", "slug": "debian" },
+      "color": "fill"
+    },
+    "linux": {
+      "title": "Linux",
+      "category": "cloud",
+      "aliases": [],
+      "hex": "#FCC624",
+      "mono": { "from": "simple-icons", "slug": "linux" },
+      "color": "fill"
+    },
+    "git": {
+      "title": "Git",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#F03C2E",
+      "mono": { "from": "simple-icons", "slug": "git" },
+      "color": "fill"
+    },
+    "github-actions": {
+      "title": "GitHub Actions",
+      "category": "dev",
+      "aliases": ["githubactions"],
+      "hex": "#2088FF",
+      "mono": { "from": "simple-icons", "slug": "githubactions" },
+      "color": "fill"
+    },
+    "gitlab": {
+      "title": "GitLab",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#FC6D26",
+      "mono": { "from": "simple-icons", "slug": "gitlab" },
+      "color": "fill"
+    },
+    "gitea": {
+      "title": "Gitea",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#609926",
+      "mono": { "from": "simple-icons", "slug": "gitea" },
+      "color": "fill"
+    },
+    "npm": {
+      "title": "npm",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#CB3837",
+      "mono": { "from": "simple-icons", "slug": "npm" },
+      "color": "fill"
+    },
+    "pnpm": {
+      "title": "pnpm",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#F69220",
+      "mono": { "from": "simple-icons", "slug": "pnpm" },
+      "color": "fill"
+    },
+    "nodejs": {
+      "title": "Node.js",
+      "category": "dev",
+      "aliases": ["node", "nodedotjs"],
+      "hex": "#5FA04E",
+      "mono": { "from": "simple-icons", "slug": "nodedotjs" },
+      "color": "fill"
+    },
+    "bun": {
+      "title": "Bun",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "bun" },
+      "color": "fill"
+    },
+    "typescript": {
+      "title": "TypeScript",
+      "category": "dev",
+      "aliases": ["ts"],
+      "hex": "#3178C6",
+      "mono": { "from": "simple-icons", "slug": "typescript" },
+      "color": "fill"
+    },
+    "javascript": {
+      "title": "JavaScript",
+      "category": "dev",
+      "aliases": ["js"],
+      "hex": "#F7DF1E",
+      "mono": { "from": "simple-icons", "slug": "javascript" },
+      "color": "fill"
+    },
+    "python": {
+      "title": "Python",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#3776AB",
+      "mono": { "from": "simple-icons", "slug": "python" },
+      "color": "fill"
+    },
+    "rust": {
+      "title": "Rust",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "rust" },
+      "color": "fill"
+    },
+    "kotlin": {
+      "title": "Kotlin",
+      "category": "dev",
+      "aliases": ["코틀린"],
+      "hex": "#7F52FF",
+      "mono": { "from": "simple-icons", "slug": "kotlin" },
+      "color": "fill"
+    },
+    "swift": {
+      "title": "Swift",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#F05138",
+      "mono": { "from": "simple-icons", "slug": "swift" },
+      "color": "fill"
+    },
+    "react": {
+      "title": "React",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#61DAFB",
+      "mono": { "from": "simple-icons", "slug": "react" },
+      "color": "fill"
+    },
+    "nextjs": {
+      "title": "Next.js",
+      "category": "dev",
+      "aliases": ["nextdotjs"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "nextdotjs" },
+      "color": "fill"
+    },
+    "vite": {
+      "title": "Vite",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#9135FF",
+      "mono": { "from": "simple-icons", "slug": "vite" },
+      "color": "fill"
+    },
+    "vitest": {
+      "title": "Vitest",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#00FF74",
+      "mono": { "from": "simple-icons", "slug": "vitest" },
+      "color": "fill"
+    },
+    "storybook": {
+      "title": "Storybook",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#FF4785",
+      "mono": { "from": "simple-icons", "slug": "storybook" },
+      "color": "fill"
+    },
+    "eslint": {
+      "title": "ESLint",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#4B32C3",
+      "mono": { "from": "simple-icons", "slug": "eslint" },
+      "color": "fill"
+    },
+    "fastapi": {
+      "title": "FastAPI",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#009688",
+      "mono": { "from": "simple-icons", "slug": "fastapi" },
+      "color": "fill"
+    },
+    "sqlite": {
+      "title": "SQLite",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#003B57",
+      "mono": { "from": "simple-icons", "slug": "sqlite" },
+      "color": "fill"
+    },
+    "postgresql": {
+      "title": "PostgreSQL",
+      "category": "dev",
+      "aliases": ["postgres"],
+      "hex": "#4169E1",
+      "mono": { "from": "simple-icons", "slug": "postgresql" },
+      "color": "fill"
+    },
+    "redis": {
+      "title": "Redis",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#FF4438",
+      "mono": { "from": "simple-icons", "slug": "redis" },
+      "color": "fill"
+    },
+    "clickhouse": {
+      "title": "ClickHouse",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#FFCC01",
+      "mono": { "from": "simple-icons", "slug": "clickhouse" },
+      "color": "fill"
+    },
+    "android": {
+      "title": "Android",
+      "category": "dev",
+      "aliases": ["안드로이드"],
+      "hex": "#3DDC84",
+      "mono": { "from": "simple-icons", "slug": "android" },
+      "color": "fill"
+    },
+    "gradle": {
+      "title": "Gradle",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#02303A",
+      "mono": { "from": "simple-icons", "slug": "gradle" },
+      "color": "fill"
+    },
+    "xcode": {
+      "title": "Xcode",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#147EFB",
+      "mono": { "from": "simple-icons", "slug": "xcode" },
+      "color": "fill"
+    },
+    "fastlane": {
+      "title": "fastlane",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#00F200",
+      "mono": { "from": "simple-icons", "slug": "fastlane" },
+      "color": "fill"
+    },
+    "homebrew": {
+      "title": "Homebrew",
+      "category": "dev",
+      "aliases": ["brew"],
+      "hex": "#FBB040",
+      "mono": { "from": "simple-icons", "slug": "homebrew" },
+      "color": "fill"
+    },
+    "ffmpeg": {
+      "title": "FFmpeg",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#007808",
+      "mono": { "from": "simple-icons", "slug": "ffmpeg" },
+      "color": "fill"
+    },
+    "curl": {
+      "title": "curl",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#073551",
+      "mono": { "from": "simple-icons", "slug": "curl" },
+      "color": "fill"
+    },
+    "markdown": {
+      "title": "Markdown",
+      "category": "dev",
+      "aliases": ["md"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "markdown" },
+      "color": "fill"
+    },
+    "jetbrains": {
+      "title": "JetBrains",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "jetbrains" },
+      "color": "fill"
+    },
+    "figma": {
+      "title": "Figma",
+      "category": "dev",
+      "aliases": ["피그마"],
+      "hex": "#F24E1E",
+      "mono": { "from": "simple-icons", "slug": "figma" },
+      "color": "fill"
+    },
+    "blender": {
+      "title": "Blender",
+      "category": "dev",
+      "aliases": [],
+      "hex": "#E87D0D",
+      "mono": { "from": "simple-icons", "slug": "blender" },
+      "color": "fill"
+    },
+    "jira": {
+      "title": "Jira",
+      "category": "work",
+      "aliases": [],
+      "hex": "#0052CC",
+      "mono": { "from": "simple-icons", "slug": "jira" },
+      "color": "fill"
+    },
+    "atlassian": {
+      "title": "Atlassian",
+      "category": "work",
+      "aliases": [],
+      "hex": "#0052CC",
+      "mono": { "from": "simple-icons", "slug": "atlassian" },
+      "color": "fill"
+    },
+    "trello": {
+      "title": "Trello",
+      "category": "work",
+      "aliases": [],
+      "hex": "#0052CC",
+      "mono": { "from": "simple-icons", "slug": "trello" },
+      "color": "fill"
+    },
+    "obsidian": {
+      "title": "Obsidian",
+      "category": "work",
+      "aliases": [],
+      "hex": "#7C3AED",
+      "mono": { "from": "simple-icons", "slug": "obsidian" },
+      "color": "fill"
+    },
+    "google-drive": {
+      "title": "Google Drive",
+      "category": "work",
+      "aliases": ["googledrive", "구글 드라이브"],
+      "hex": "#4285F4",
+      "mono": { "from": "simple-icons", "slug": "googledrive" },
+      "color": "fill"
+    },
+    "icloud": {
+      "title": "iCloud",
+      "category": "work",
+      "aliases": [],
+      "hex": "#3693F3",
+      "mono": { "from": "simple-icons", "slug": "icloud" },
+      "color": "fill"
+    },
+    "wikipedia": {
+      "title": "Wikipedia",
+      "category": "media",
+      "aliases": ["위키백과"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "wikipedia" },
+      "color": "fill"
+    },
+    "namu-wiki": {
+      "title": "Namu Wiki",
+      "category": "media",
+      "aliases": ["namuwiki", "나무위키"],
+      "hex": "#008275",
+      "mono": { "from": "simple-icons", "slug": "namuwiki" },
+      "color": "fill"
+    },
+    "arxiv": {
+      "title": "arXiv",
+      "category": "media",
+      "aliases": [],
+      "hex": "#B31B1B",
+      "mono": { "from": "simple-icons", "slug": "arxiv" },
+      "color": "fill"
+    },
+    "semantic-scholar": {
+      "title": "Semantic Scholar",
+      "category": "media",
+      "aliases": ["semanticscholar"],
+      "hex": "#1857B6",
+      "mono": { "from": "simple-icons", "slug": "semanticscholar" },
+      "color": "fill"
+    },
+    "openstreetmap": {
+      "title": "OpenStreetMap",
+      "category": "media",
+      "aliases": ["osm"],
+      "hex": "#7EBC6F",
+      "mono": { "from": "simple-icons", "slug": "openstreetmap" },
+      "color": "fill"
+    },
+    "esri": {
+      "title": "Esri",
+      "category": "media",
+      "aliases": ["arcgis"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "esri" },
+      "color": "fill"
+    },
+    "tomtom": {
+      "title": "TomTom",
+      "category": "media",
+      "aliases": [],
+      "hex": "#DF1B12",
+      "mono": { "from": "simple-icons", "slug": "tomtom" },
+      "color": "fill"
+    },
+    "google-maps": {
+      "title": "Google Maps",
+      "category": "media",
+      "aliases": ["googlemaps", "구글 지도"],
+      "hex": "#4285F4",
+      "mono": { "from": "simple-icons", "slug": "googlemaps" },
+      "color": "fill"
+    },
+    "google-chrome": {
+      "title": "Google Chrome",
+      "category": "media",
+      "aliases": ["chrome", "크롬"],
+      "hex": "#4285F4",
+      "mono": { "from": "simple-icons", "slug": "googlechrome" },
+      "color": "fill"
+    },
+    "safari": {
+      "title": "Safari",
+      "category": "media",
+      "aliases": ["사파리"],
+      "hex": "#006CFF",
+      "mono": { "from": "simple-icons", "slug": "safari" },
+      "color": "fill"
+    },
+    "google-play": {
+      "title": "Google Play",
+      "category": "media",
+      "aliases": ["googleplay", "play-store", "플레이스토어"],
+      "hex": "#414141",
+      "mono": { "from": "simple-icons", "slug": "googleplay" },
+      "color": "fill"
+    },
+    "app-store": {
+      "title": "App Store",
+      "category": "media",
+      "aliases": ["appstore", "앱스토어"],
+      "hex": "#0D96F6",
+      "mono": { "from": "simple-icons", "slug": "appstore" },
+      "color": "fill"
+    },
+    "spotify": {
+      "title": "Spotify",
+      "category": "media",
+      "aliases": ["스포티파이"],
+      "hex": "#1ED760",
+      "mono": { "from": "simple-icons", "slug": "spotify" },
+      "color": "fill"
+    },
+    "twitch": {
+      "title": "Twitch",
+      "category": "media",
+      "aliases": [],
+      "hex": "#9146FF",
+      "mono": { "from": "simple-icons", "slug": "twitch" },
+      "color": "fill"
+    },
+    "tistory": {
+      "title": "Tistory",
+      "category": "korea",
+      "aliases": ["티스토리"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "tistory" },
+      "color": "fill"
+    },
+    "velog": {
+      "title": "velog",
+      "category": "korea",
+      "aliases": ["벨로그"],
+      "hex": "#20C997",
+      "mono": { "from": "simple-icons", "slug": "velog" },
+      "color": "fill"
+    },
+    "instagram": {
+      "title": "Instagram",
+      "category": "messenger",
+      "aliases": ["인스타그램", "인스타"],
+      "hex": "#FF0069",
+      "mono": { "from": "simple-icons", "slug": "instagram" },
+      "color": "fill"
+    },
+    "facebook": {
+      "title": "Facebook",
+      "category": "messenger",
+      "aliases": ["페이스북"],
+      "hex": "#0866FF",
+      "mono": { "from": "simple-icons", "slug": "facebook" },
+      "color": "fill"
+    },
+    "whatsapp": {
+      "title": "WhatsApp",
+      "category": "messenger",
+      "aliases": ["왓츠앱"],
+      "hex": "#25D366",
+      "mono": { "from": "simple-icons", "slug": "whatsapp" },
+      "color": "fill"
+    },
+    "wechat": {
+      "title": "WeChat",
+      "category": "messenger",
+      "aliases": ["위챗", "微信"],
+      "hex": "#07C160",
+      "mono": { "from": "simple-icons", "slug": "wechat" },
+      "color": "fill"
+    },
+    "reddit": {
+      "title": "Reddit",
+      "category": "messenger",
+      "aliases": ["레딧"],
+      "hex": "#FF4500",
+      "mono": { "from": "simple-icons", "slug": "reddit" },
+      "color": "fill"
+    },
+    "bluesky": {
+      "title": "Bluesky",
+      "category": "messenger",
+      "aliases": ["bsky"],
+      "hex": "#1185FE",
+      "mono": { "from": "simple-icons", "slug": "bluesky" },
+      "color": "fill"
+    },
+    "mastodon": {
+      "title": "Mastodon",
+      "category": "messenger",
+      "aliases": [],
+      "hex": "#6364FF",
+      "mono": { "from": "simple-icons", "slug": "mastodon" },
+      "color": "fill"
+    },
+    "stripe": {
+      "title": "Stripe",
+      "category": "payment",
+      "aliases": ["스트라이프"],
+      "hex": "#635BFF",
+      "mono": { "from": "simple-icons", "slug": "stripe" },
+      "color": "fill"
+    },
+    "paypal": {
+      "title": "PayPal",
+      "category": "payment",
+      "aliases": ["페이팔"],
+      "hex": "#002991",
+      "mono": { "from": "simple-icons", "slug": "paypal" },
+      "color": "fill"
+    },
+    "mastercard": {
+      "title": "Mastercard",
+      "category": "payment",
+      "aliases": ["마스터카드"],
+      "hex": "#EB001B",
+      "mono": { "from": "simple-icons", "slug": "mastercard" },
+      "color": "fill"
+    },
+    "apple-pay": {
+      "title": "Apple Pay",
+      "category": "payment",
+      "aliases": ["applepay", "애플페이"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "applepay" },
+      "color": "fill"
+    },
+    "alipay": {
+      "title": "Alipay",
+      "category": "payment",
+      "aliases": ["알리페이", "支付宝"],
+      "hex": "#1677FF",
+      "mono": { "from": "simple-icons", "slug": "alipay" },
+      "color": "fill"
+    },
+    "wise": {
+      "title": "Wise",
+      "category": "payment",
+      "aliases": ["transferwise"],
+      "hex": "#9FE870",
+      "mono": { "from": "simple-icons", "slug": "wise" },
+      "color": "fill"
+    },
+    "booking": {
+      "title": "Booking.com",
+      "category": "travel",
+      "aliases": ["bookingdotcom", "부킹닷컴"],
+      "hex": "#003A9A",
+      "mono": { "from": "simple-icons", "slug": "bookingdotcom" },
+      "color": "fill"
+    },
+    "airbnb": {
+      "title": "Airbnb",
+      "category": "travel",
+      "aliases": ["에어비앤비"],
+      "hex": "#FF5A5F",
+      "mono": { "from": "simple-icons", "slug": "airbnb" },
+      "color": "fill"
+    },
+    "lufthansa": {
+      "title": "Lufthansa",
+      "category": "travel",
+      "aliases": ["루프트한자"],
+      "hex": "#05164D",
+      "mono": { "from": "simple-icons", "slug": "lufthansa" },
+      "color": "fill"
+    },
+    "emirates": {
+      "title": "Emirates",
+      "category": "travel",
+      "aliases": ["에미레이트"],
+      "hex": "#D71921",
+      "mono": { "from": "simple-icons", "slug": "emirates" },
+      "color": "fill"
+    },
+    "singapore-airlines": {
+      "title": "Singapore Airlines",
+      "category": "travel",
+      "aliases": ["singaporeairlines", "싱가포르항공"],
+      "hex": "#F99F1C",
+      "mono": { "from": "simple-icons", "slug": "singaporeairlines" },
+      "color": "fill"
+    },
+    "turkish-airlines": {
+      "title": "Turkish Airlines",
+      "category": "travel",
+      "aliases": ["turkishairlines", "터키항공"],
+      "hex": "#C70A0C",
+      "mono": { "from": "simple-icons", "slug": "turkishairlines" },
+      "color": "fill"
+    },
+    "mta": {
+      "title": "MTA",
+      "category": "travel",
+      "aliases": ["metropolitan-transportation-authority"],
+      "hex": "#0039A6",
+      "mono": { "from": "simple-icons", "slug": "mta" },
+      "color": "fill"
+    },
+    "transport-for-london": {
+      "title": "Transport for London",
+      "category": "travel",
+      "aliases": ["tfl", "transportforlondon"],
+      "hex": "#113B92",
+      "mono": { "from": "simple-icons", "slug": "transportforlondon" },
+      "color": "fill"
+    },
+    "dianping": {
+      "title": "Dianping",
+      "category": "travel",
+      "aliases": ["dazhongdianping", "大众点评"],
+      "hex": "#FF6633",
+      "mono": { "from": "simple-icons", "slug": "dazhongdianping" },
+      "color": "fill"
+    },
+    "smartthings": {
+      "title": "SmartThings",
+      "category": "home",
+      "aliases": ["스마트싱스"],
+      "hex": "#15BFFF",
+      "mono": { "from": "simple-icons", "slug": "smartthings" },
+      "color": "fill"
+    },
+    "google-home": {
+      "title": "Google Home",
+      "category": "home",
+      "aliases": ["googlehome", "구글 홈"],
+      "hex": "#4285F4",
+      "mono": { "from": "simple-icons", "slug": "googlehome" },
+      "color": "fill"
+    },
+    "esphome": {
+      "title": "ESPHome",
+      "category": "home",
+      "aliases": [],
+      "hex": "#18BCF2",
+      "mono": { "from": "simple-icons", "slug": "esphome" },
+      "color": "fill"
+    },
+    "zigbee": {
+      "title": "Zigbee",
+      "category": "home",
+      "aliases": [],
+      "hex": "#EB0443",
+      "mono": { "from": "simple-icons", "slug": "zigbee" },
+      "color": "fill"
+    },
+    "mqtt": {
+      "title": "MQTT",
+      "category": "home",
+      "aliases": [],
+      "hex": "#660066",
+      "mono": { "from": "simple-icons", "slug": "mqtt" },
+      "color": "fill"
+    },
+    "raspberry-pi": {
+      "title": "Raspberry Pi",
+      "category": "home",
+      "aliases": ["raspberrypi"],
+      "hex": "#A22846",
+      "mono": { "from": "simple-icons", "slug": "raspberrypi" },
+      "color": "fill"
+    },
+    "ubiquiti": {
+      "title": "Ubiquiti",
+      "category": "home",
+      "aliases": ["unifi"],
+      "hex": "#0559C9",
+      "mono": { "from": "simple-icons", "slug": "ubiquiti" },
+      "color": "fill"
+    },
+    "opengateway": {
+      "title": "OpenGateway",
+      "category": "ai",
+      "aliases": ["open-gateway", "sionic-ai", "오픈게이트웨이"],
+      "hex": "#5AA8F5",
+      "mono": { "from": "official", "file": "opengateway-logo", "url": "https://opengateway.ai/logo.svg", "fetched": "2026-12-12", "note": "trademark, nominative use to identify the service" },
+      "color": { "from": "official", "file": "opengateway-icon", "url": "https://opengateway.ai/icon.svg", "fetched": "2026-12-12", "note": "trademark, nominative use to identify the service" }
+    },
+    "opendesign": {
+      "title": "OpenDesign",
+      "category": "ai",
+      "aliases": ["open-design", "opendesign-go", "opendesign2", "opendesign3", "오픈디자인"],
+      "hex": "#202020",
+      "mono": { "from": "official", "file": "opendesign-symbol", "url": "https://r.open-design.ai/files/1257306170d14488e993cb1f97b86aad8840a3f866f1978e0fd24b9a3c7832d8", "page": "https://open-design.ai (header .brand-symbol)", "fetched": "2026-12-12", "note": "trademark, nominative use to identify the service" },
+      "color": "fill"
+    },
+    "kt": {
+      "title": "KT",
+      "category": "korea",
+      "aliases": ["kt-corp", "midm", "mi-dm", "케이티"],
+      "hex": "#FF0000",
+      "mono": { "from": "official", "file": "kt-gnb-ktlogo", "url": "https://cfm.kt.com/images/v2/layout/gnb-ktlogo.svg", "page": "https://www.kt.com (header logo)", "fetched": "2026-12-12", "note": "trademark, nominative use to identify the service" },
+      "color": { "from": "official", "file": "kt-gnb-ktlogo", "url": "https://cfm.kt.com/images/v2/layout/gnb-ktlogo.svg", "fetched": "2026-12-12", "note": "trademark, nominative use to identify the service" },
+      "box": [2.5, 2.5, 27, 27]
+    },
+    "ego-lite": {
+      "title": "ego lite",
+      "category": "browser",
+      "aliases": ["ego", "ego-browser", "에고", "citrolabs"],
+      "hex": "#000000",
+      "mono": { "from": "official", "file": "ego-lite", "url": "https://www.ego.app/icon.svg", "page": "https://www.ego.app", "fetched": "2026-12-13", "normalize": true, "note": "trademark, nominative use to identify the service" },
+      "color": "fill"
+    },
+    "aside": {
+      "title": "Aside",
+      "category": "browser",
+      "aliases": ["aside-browser", "어사이드"],
+      "hex": "#001228",
+      "mono": { "from": "official", "file": "aside", "url": "https://aside.com/images/agents/aside-logomark-dark.svg", "page": "https://aside.com", "fetched": "2026-12-13", "normalize": true, "note": "trademark, nominative use to identify the service" },
+      "color": "fill"
+    },
+    "firefox": {
+      "title": "Firefox",
+      "category": "browser",
+      "aliases": ["firefox-browser", "파이어폭스", "mozilla-firefox"],
+      "hex": "#FF7139",
+      "mono": { "from": "simple-icons", "slug": "firefoxbrowser" },
+      "color": "fill"
+    },
+    "microsoft-edge": {
+      "title": "Microsoft Edge",
+      "category": "browser",
+      "aliases": ["edge", "엣지", "ms-edge"],
+      "hex": "#0C59A4",
+      "mono": { "from": "thesvg", "set": "color", "file": "edge", "trace": true },
+      "color": { "from": "thesvg", "set": "color", "file": "edge" }
+    },
+    "opera": {
+      "title": "Opera",
+      "category": "browser",
+      "aliases": ["오페라"],
+      "hex": "#FF1B2D",
+      "mono": { "from": "simple-icons", "slug": "opera" },
+      "color": "fill"
+    },
+    "opera-gx": {
+      "title": "Opera GX",
+      "category": "browser",
+      "aliases": ["operagx"],
+      "hex": "#EE2950",
+      "mono": { "from": "simple-icons", "slug": "operagx" },
+      "color": "fill"
+    },
+    "brave": {
+      "title": "Brave",
+      "category": "browser",
+      "aliases": ["brave-browser", "브레이브"],
+      "hex": "#FB542B",
+      "mono": { "from": "simple-icons", "slug": "brave" },
+      "color": "fill"
+    },
+    "arc": {
+      "title": "Arc",
+      "category": "browser",
+      "aliases": ["arc-browser", "the-browser-company"],
+      "hex": "#FCBFBD",
+      "mono": { "from": "simple-icons", "slug": "arc" },
+      "color": "fill"
+    },
+    "dia": {
+      "title": "Dia",
+      "category": "browser",
+      "aliases": ["dia-browser", "디아"],
+      "hex": "#000000",
+      "mono": { "from": "official", "file": "dia", "url": "https://www.diabrowser.com", "page": "https://www.diabrowser.com (header logo inline SVG)", "fetched": "2026-12-13", "normalize": true, "note": "trademark, nominative use to identify the service" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "vivaldi": {
+      "title": "Vivaldi",
+      "category": "browser",
+      "aliases": ["비발디"],
+      "hex": "#EF3939",
+      "mono": { "from": "simple-icons", "slug": "vivaldi" },
+      "color": "fill"
+    },
+    "tor-browser": {
+      "title": "Tor Browser",
+      "category": "browser",
+      "aliases": ["tor", "토르"],
+      "hex": "#7D4698",
+      "mono": { "from": "simple-icons", "slug": "torbrowser" },
+      "color": "fill"
+    },
+    "duckduckgo": {
+      "title": "DuckDuckGo",
+      "category": "browser",
+      "aliases": ["ddg", "덕덕고"],
+      "hex": "#DE5833",
+      "mono": { "from": "simple-icons", "slug": "duckduckgo" },
+      "color": "fill"
+    },
+    "zen-browser": {
+      "title": "Zen Browser",
+      "category": "browser",
+      "aliases": ["zen"],
+      "hex": "#F76F53",
+      "mono": { "from": "simple-icons", "slug": "zenbrowser" },
+      "color": "fill"
+    },
+    "librewolf": {
+      "title": "LibreWolf",
+      "category": "browser",
+      "aliases": [],
+      "hex": "#00ACFF",
+      "mono": { "from": "simple-icons", "slug": "librewolf" },
+      "color": "fill"
+    },
+    "floorp": {
+      "title": "Floorp",
+      "category": "browser",
+      "aliases": [],
+      "hex": "#5309E8",
+      "mono": { "from": "simple-icons", "slug": "floorp" },
+      "color": "fill"
+    },
+    "mullvad": {
+      "title": "Mullvad",
+      "category": "browser",
+      "aliases": ["mullvad-browser", "mullvad-vpn"],
+      "hex": "#294D73",
+      "mono": { "from": "simple-icons", "slug": "mullvad" },
+      "color": "fill"
+    },
+    "chromium": {
+      "title": "Chromium",
+      "category": "browser",
+      "aliases": ["크로미움"],
+      "hex": "#4285F4",
+      "mono": { "from": "thesvg", "set": "color", "file": "chromium", "trace": true },
+      "color": { "from": "thesvg", "set": "color", "file": "chromium" }
+    },
+    "samsung-internet": {
+      "title": "Samsung Internet",
+      "category": "browser",
+      "aliases": ["samsung-browser", "삼성 인터넷", "삼성인터넷"],
+      "hex": "#7882FF",
+      "mono": { "from": "thesvg", "set": "color", "file": "samsung-browser", "trace": true },
+      "color": { "from": "thesvg", "set": "color", "file": "samsung-browser" }
+    },
+    "ladybird": {
+      "title": "Ladybird",
+      "category": "browser",
+      "aliases": [],
+      "hex": "#000000",
+      "mono": { "from": "thesvg", "set": "color", "file": "ladybird", "trace": true },
+      "color": { "from": "thesvg", "set": "color", "file": "ladybird" }
+    },
+    "yandex": {
+      "title": "Yandex",
+      "category": "browser",
+      "aliases": ["yandex-browser", "얀덱스"],
+      "hex": "#FC3F1D",
+      "mono": { "from": "thesvg", "set": "mono", "file": "yandex" },
+      "color": "fill",
+      "box": [0.984, 1.969, 22.031, 22.031]
+    },
+    "internet-explorer": {
+      "title": "Internet Explorer",
+      "category": "browser",
+      "aliases": ["ie", "인터넷 익스플로러"],
+      "hex": "#1EBBEE",
+      "mono": { "from": "wikimedia", "file": "internet-explorer", "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Internet_Explorer_10%2B11_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Internet_Explorer_10%2B11_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "color": "fill"
+    },
+    "orion": {
+      "title": "Orion",
+      "category": "browser",
+      "aliases": ["orion-browser", "kagi-orion"],
+      "hex": "#8B5CF6",
+      "mono": { "from": "official", "file": "orion", "url": "https://media.kagi.com/orion-logo.svg", "page": "https://orionbrowser.com", "fetched": "2026-12-13", "normalize": true, "note": "trademark, nominative use to identify the service", "trace": true },
+      "color": { "from": "official", "file": "orion", "url": "https://media.kagi.com/orion-logo.svg", "page": "https://orionbrowser.com", "fetched": "2026-12-13", "normalize": true, "note": "trademark, nominative use to identify the service" },
+      "kind": "wordmark"
+    },
+    "kagi": {
+      "title": "Kagi",
+      "category": "media",
+      "aliases": ["kagi-search"],
+      "hex": "#FFB319",
+      "mono": { "from": "simple-icons", "slug": "kagi" },
+      "color": "fill"
+    },
+    "ecosia": {
+      "title": "Ecosia",
+      "category": "media",
+      "aliases": [],
+      "hex": "#008009",
+      "mono": { "from": "simple-icons", "slug": "ecosia" },
+      "color": "fill"
+    },
+    "startpage": {
+      "title": "Startpage",
+      "category": "media",
+      "aliases": [],
+      "hex": "#6563FF",
+      "mono": { "from": "simple-icons", "slug": "startpage" },
+      "color": "fill"
+    },
+    "bluetooth": {
+      "title": "Bluetooth",
+      "category": "connect",
+      "aliases": ["블루투스", "bt", "ble"],
+      "hex": "#0082FC",
+      "mono": { "from": "simple-icons", "slug": "bluetooth" },
+      "color": "fill"
+    },
+    "wifi": {
+      "title": "Wi-Fi",
+      "category": "connect",
+      "aliases": ["wi-fi", "와이파이", "wlan", "wi-fi-alliance"],
+      "hex": "#231F20",
+      "mono": { "from": "wikimedia", "file": "wifi", "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Logo_WiFi.svg", "page": "https://commons.wikimedia.org/wiki/File:Logo_WiFi.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "wifi", "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Logo_WiFi.svg", "page": "https://commons.wikimedia.org/wiki/File:Logo_WiFi.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "nfc": {
+      "title": "NFC",
+      "category": "connect",
+      "aliases": ["near-field-communication"],
+      "hex": "#002E5F",
+      "mono": { "from": "simple-icons", "slug": "nfc" },
+      "color": "fill"
+    },
+    "qi": {
+      "title": "Qi",
+      "category": "connect",
+      "aliases": ["qi-charging", "무선충전"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "qi" },
+      "color": "fill"
+    },
+    "airplay": {
+      "title": "AirPlay",
+      "category": "connect",
+      "aliases": ["airplay-video", "에어플레이"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "airplayvideo" },
+      "color": "fill"
+    },
+    "airplay-audio": {
+      "title": "AirPlay Audio",
+      "category": "connect",
+      "aliases": [],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "airplayaudio" },
+      "color": "fill"
+    },
+    "google-cast": {
+      "title": "Google Cast",
+      "category": "connect",
+      "aliases": ["chromecast", "크롬캐스트"],
+      "hex": "#4285F4",
+      "mono": { "from": "simple-icons", "slug": "googlecast" },
+      "color": "fill"
+    },
+    "dlna": {
+      "title": "DLNA",
+      "category": "connect",
+      "aliases": [],
+      "hex": "#48A842",
+      "mono": { "from": "simple-icons", "slug": "dlna" },
+      "color": "fill"
+    },
+    "matter": {
+      "title": "Matter",
+      "category": "connect",
+      "aliases": ["매터", "csa-matter"],
+      "hex": "#000000",
+      "mono": { "from": "thesvg", "set": "color", "file": "matter" },
+      "color": "fill"
+    },
+    "z-wave": {
+      "title": "Z-Wave",
+      "category": "connect",
+      "aliases": ["zwave"],
+      "hex": "#00396F",
+      "mono": { "from": "wikimedia", "file": "z-wave", "url": "https://upload.wikimedia.org/wikipedia/commons/3/34/Z-Wave_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Z-Wave_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "hdmi": {
+      "title": "HDMI",
+      "category": "connect",
+      "aliases": [],
+      "hex": "#000000",
+      "mono": { "from": "wikimedia", "file": "hdmi", "url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/HDMI-Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:HDMI-Logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "homekit": {
+      "title": "Apple Home",
+      "category": "home",
+      "aliases": ["apple-home", "apple-homekit", "홈킷"],
+      "hex": "#FA9012",
+      "mono": { "from": "wikimedia", "file": "homekit", "url": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Apple_HomeKit_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Apple_HomeKit_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "homekit", "url": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Apple_HomeKit_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Apple_HomeKit_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "box": [132, 96, 760, 760]
+    },
+    "alexa": {
+      "title": "Amazon Alexa",
+      "category": "home",
+      "aliases": ["amazon-alexa", "알렉사"],
+      "hex": "#00CAFF",
+      "mono": { "from": "wikimedia", "file": "alexa", "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Amazon_Alexa_blue_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Amazon_Alexa_blue_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "alexa", "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Amazon_Alexa_blue_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Amazon_Alexa_blue_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" }
+    },
+    "philips-hue": {
+      "title": "Philips Hue",
+      "category": "home",
+      "aliases": ["hue", "휴"],
+      "hex": "#0065D3",
+      "mono": { "from": "simple-icons", "slug": "philipshue" },
+      "color": "fill"
+    },
+    "ikea": {
+      "title": "IKEA",
+      "category": "company",
+      "aliases": ["이케아"],
+      "hex": "#0058A3",
+      "mono": { "from": "simple-icons", "slug": "ikea" },
+      "color": "fill"
+    },
+    "ifttt": {
+      "title": "IFTTT",
+      "category": "home",
+      "aliases": [],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "ifttt" },
+      "color": "fill"
+    },
+    "homebridge": {
+      "title": "Homebridge",
+      "category": "home",
+      "aliases": [],
+      "hex": "#491F59",
+      "mono": { "from": "simple-icons", "slug": "homebridge" },
+      "color": "fill"
+    },
+    "tasmota": {
+      "title": "Tasmota",
+      "category": "home",
+      "aliases": [],
+      "hex": "#1FA3EC",
+      "mono": { "from": "simple-icons", "slug": "tasmota" },
+      "color": "fill"
+    },
+    "shelly": {
+      "title": "Shelly",
+      "category": "home",
+      "aliases": [],
+      "hex": "#4495D1",
+      "mono": { "from": "simple-icons", "slug": "shelly" },
+      "color": "fill"
+    },
+    "openhab": {
+      "title": "openHAB",
+      "category": "home",
+      "aliases": [],
+      "hex": "#E64A19",
+      "mono": { "from": "simple-icons", "slug": "openhab" },
+      "color": "fill"
+    },
+    "sonos": {
+      "title": "Sonos",
+      "category": "home",
+      "aliases": ["소노스"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "sonos" },
+      "color": "fill"
+    },
+    "threads": {
+      "title": "Threads",
+      "category": "messenger",
+      "aliases": ["threads-app", "스레드"],
+      "hex": "#000000",
+      "mono": { "from": "wikimedia", "file": "threads", "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Threads_%28app%29.svg", "page": "https://commons.wikimedia.org/wiki/File:Threads_(app).svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "threads", "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Threads_%28app%29.svg", "page": "https://commons.wikimedia.org/wiki/File:Threads_(app).svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" }
+    },
+    "soop": {
+      "title": "SOOP (숲)",
+      "category": "streaming",
+      "aliases": ["숲", "sooplive", "soop 라이브", "아프리카tv 후속"],
+      "hex": "#00EBFF",
+      "mono": { "from": "official", "file": "soop", "url": "https://res.afreecatv.com/images/svg/soop_logo.svg", "page": "https://www.sooplive.com/", "fetched": "2026-12-13", "note": "2026년 현재 sooplive.com 머리말 로고(파랑→시안 그라디언트). 옛 도메인 afreecatv.com은 sooplive.com으로 넘어간다. 정사각 심볼 파일은 공개돼 있지 않아 워드마크로 받았다.", "normalize": true, "trace": true },
+      "color": { "from": "official", "file": "soop", "url": "https://res.afreecatv.com/images/svg/soop_logo.svg", "page": "https://www.sooplive.com/", "fetched": "2026-12-13", "note": "2026년 현재 sooplive.com 머리말 로고(파랑→시안 그라디언트). 옛 도메인 afreecatv.com은 sooplive.com으로 넘어간다. 정사각 심볼 파일은 공개돼 있지 않아 워드마크로 받았다.", "normalize": true },
+      "kind": "wordmark"
+    },
+    "afreecatv": {
+      "title": "AfreecaTV (옛 아프리카TV)",
+      "category": "streaming",
+      "aliases": ["아프리카tv", "afreeca"],
+      "hex": "#0082FF",
+      "mono": { "from": "official", "file": "afreecatv", "url": "https://res.afreecatv.com/images/svg/logo.svg", "page": "https://www.afreecatv.com/", "fetched": "2026-12-13", "note": "옛 브랜드 로고. res.afreecatv.com에 남아 있는 마지막 아프리카TV 워드마크(파랑→민트 그라디언트). 지금 서비스 이름은 SOOP이다.", "normalize": true, "trace": true },
+      "color": { "from": "official", "file": "afreecatv", "url": "https://res.afreecatv.com/images/svg/logo.svg", "page": "https://www.afreecatv.com/", "fetched": "2026-12-13", "note": "옛 브랜드 로고. res.afreecatv.com에 남아 있는 마지막 아프리카TV 워드마크(파랑→민트 그라디언트). 지금 서비스 이름은 SOOP이다.", "normalize": true },
+      "kind": "wordmark"
+    },
+    "cime": {
+      "title": "CIME (씨미)",
+      "category": "streaming",
+      "aliases": ["씨미", "ci.me", "씨미 라이브"],
+      "hex": "#000000",
+      "mono": { "from": "official", "file": "cime", "url": "https://ci.me/", "page": "https://ci.me/", "fetched": "2026-12-13", "note": "ci.me 머리말 inline SVG(63x18 워드마크, currentColor라 색 지정 없음). 화면에서는 사이트 강조색으로 칠한다. 정사각 심볼은 SVG로 공개돼 있지 않다(favicon은 .ico/.png).", "normalize": true },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "popcon": {
+      "title": "Popcon TV (팝콘TV)",
+      "category": "streaming",
+      "aliases": ["팝콘tv", "popkontv"],
+      "hex": "#FFE500",
+      "mono": { "from": "official", "file": "popcon", "url": "https://pic.popkontv.com/images/_version2/web/P-00001/logo.svg", "page": "https://www.popkontv.com/", "fetched": "2026-12-13", "note": "popkontv.com 머리말 로고(노랑 팝콘 + 검정 글자).", "normalize": true, "trace": true },
+      "color": { "from": "official", "file": "popcon", "url": "https://pic.popkontv.com/images/_version2/web/P-00001/logo.svg", "page": "https://www.popkontv.com/", "fetched": "2026-12-13", "note": "popkontv.com 머리말 로고(노랑 팝콘 + 검정 글자).", "normalize": true },
+      "kind": "wordmark"
+    },
+    "pandalive": {
+      "title": "PandaLive (판다라이브)",
+      "category": "streaming",
+      "aliases": ["판다라이브", "pandatv"],
+      "hex": "#D46477",
+      "mono": { "from": "official", "file": "pandalive", "url": "https://cdn.pandalive.co.kr/static/site/pandatv/icons/favicon.svg", "page": "https://www.pandalive.co.kr/", "fetched": "2026-12-13", "note": "pandalive.co.kr가 직접 올린 favicon.svg(정사각 판다 얼굴 마크).", "normalize": true, "trace": true },
+      "color": { "from": "official", "file": "pandalive", "url": "https://cdn.pandalive.co.kr/static/site/pandatv/icons/favicon.svg", "page": "https://www.pandalive.co.kr/", "fetched": "2026-12-13", "note": "pandalive.co.kr가 직접 올린 favicon.svg(정사각 판다 얼굴 마크).", "normalize": true }
+    },
+    "flextv": {
+      "title": "FlexTV (플렉스TV)",
+      "category": "streaming",
+      "aliases": ["플렉스tv", "flextv.co.kr"],
+      "hex": "#DC0039",
+      "mono": { "from": "official", "file": "flextv", "url": "https://www.flextv.co.kr/svg/logo.svg", "page": "https://www.flextv.co.kr/", "fetched": "2026-12-13", "note": "flextv.co.kr 자체 SVG 로고(검정 워드마크 + 붉은 포인트).", "normalize": true, "trace": true },
+      "color": { "from": "official", "file": "flextv", "url": "https://www.flextv.co.kr/svg/logo.svg", "page": "https://www.flextv.co.kr/", "fetched": "2026-12-13", "note": "flextv.co.kr 자체 SVG 로고(검정 워드마크 + 붉은 포인트).", "normalize": true },
+      "kind": "wordmark"
+    },
+    "grip": {
+      "title": "GRIP (그립)",
+      "category": "streaming",
+      "aliases": ["그립", "그립 라이브커머스", "grip.show"],
+      "hex": "#FE0089",
+      "mono": { "from": "official", "file": "grip", "url": "https://grip.show/", "page": "https://grip.show/", "fetched": "2026-12-13", "note": "grip.show 머리말 inline SVG(집 모양 + 재생 삼각형 앱 아이콘, 분홍→주황 그라디언트).", "normalize": true, "trace": true },
+      "color": { "from": "official", "file": "grip", "url": "https://grip.show/", "page": "https://grip.show/", "fetched": "2026-12-13", "note": "grip.show 머리말 inline SVG(집 모양 + 재생 삼각형 앱 아이콘, 분홍→주황 그라디언트).", "normalize": true }
+    },
+    "kakaotv": {
+      "title": "KakaoTV (카카오TV)",
+      "category": "streaming",
+      "aliases": ["카카오tv", "tv.kakao.com"],
+      "hex": "#000000",
+      "mono": { "from": "wikimedia", "file": "kakaotv", "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/KakaoTV_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:KakaoTV_logo.svg", "fetched": "2026-12-13", "note": "2026년 12월 기준 tv.kakao.com은 '서비스 종료' 안내만 남아 있다. 남아 있는 마지막 공개 로고를 위미디어에서 받았다." },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "kick": {
+      "title": "Kick",
+      "category": "streaming",
+      "aliases": ["킥", "kick.com"],
+      "hex": "#53FC19",
+      "mono": { "from": "simple-icons", "slug": "kick" },
+      "color": "fill"
+    },
+    "tiktok": {
+      "title": "TikTok",
+      "category": "streaming",
+      "aliases": ["틱톡", "tiktok live", "틱톡 라이브"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "tiktok" },
+      "color": "fill"
+    },
+    "bilibili": {
+      "title": "Bilibili",
+      "category": "streaming",
+      "aliases": ["빌리빌리", "비리비리"],
+      "hex": "#00A1D6",
+      "mono": { "from": "simple-icons", "slug": "bilibili" },
+      "color": "fill"
+    },
+    "niconico": {
+      "title": "niconico",
+      "category": "streaming",
+      "aliases": ["니코니코", "니코니코동화"],
+      "hex": "#231815",
+      "mono": { "from": "simple-icons", "slug": "niconico" },
+      "color": "fill"
+    },
+    "youtube-music": {
+      "title": "YouTube Music",
+      "category": "media",
+      "aliases": ["youtubemusic", "유튜브 뮤직"],
+      "hex": "#FF0000",
+      "mono": { "from": "simple-icons", "slug": "youtubemusic" },
+      "color": "fill"
+    },
+    "youtube-shorts": {
+      "title": "YouTube Shorts",
+      "category": "media",
+      "aliases": ["youtubeshorts", "유튜브 쇼츠"],
+      "hex": "#FF0000",
+      "mono": { "from": "simple-icons", "slug": "youtubeshorts" },
+      "color": "fill"
+    },
+    "youtube-studio": {
+      "title": "YouTube Studio",
+      "category": "media",
+      "aliases": ["youtubestudio", "유튜브 스튜디오"],
+      "hex": "#FF0000",
+      "mono": { "from": "simple-icons", "slug": "youtubestudio" },
+      "color": "fill"
+    },
+    "youtube-gaming": {
+      "title": "YouTube Gaming",
+      "category": "media",
+      "aliases": ["youtubegaming", "유튜브 게이밍"],
+      "hex": "#FF0000",
+      "mono": { "from": "simple-icons", "slug": "youtubegaming" },
+      "color": "fill"
+    },
+    "youtube-kids": {
+      "title": "YouTube Kids",
+      "category": "media",
+      "aliases": ["youtubekids", "유튜브 키즈"],
+      "hex": "#FF0000",
+      "mono": { "from": "simple-icons", "slug": "youtubekids" },
+      "color": "fill"
+    },
+    "youtube-tv": {
+      "title": "YouTube TV",
+      "category": "media",
+      "aliases": ["youtubetv", "유튜브 tv"],
+      "hex": "#FF0000",
+      "mono": { "from": "simple-icons", "slug": "youtubetv" },
+      "color": "fill"
+    },
+    "vimeo": {
+      "title": "Vimeo",
+      "category": "media",
+      "aliases": ["비메오"],
+      "hex": "#1AB7EA",
+      "mono": { "from": "simple-icons", "slug": "vimeo" },
+      "color": "fill"
+    },
+    "vimeo-livestream": {
+      "title": "Vimeo Livestream",
+      "category": "streaming",
+      "aliases": ["vimeolivestream", "vimeo livestream", "livestream"],
+      "hex": "#0A0A20",
+      "mono": { "from": "simple-icons", "slug": "vimeolivestream" },
+      "color": "fill"
+    },
+    "dailymotion": {
+      "title": "Dailymotion",
+      "category": "streaming",
+      "aliases": ["데일리모션"],
+      "hex": "#0A0A0A",
+      "mono": { "from": "simple-icons", "slug": "dailymotion" },
+      "color": "fill"
+    },
+    "rumble": {
+      "title": "Rumble",
+      "category": "streaming",
+      "aliases": ["럼블"],
+      "hex": "#85C742",
+      "mono": { "from": "simple-icons", "slug": "rumble" },
+      "color": "fill"
+    },
+    "floatplane": {
+      "title": "Floatplane",
+      "category": "streaming",
+      "aliases": ["플로트플레인"],
+      "hex": "#00AEEF",
+      "mono": { "from": "simple-icons", "slug": "floatplane" },
+      "color": "fill"
+    },
+    "picarto": {
+      "title": "Picarto.TV",
+      "category": "streaming",
+      "aliases": ["picartodottv", "피카르토"],
+      "hex": "#1DA456",
+      "mono": { "from": "simple-icons", "slug": "picartodottv" },
+      "color": "fill"
+    },
+    "facebook-live": {
+      "title": "Facebook Live",
+      "category": "streaming",
+      "aliases": ["facebooklive", "페이스북 라이브"],
+      "hex": "#ED4242",
+      "mono": { "from": "simple-icons", "slug": "facebooklive" },
+      "color": "fill"
+    },
+    "crunchyroll": {
+      "title": "Crunchyroll",
+      "category": "media",
+      "aliases": ["크런치롤"],
+      "hex": "#FF5E00",
+      "mono": { "from": "simple-icons", "slug": "crunchyroll" },
+      "color": "fill"
+    },
+    "paramount-plus": {
+      "title": "Paramount+",
+      "category": "media",
+      "aliases": ["paramountplus", "파라마운트 플러스", "파라마운트+"],
+      "hex": "#0064FF",
+      "mono": { "from": "simple-icons", "slug": "paramountplus" },
+      "color": "fill"
+    },
+    "plex": {
+      "title": "Plex",
+      "category": "media",
+      "aliases": ["플렉스"],
+      "hex": "#EBAF00",
+      "mono": { "from": "simple-icons", "slug": "plex" },
+      "color": "fill"
+    },
+    "tubi": {
+      "title": "Tubi",
+      "category": "media",
+      "aliases": ["투비"],
+      "hex": "#7408FF",
+      "mono": { "from": "simple-icons", "slug": "tubi" },
+      "color": "fill"
+    },
+    "itvx": {
+      "title": "ITVx",
+      "category": "media",
+      "aliases": ["itv"],
+      "hex": "#DEEB52",
+      "mono": { "from": "simple-icons", "slug": "itvx" },
+      "color": "fill"
+    },
+    "tv4play": {
+      "title": "TV4 Play",
+      "category": "media",
+      "aliases": ["tv4"],
+      "hex": "#E0001C",
+      "mono": { "from": "simple-icons", "slug": "tv4play" },
+      "color": "fill"
+    },
+    "viaplay": {
+      "title": "Viaplay",
+      "category": "media",
+      "aliases": ["비아플레이"],
+      "hex": "#FE365F",
+      "mono": { "from": "simple-icons", "slug": "viaplay" },
+      "color": "fill"
+    },
+    "triller-tv": {
+      "title": "TrillerTV",
+      "category": "media",
+      "aliases": ["trillertv", "fite"],
+      "hex": "#E61414",
+      "mono": { "from": "simple-icons", "slug": "trillertv" },
+      "color": "fill"
+    },
+    "google-tv": {
+      "title": "Google TV",
+      "category": "media",
+      "aliases": ["googletv", "구글 tv"],
+      "hex": "#4285F4",
+      "mono": { "from": "simple-icons", "slug": "googletv" },
+      "color": "fill"
+    },
+    "steam": {
+      "title": "Steam",
+      "category": "streaming",
+      "aliases": ["스팀"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "steam" },
+      "color": "fill"
+    },
+    "vlc": {
+      "title": "VLC media player",
+      "category": "media",
+      "aliases": ["vlcmediaplayer", "vlc media player", "브이엘씨"],
+      "hex": "#FF8800",
+      "mono": { "from": "simple-icons", "slug": "vlcmediaplayer" },
+      "color": "fill"
+    },
+    "netflix": {
+      "title": "Netflix",
+      "category": "media",
+      "aliases": ["넷플릭스"],
+      "hex": "#E50914",
+      "mono": { "from": "simple-icons", "slug": "netflix" },
+      "color": "fill"
+    },
+    "tving": {
+      "title": "TVING (티빙)",
+      "category": "media",
+      "aliases": ["티빙"],
+      "hex": "#FF153C",
+      "mono": { "from": "official", "file": "tving", "url": "https://image.tving.com/ntgs/operation/logo/2023/09/18/1695032536_1.svg", "page": "https://www.tving.com/", "fetched": "2026-12-13", "note": "tving.com 머리말 로고(image.tving.com CDN SVG, 붉은 TVING 워드마크).", "normalize": true },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "wavve": {
+      "title": "wavve (웨이브)",
+      "category": "media",
+      "aliases": ["웨이브"],
+      "hex": "#0050FF",
+      "mono": { "from": "official", "file": "wavve", "url": "https://www.wavve.com/static/ci-wavve-950ade36.svg", "page": "https://www.wavve.com/", "fetched": "2026-12-13", "note": "wavve.com이 직접 올린 CI SVG. 같은 사이트의 정사각 브랜드 타일(element-icons-tag-ic-brand-wavve)도 있다.", "normalize": true, "trace": true },
+      "color": { "from": "official", "file": "wavve", "url": "https://www.wavve.com/static/ci-wavve-950ade36.svg", "page": "https://www.wavve.com/", "fetched": "2026-12-13", "note": "wavve.com이 직접 올린 CI SVG. 같은 사이트의 정사각 브랜드 타일(element-icons-tag-ic-brand-wavve)도 있다.", "normalize": true },
+      "kind": "wordmark"
+    },
+    "watcha": {
+      "title": "WATCHA (왓챠)",
+      "category": "media",
+      "aliases": ["왓챠"],
+      "hex": "#FF0558",
+      "mono": { "from": "official", "file": "watcha", "url": "https://watcha.com/", "page": "https://watcha.com/", "fetched": "2026-12-13", "note": "watcha.com 머리말 inline SVG(196x59 왓챠 워드마크, 분홍).", "normalize": true },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "weverse": {
+      "title": "Weverse (위버스)",
+      "category": "media",
+      "aliases": ["위버스"],
+      "hex": "#000120",
+      "mono": { "from": "wikimedia", "file": "weverse", "url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Weverse_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Weverse_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "weverse", "url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Weverse_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Weverse_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" }
+    },
+    "laftel": {
+      "title": "Laftel (라프텔)",
+      "category": "media",
+      "aliases": ["라프텔"],
+      "hex": "#000000",
+      "mono": { "from": "official", "file": "laftel", "url": "https://laftel.net/icons/sprite.d46300f3ffead3fe.svg#icon-logo_typo", "page": "https://laftel.net/", "fetched": "2026-12-13", "note": "laftel.net 아이콘 스프라이트의 icon-logo_typo 심볼을 떼어 단독 SVG로 만들었다(currentColor).", "normalize": true },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "disney-plus": {
+      "title": "Disney+",
+      "category": "media",
+      "aliases": ["disneyplus", "디즈니+", "디즈니 플러스"],
+      "hex": "#01147C",
+      "mono": { "from": "thesvg", "set": "color", "file": "disney-plus", "trace": true },
+      "color": { "from": "thesvg", "set": "color", "file": "disney-plus" },
+      "kind": "wordmark"
+    },
+    "prime-video": {
+      "title": "Prime Video",
+      "category": "media",
+      "aliases": ["primevideo", "프라임 비디오", "아마존 프라임 비디오"],
+      "hex": "#00A8E1",
+      "mono": { "from": "thesvg", "set": "color", "file": "prime-video", "trace": true },
+      "color": { "from": "thesvg", "set": "color", "file": "prime-video" },
+      "kind": "wordmark"
+    },
+    "apple-tv": {
+      "title": "Apple TV",
+      "category": "media",
+      "aliases": ["appletv", "애플 tv"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "appletv" },
+      "color": "fill"
+    },
+    "melon": {
+      "title": "Melon (멜론)",
+      "category": "media",
+      "aliases": ["멜론", "멜론 뮤직"],
+      "hex": "#00CD3C",
+      "mono": { "from": "wikimedia", "file": "melon", "url": "https://upload.wikimedia.org/wikipedia/commons/0/05/Melon_App_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Melon_App_logo.svg", "fetched": "2026-12-13", "note": "멜론 공식 CDN은 로고를 PNG로만 올린다. 공개된 SVG 중 멜론 서비스 로고를 위키미디어에서 받았다(CC BY-SA 4.0). 파일 자체는 검정 단색이라 hex는 멜론 사이트 대표색(melonweb CSS #00CD3C)을 적었다.", "trace": true },
+      "color": { "from": "wikimedia", "file": "melon", "url": "https://upload.wikimedia.org/wikipedia/commons/0/05/Melon_App_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Melon_App_logo.svg", "fetched": "2026-12-13", "note": "멜론 공식 CDN은 로고를 PNG로만 올린다. 공개된 SVG 중 멜론 서비스 로고를 위키미디어에서 받았다(CC BY-SA 4.0). 파일 자체는 검정 단색이라 hex는 멜론 사이트 대표색(melonweb CSS #00CD3C)을 적었다." },
+      "kind": "wordmark"
+    },
+    "apple-music": {
+      "title": "Apple Music",
+      "category": "media",
+      "aliases": ["applemusic", "애플 뮤직"],
+      "hex": "#FA243C",
+      "mono": { "from": "simple-icons", "slug": "applemusic" },
+      "color": "fill"
+    },
+    "soundcloud": {
+      "title": "SoundCloud",
+      "category": "media",
+      "aliases": ["사운드클라우드"],
+      "hex": "#FF5500",
+      "mono": { "from": "simple-icons", "slug": "soundcloud" },
+      "color": "fill"
+    },
+    "tidal": {
+      "title": "TIDAL",
+      "category": "media",
+      "aliases": ["타이달"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "tidal" },
+      "color": "fill"
+    },
+    "deezer": {
+      "title": "Deezer",
+      "category": "media",
+      "aliases": ["디저"],
+      "hex": "#A238FF",
+      "mono": { "from": "simple-icons", "slug": "deezer" },
+      "color": "fill"
+    },
+    "napster": {
+      "title": "Napster",
+      "category": "media",
+      "aliases": ["냅스터"],
+      "hex": "#2259FF",
+      "mono": { "from": "simple-icons", "slug": "napster" },
+      "color": "fill"
+    },
+    "pandora": {
+      "title": "Pandora",
+      "category": "media",
+      "aliases": ["판도라"],
+      "hex": "#224099",
+      "mono": { "from": "simple-icons", "slug": "pandora" },
+      "color": "fill"
+    },
+    "lastfm": {
+      "title": "Last.fm",
+      "category": "media",
+      "aliases": ["lastdotfm", "last.fm", "라스트에프엠"],
+      "hex": "#D51007",
+      "mono": { "from": "simple-icons", "slug": "lastdotfm" },
+      "color": "fill"
+    },
+    "kakaopage": {
+      "title": "KakaoPage (카카오페이지)",
+      "category": "media",
+      "aliases": ["카카오페이지"],
+      "hex": "#000000",
+      "mono": { "from": "official", "file": "kakaopage", "url": "https://page.kakao.com/public/images/img_logo_bi_text_l.svg", "page": "https://page.kakao.com/", "fetched": "2026-12-13", "note": "page.kakao.com이 직접 올린 BI(text) SVG. 검정 워드마크.", "normalize": true },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "kakaowebtoon": {
+      "title": "Kakao Webtoon (카카오웹툰)",
+      "category": "media",
+      "aliases": ["카카오웹툰", "webtoon.kakao.com"],
+      "hex": "#000000",
+      "mono": { "from": "official", "file": "kakaowebtoon", "url": "https://kr-a.kakaopagecdn.com/web/qa/5.13.9/static/icon-main-kw-logo-light-4c314b8490a72fc1dd6a95303c13aa40.svg", "page": "https://webtoon.kakao.com/", "fetched": "2026-12-13", "note": "webtoon.kakao.com 번들에 들어 있는 공식 로고 SVG(밝은 배경용).", "normalize": true, "trace": true },
+      "color": { "from": "official", "file": "kakaowebtoon", "url": "https://kr-a.kakaopagecdn.com/web/qa/5.13.9/static/icon-main-kw-logo-light-4c314b8490a72fc1dd6a95303c13aa40.svg", "page": "https://webtoon.kakao.com/", "fetched": "2026-12-13", "note": "webtoon.kakao.com 번들에 들어 있는 공식 로고 SVG(밝은 배경용).", "normalize": true },
+      "kind": "wordmark"
+    },
+    "ridi": {
+      "title": "RIDI (리디)",
+      "category": "media",
+      "aliases": ["리디", "ridibooks", "리디북스"],
+      "hex": "#1E9EFF",
+      "mono": { "from": "official", "file": "ridi", "url": "https://active.ridicdn.net/navbar/icons/web/ridi.f50c563403f615565a7328888ba19f87.svg", "page": "https://ridibooks.com/", "fetched": "2026-12-13", "note": "ridibooks.com 머리말 아이콘 중 ridi 로고 SVG(파랑 워드마크).", "normalize": true },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "millie": {
+      "title": "Millie (밀리의서재)",
+      "category": "media",
+      "aliases": ["밀리의서재", "밀리"],
+      "hex": "#000000",
+      "mono": { "from": "official", "file": "millie", "url": "https://www.millie.co.kr/", "page": "https://www.millie.co.kr/", "fetched": "2026-12-13", "note": "millie.co.kr 머리말 inline SVG(로고 aria-label '밀리의서재 로고', currentColor).", "normalize": true },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "lezhin": {
+      "title": "Lezhin Comics (레진코믹스)",
+      "category": "media",
+      "aliases": ["레진코믹스", "레진"],
+      "hex": "#ED1C24",
+      "mono": { "from": "wikimedia", "file": "lezhin", "url": "https://upload.wikimedia.org/wikipedia/commons/3/35/Logo_Lezhin_Comics.svg", "page": "https://commons.wikimedia.org/wiki/File:Logo_Lezhin_Comics.svg", "fetched": "2026-12-13", "note": "레진코믹스 L 마크(빨강).", "trace": true },
+      "color": { "from": "wikimedia", "file": "lezhin", "url": "https://upload.wikimedia.org/wikipedia/commons/3/35/Logo_Lezhin_Comics.svg", "page": "https://commons.wikimedia.org/wiki/File:Logo_Lezhin_Comics.svg", "fetched": "2026-12-13", "note": "레진코믹스 L 마크(빨강)." }
+    },
+    "toptoon": {
+      "title": "Toptoon (탑툰)",
+      "category": "media",
+      "aliases": ["탑툰"],
+      "hex": "#0B29EC",
+      "mono": { "from": "official", "file": "toptoon", "url": "https://azrael.toptoon.com/assets/img/responsive/renewal/svg/logo-ankeyax-horiz.svg", "page": "https://toptoon.com/", "fetched": "2026-12-13", "note": "toptoon.com 리뉴얼 로고 SVG(가로 워드마크, 남색→파랑 그라디언트).", "normalize": true, "trace": true },
+      "color": { "from": "official", "file": "toptoon", "url": "https://azrael.toptoon.com/assets/img/responsive/renewal/svg/logo-ankeyax-horiz.svg", "page": "https://toptoon.com/", "fetched": "2026-12-13", "note": "toptoon.com 리뉴얼 로고 SVG(가로 워드마크, 남색→파랑 그라디언트).", "normalize": true },
+      "kind": "wordmark"
+    },
+    "webtoon": {
+      "title": "WEBTOON (네이버웹툰)",
+      "category": "naver",
+      "aliases": ["네이버웹툰", "naver-webtoon", "네이버 웹툰", "line-webtoon"],
+      "hex": "#00D564",
+      "mono": { "from": "simple-icons", "slug": "webtoon" },
+      "color": "fill"
+    },
+    "samsung-pay": {
+      "title": "Samsung Pay",
+      "category": "payment",
+      "aliases": ["삼성페이", "samsung pay"],
+      "hex": "#1428A0",
+      "mono": { "from": "simple-icons", "slug": "samsungpay" },
+      "color": "fill"
+    },
+    "lg": {
+      "title": "LG",
+      "category": "company",
+      "aliases": ["엘지", "lg전자", "lg electronics"],
+      "hex": "#A50034",
+      "mono": { "from": "simple-icons", "slug": "lg" },
+      "color": "fill"
+    },
+    "kia": {
+      "title": "Kia",
+      "category": "company",
+      "aliases": ["기아", "기아자동차", "kia motors"],
+      "hex": "#05141F",
+      "mono": { "from": "simple-icons", "slug": "kia" },
+      "color": "fill"
+    },
+    "nexon": {
+      "title": "NEXON",
+      "category": "company",
+      "aliases": ["넥슨"],
+      "hex": "#000000",
+      "mono": { "from": "simple-icons", "slug": "nexon" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "pubg": {
+      "title": "PUBG",
+      "category": "company",
+      "aliases": ["배틀그라운드", "pubg battlegrounds"],
+      "hex": "#F4B942",
+      "mono": { "from": "simple-icons", "slug": "pubg" },
+      "color": "fill"
+    },
+    "kakao": {
+      "title": "Kakao",
+      "category": "korea",
+      "aliases": ["카카오", "kakao corp"],
+      "hex": "#FFCD00",
+      "mono": { "from": "simple-icons", "slug": "kakao" },
+      "color": "fill"
+    },
+    "korean-air": {
+      "title": "Korean Air",
+      "category": "travel",
+      "aliases": ["대한항공", "korean air"],
+      "hex": "#051766",
+      "mono": { "from": "thesvg", "set": "color", "file": "korean-air", "trace": true },
+      "color": { "from": "thesvg", "set": "color", "file": "korean-air" }
+    },
+    "asiana-airlines": {
+      "title": "Asiana Airlines",
+      "category": "travel",
+      "aliases": ["아시아나항공", "asiana"],
+      "hex": "#E60013",
+      "mono": { "from": "thesvg", "set": "color", "file": "asiana-airlines", "trace": true },
+      "color": { "from": "thesvg", "set": "color", "file": "asiana-airlines" }
+    },
+    "coupang": {
+      "title": "Coupang",
+      "category": "korea",
+      "aliases": ["쿠팡"],
+      "hex": "#E94B22",
+      "mono": { "from": "thesvg", "set": "color", "file": "coupang", "trace": true },
+      "color": { "from": "thesvg", "set": "color", "file": "coupang" },
+      "kind": "wordmark"
+    },
+    "kakao-bank": {
+      "title": "KakaoBank",
+      "category": "payment",
+      "aliases": ["카카오뱅크", "kakao bank"],
+      "hex": "#FFE300",
+      "mono": { "from": "thesvg", "set": "color", "file": "kakao-bank", "trace": true },
+      "color": { "from": "thesvg", "set": "color", "file": "kakao-bank" }
+    },
+    "lg-energy-solution": {
+      "title": "LG Energy Solution",
+      "category": "company",
+      "aliases": ["엘지에너지솔루션"],
+      "hex": "#AD002A",
+      "mono": { "from": "thesvg", "set": "color", "file": "lg-energy-solution", "trace": true },
+      "color": { "from": "thesvg", "set": "color", "file": "lg-energy-solution" },
+      "kind": "wordmark"
+    },
+    "lg-ai-exaone": {
+      "title": "LG AI EXAONE",
+      "category": "ai",
+      "aliases": ["엑사원", "exaone", "lg ai research"],
+      "hex": "#C00C3F",
+      "mono": { "from": "thesvg", "set": "mono", "file": "lg-ai-kmmlu-exaone" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "musinsa": {
+      "title": "MUSINSA",
+      "category": "korea",
+      "aliases": ["무신사"],
+      "hex": "#000000",
+      "mono": { "from": "wikimedia", "file": "musinsa", "url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/MUSINSA_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:MUSINSA_Logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "musinsa", "url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/MUSINSA_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:MUSINSA_Logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "olive-young": {
+      "title": "Olive Young",
+      "category": "korea",
+      "aliases": ["올리브영", "oliveyoung"],
+      "hex": "#9BC11E",
+      "mono": { "from": "wikimedia", "file": "olive-young", "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Olive_Young_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Olive_Young_Logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "olive-young", "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Olive_Young_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Olive_Young_Logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "daiso": {
+      "title": "Daiso",
+      "category": "korea",
+      "aliases": ["다이소", "ダイソー"],
+      "hex": "#E60012",
+      "mono": { "from": "wikimedia", "file": "daiso", "url": "https://upload.wikimedia.org/wikipedia/commons/4/40/%E3%83%80%E3%82%A4%E3%82%BD%E3%83%BC.svg", "page": "https://commons.wikimedia.org/wiki/File:%E3%83%80%E3%82%A4%E3%82%BD%E3%83%BC.svg", "fetched": "2026-12-13", "note": "일본 다이소 원 로고(한국 다이소도 같은 워드마크 사용)" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "upbit": {
+      "title": "Upbit",
+      "category": "payment",
+      "aliases": ["업비트"],
+      "hex": "#093687",
+      "mono": { "from": "wikimedia", "file": "upbit", "url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/UPbit_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:UPbit_Logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "upbit", "url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/UPbit_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:UPbit_Logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "kakao-t": {
+      "title": "Kakao T",
+      "category": "travel",
+      "aliases": ["카카오t", "카카오 택시"],
+      "hex": "#20284F",
+      "mono": { "from": "wikimedia", "file": "kakao-t", "url": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Kakao_T_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Kakao_T_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "kakao-t", "url": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Kakao_T_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Kakao_T_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "daum": {
+      "title": "Daum",
+      "category": "korea",
+      "aliases": ["다음", "daum pot"],
+      "hex": "#1E84FF",
+      "mono": { "from": "wikimedia", "file": "daum", "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Daum_icon_%282026%E2%80%93%29.svg", "page": "https://commons.wikimedia.org/wiki/File:Daum_icon_(2026%E2%80%93).svg", "fetched": "2026-12-13", "note": "2026 리뉴얼 아이콘", "trace": true },
+      "color": { "from": "wikimedia", "file": "daum", "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Daum_icon_%282026%E2%80%93%29.svg", "page": "https://commons.wikimedia.org/wiki/File:Daum_icon_(2026%E2%80%93).svg", "fetched": "2026-12-13", "note": "2026 리뉴얼 아이콘" }
+    },
+    "kakao-entertainment": {
+      "title": "Kakao Entertainment",
+      "category": "media",
+      "aliases": ["카카오엔터테인먼트", "kakao ent"],
+      "hex": "#000000",
+      "mono": { "from": "wikimedia", "file": "kakao-entertainment", "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Kakaoentlogo.svg", "page": "https://commons.wikimedia.org/wiki/File:Kakaoentlogo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "kb-kookmin": {
+      "title": "KB Kookmin Bank",
+      "category": "payment",
+      "aliases": ["kb국민은행", "국민은행", "kb bank"],
+      "hex": "#FFB800",
+      "mono": { "from": "wikimedia", "file": "kb-kookmin", "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/KB_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:KB_logo.svg", "fetched": "2026-12-13", "note": "KB금융그룹 로고", "trace": true },
+      "color": { "from": "wikimedia", "file": "kb-kookmin", "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/KB_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:KB_logo.svg", "fetched": "2026-12-13", "note": "KB금융그룹 로고" },
+      "kind": "wordmark"
+    },
+    "shinhan-bank": {
+      "title": "Shinhan Bank",
+      "category": "payment",
+      "aliases": ["신한은행", "신한"],
+      "hex": "#0046FF",
+      "mono": { "from": "wikimedia", "file": "shinhan-bank", "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Shinhan_Bank_Logo_%28ENG%29.svg", "page": "https://commons.wikimedia.org/wiki/File:Shinhan_Bank_Logo_(ENG).svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "shinhan-bank", "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Shinhan_Bank_Logo_%28ENG%29.svg", "page": "https://commons.wikimedia.org/wiki/File:Shinhan_Bank_Logo_(ENG).svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "nh-bank": {
+      "title": "NH NongHyup Bank",
+      "category": "payment",
+      "aliases": ["농협은행", "nh농협", "농협"],
+      "hex": "#00A651",
+      "mono": { "from": "wikimedia", "file": "nh-bank", "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/NACF_%28NongHyup%29_Logo_with_wordmark.svg", "page": "https://commons.wikimedia.org/wiki/File:NACF_(NongHyup)_Logo_with_wordmark.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "nh-bank", "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/NACF_%28NongHyup%29_Logo_with_wordmark.svg", "page": "https://commons.wikimedia.org/wiki/File:NACF_(NongHyup)_Logo_with_wordmark.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "korea-post": {
+      "title": "Korea Post",
+      "category": "payment",
+      "aliases": ["우체국", "우정사업본부", "korea post"],
+      "hex": "#D6001C",
+      "mono": { "from": "wikimedia", "file": "korea-post", "url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Korea_Post_Wordmark.svg", "page": "https://commons.wikimedia.org/wiki/File:Korea_Post_Wordmark.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "korea-post", "url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Korea_Post_Wordmark.svg", "page": "https://commons.wikimedia.org/wiki/File:Korea_Post_Wordmark.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "hyundai-card": {
+      "title": "Hyundai Card",
+      "category": "payment",
+      "aliases": ["현대카드"],
+      "hex": "#000000",
+      "mono": { "from": "wikimedia", "file": "hyundai-card", "url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Hyundai_Card_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Hyundai_Card_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "bc-card": {
+      "title": "BC Card",
+      "category": "payment",
+      "aliases": ["bc카드", "비씨카드"],
+      "hex": "#E60012",
+      "mono": { "from": "wikimedia", "file": "bc-card", "url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/BC_CARD_CI.svg", "page": "https://commons.wikimedia.org/wiki/File:BC_CARD_CI.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "bc-card", "url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/BC_CARD_CI.svg", "page": "https://commons.wikimedia.org/wiki/File:BC_CARD_CI.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" }
+    },
+    "sk": {
+      "title": "SK Group",
+      "category": "company",
+      "aliases": ["sk그룹", "에스케이"],
+      "hex": "#EA002C",
+      "mono": { "from": "wikimedia", "file": "sk", "url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/SK_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:SK_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "sk", "url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/SK_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:SK_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" }
+    },
+    "korail": {
+      "title": "Korail",
+      "category": "travel",
+      "aliases": ["코레일", "한국철도공사", "ktx"],
+      "hex": "#0066B3",
+      "mono": { "from": "wikimedia", "file": "korail", "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Korail_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Korail_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "korail", "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Korail_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Korail_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "srt": {
+      "title": "SRT",
+      "category": "travel",
+      "aliases": ["수서고속철도", "에스알"],
+      "hex": "#0F4C81",
+      "mono": { "from": "wikimedia", "file": "srt", "url": "https://upload.wikimedia.org/wikipedia/commons/1/1f/SRT_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:SRT_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "jeju-air": {
+      "title": "Jeju Air",
+      "category": "travel",
+      "aliases": ["제주항공"],
+      "hex": "#F15A22",
+      "mono": { "from": "wikimedia", "file": "jeju-air", "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Jeju_Air_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Jeju_Air_Logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "jeju-air", "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Jeju_Air_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Jeju_Air_Logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "tway-air": {
+      "title": "T'way Air",
+      "category": "travel",
+      "aliases": ["티웨이항공", "티웨이"],
+      "hex": "#E4002B",
+      "mono": { "from": "wikimedia", "file": "tway-air", "url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/T%27way_Air_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:T'way_Air_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "tway-air", "url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/T%27way_Air_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:T'way_Air_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "hanwha": {
+      "title": "Hanwha",
+      "category": "company",
+      "aliases": ["한화", "한화그룹"],
+      "hex": "#F37321",
+      "mono": { "from": "wikimedia", "file": "hanwha", "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Hanwha_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Hanwha_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "hanwha", "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Hanwha_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Hanwha_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" }
+    },
+    "lotte": {
+      "title": "Lotte",
+      "category": "company",
+      "aliases": ["롯데", "롯데그룹"],
+      "hex": "#ED1C24",
+      "mono": { "from": "wikimedia", "file": "lotte", "url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Lotte_Logo_%282017%29.svg", "page": "https://commons.wikimedia.org/wiki/File:Lotte_Logo_(2017).svg", "fetched": "2026-12-13", "note": "2017년 이후 로고", "trace": true },
+      "color": { "from": "wikimedia", "file": "lotte", "url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Lotte_Logo_%282017%29.svg", "page": "https://commons.wikimedia.org/wiki/File:Lotte_Logo_(2017).svg", "fetched": "2026-12-13", "note": "2017년 이후 로고" },
+      "kind": "wordmark"
+    },
+    "cj": {
+      "title": "CJ Group",
+      "category": "company",
+      "aliases": ["씨제이"],
+      "hex": "#E31B23",
+      "mono": { "from": "wikimedia", "file": "cj", "url": "https://upload.wikimedia.org/wikipedia/commons/8/89/CJ_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:CJ_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "cj", "url": "https://upload.wikimedia.org/wikipedia/commons/8/89/CJ_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:CJ_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" }
+    },
+    "ncsoft": {
+      "title": "NCSOFT",
+      "category": "company",
+      "aliases": ["엔씨소프트", "nc soft"],
+      "hex": "#000000",
+      "mono": { "from": "wikimedia", "file": "ncsoft", "url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/NCSOFT_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:NCSOFT_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "netmarble": {
+      "title": "Netmarble",
+      "category": "company",
+      "aliases": ["넷마블"],
+      "hex": "#FF6600",
+      "mono": { "from": "wikimedia", "file": "netmarble", "url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Netmarble_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Netmarble_Logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "netmarble", "url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Netmarble_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Netmarble_Logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "smilegate": {
+      "title": "Smilegate",
+      "category": "company",
+      "aliases": ["스마일게이트", "크로스파이어"],
+      "hex": "#FF6A00",
+      "mono": { "from": "wikimedia", "file": "smilegate", "url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Smilegate_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Smilegate_Logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "smilegate", "url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Smilegate_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Smilegate_Logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "pearl-abyss": {
+      "title": "Pearl Abyss",
+      "category": "company",
+      "aliases": ["펄어비스", "검은사막"],
+      "hex": "#000000",
+      "mono": { "from": "wikimedia", "file": "pearl-abyss", "url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Pearl_Abyss_2010_vector_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Pearl_Abyss_2010_vector_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "hybe": {
+      "title": "HYBE",
+      "category": "company",
+      "aliases": ["하이브", "빅히트"],
+      "hex": "#000000",
+      "mono": { "from": "wikimedia", "file": "hybe", "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Hybe_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Hybe_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "hybe", "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Hybe_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Hybe_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "jyp-entertainment": {
+      "title": "JYP Entertainment",
+      "category": "company",
+      "aliases": ["jyp", "제이와이피"],
+      "hex": "#000000",
+      "mono": { "from": "wikimedia", "file": "jyp-entertainment", "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/JYP_Entertainment_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:JYP_Entertainment_Logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "jyp-entertainment", "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/JYP_Entertainment_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:JYP_Entertainment_Logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "yg-entertainment": {
+      "title": "YG Entertainment",
+      "category": "company",
+      "aliases": ["yg", "와이지"],
+      "hex": "#262729",
+      "mono": { "from": "wikimedia", "file": "yg-entertainment", "url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/YG_Entertainment_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:YG_Entertainment_Logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "sm-entertainment": {
+      "title": "SM Entertainment",
+      "category": "company",
+      "aliases": ["sm", "에스엠", "smtown"],
+      "hex": "#FF3366",
+      "mono": { "from": "wikimedia", "file": "sm-entertainment", "url": "https://upload.wikimedia.org/wikipedia/commons/7/7e/SM_Entertainment_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:SM_Entertainment_Logo.svg", "fetched": "2026-12-13", "note": "2017년 이후 로고" },
+      "color": "fill"
+    },
+    "lg-uplus": {
+      "title": "LG U+",
+      "category": "company",
+      "aliases": ["lg유플러스", "유플러스", "lguplus"],
+      "hex": "#6D6E71",
+      "mono": { "from": "wikimedia", "file": "lg-uplus", "url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/LG_U%2B_CI.svg", "page": "https://commons.wikimedia.org/wiki/File:LG_U%2B_CI.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "lg-uplus", "url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/LG_U%2B_CI.svg", "page": "https://commons.wikimedia.org/wiki/File:LG_U%2B_CI.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "webos": {
+      "title": "webOS",
+      "category": "home",
+      "aliases": ["웹오에스", "lg webos"],
+      "hex": "#747A7E",
+      "mono": { "from": "wikimedia", "file": "webos", "url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/LG_WebOS_New.svg", "page": "https://commons.wikimedia.org/wiki/File:LG_WebOS_New.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "webos", "url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/LG_WebOS_New.svg", "page": "https://commons.wikimedia.org/wiki/File:LG_WebOS_New.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "galaxy": {
+      "title": "Samsung Galaxy",
+      "category": "korea",
+      "aliases": ["갤럭시", "삼성 갤럭시"],
+      "hex": "#1428A0",
+      "mono": { "from": "wikimedia", "file": "galaxy", "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Samsung_Galaxy_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "bixby": {
+      "title": "Bixby",
+      "category": "ai",
+      "aliases": ["빅스비", "삼성 빅스비"],
+      "hex": "#6B4EFF",
+      "mono": { "from": "wikimedia", "file": "bixby", "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Bixby_2025.svg", "page": "https://commons.wikimedia.org/wiki/File:Bixby_2025.svg", "fetched": "2026-12-13", "note": "2025 로고", "trace": true },
+      "color": { "from": "wikimedia", "file": "bixby", "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Bixby_2025.svg", "page": "https://commons.wikimedia.org/wiki/File:Bixby_2025.svg", "fetched": "2026-12-13", "note": "2025 로고" },
+      "kind": "wordmark"
+    },
+    "samsung-wallet": {
+      "title": "Samsung Wallet",
+      "category": "payment",
+      "aliases": ["삼성 월렛", "삼성월렛", "samsung wallet"],
+      "hex": "#1428A0",
+      "mono": { "from": "wikimedia", "file": "samsung-wallet", "url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Samsung_Wallet.svg", "page": "https://commons.wikimedia.org/wiki/File:Samsung_Wallet.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "one-ui": {
+      "title": "One UI",
+      "category": "korea",
+      "aliases": ["원유아이", "삼성 one ui"],
+      "hex": "#1428A0",
+      "mono": { "from": "wikimedia", "file": "one-ui", "url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/One-ui_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:One-ui_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "samsung-notes": {
+      "title": "Samsung Notes",
+      "category": "korea",
+      "aliases": ["삼성 노트", "삼성노트"],
+      "hex": "#0084FF",
+      "mono": { "from": "wikimedia", "file": "samsung-notes", "url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Samsung_Notes_icon_2025.svg", "page": "https://commons.wikimedia.org/wiki/File:Samsung_Notes_icon_2025.svg", "fetched": "2026-12-13", "note": "2025 아이콘", "trace": true },
+      "color": { "from": "wikimedia", "file": "samsung-notes", "url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Samsung_Notes_icon_2025.svg", "page": "https://commons.wikimedia.org/wiki/File:Samsung_Notes_icon_2025.svg", "fetched": "2026-12-13", "note": "2025 아이콘" }
+    },
+    "coway": {
+      "title": "Coway",
+      "category": "home",
+      "aliases": ["코웨이", "정수기"],
+      "hex": "#00A8E1",
+      "mono": { "from": "wikimedia", "file": "coway", "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Coway_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Coway_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "emart": {
+      "title": "E-mart",
+      "category": "korea",
+      "aliases": ["이마트"],
+      "hex": "#FFD900",
+      "mono": { "from": "wikimedia", "file": "emart", "url": "https://upload.wikimedia.org/wikipedia/commons/5/55/Emart_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Emart_Logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "emart", "url": "https://upload.wikimedia.org/wikipedia/commons/5/55/Emart_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Emart_Logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "cu": {
+      "title": "CU",
+      "category": "korea",
+      "aliases": ["씨유", "cu편의점", "cu convenience"],
+      "hex": "#652D89",
+      "mono": { "from": "wikimedia", "file": "cu", "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/CU_BI_%282017%29.svg", "page": "https://commons.wikimedia.org/wiki/File:CU_BI_(2017).svg", "fetched": "2026-12-13", "note": "2017 BI", "trace": true },
+      "color": { "from": "wikimedia", "file": "cu", "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/CU_BI_%282017%29.svg", "page": "https://commons.wikimedia.org/wiki/File:CU_BI_(2017).svg", "fetched": "2026-12-13", "note": "2017 BI" }
+    },
+    "gs25": {
+      "title": "GS25",
+      "category": "korea",
+      "aliases": ["지에스25", "gs25편의점"],
+      "hex": "#00A5B5",
+      "mono": { "from": "wikimedia", "file": "gs25", "url": "https://upload.wikimedia.org/wikipedia/commons/7/78/GS25_bi_%282019%29.svg", "page": "https://commons.wikimedia.org/wiki/File:GS25_bi_(2019).svg", "fetched": "2026-12-13", "note": "2019 BI", "trace": true },
+      "color": { "from": "wikimedia", "file": "gs25", "url": "https://upload.wikimedia.org/wikipedia/commons/7/78/GS25_bi_%282019%29.svg", "page": "https://commons.wikimedia.org/wiki/File:GS25_bi_(2019).svg", "fetched": "2026-12-13", "note": "2019 BI" },
+      "kind": "wordmark"
+    },
+    "sk-hynix": {
+      "title": "SK hynix",
+      "category": "company",
+      "aliases": ["sk하이닉스", "하이닉스", "sk hynix"],
+      "hex": "#E31837",
+      "mono": { "from": "wikimedia", "file": "sk-hynix", "url": "https://upload.wikimedia.org/wikipedia/commons/2/24/SK_Hynix.svg", "page": "https://commons.wikimedia.org/wiki/File:SK_Hynix.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "sk-hynix", "url": "https://upload.wikimedia.org/wikipedia/commons/2/24/SK_Hynix.svg", "page": "https://commons.wikimedia.org/wiki/File:SK_Hynix.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "kbank": {
+      "title": "Kbank",
+      "category": "payment",
+      "aliases": ["케이뱅크", "k bank"],
+      "hex": "#000000",
+      "mono": { "from": "wikimedia", "file": "kbank", "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/Kbank_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Kbank_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "kbank", "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/Kbank_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Kbank_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "hana-bank": {
+      "title": "Hana Bank",
+      "category": "payment",
+      "aliases": ["하나은행", "hana bank"],
+      "hex": "#008C8C",
+      "mono": { "from": "wikimedia", "file": "hana-bank", "url": "https://upload.wikimedia.org/wikipedia/commons/0/09/Hana_Bank_Logo_%28eng%29.svg", "page": "https://commons.wikimedia.org/wiki/File:Hana_Bank_Logo_(eng).svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "hana-bank", "url": "https://upload.wikimedia.org/wikipedia/commons/0/09/Hana_Bank_Logo_%28eng%29.svg", "page": "https://commons.wikimedia.org/wiki/File:Hana_Bank_Logo_(eng).svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "woori-bank": {
+      "title": "Woori Bank",
+      "category": "payment",
+      "aliases": ["우리은행", "우리"],
+      "hex": "#0067AC",
+      "mono": { "from": "wikimedia", "file": "woori-bank", "url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Logo_of_Woori_Bank.svg", "page": "https://commons.wikimedia.org/wiki/File:Logo_of_Woori_Bank.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "woori-bank", "url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Logo_of_Woori_Bank.svg", "page": "https://commons.wikimedia.org/wiki/File:Logo_of_Woori_Bank.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "ibk": {
+      "title": "IBK Industrial Bank of Korea",
+      "category": "payment",
+      "aliases": ["ibk기업은행", "기업은행"],
+      "hex": "#0055A2",
+      "mono": { "from": "wikimedia", "file": "ibk", "url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Industrial_Bank_of_Korea_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Industrial_Bank_of_Korea_Logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "ibk", "url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Industrial_Bank_of_Korea_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Industrial_Bank_of_Korea_Logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "gmarket": {
+      "title": "Gmarket",
+      "category": "korea",
+      "aliases": ["g마켓", "지마켓"],
+      "hex": "#0028AC",
+      "mono": { "from": "wikimedia", "file": "gmarket", "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Gmarket_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Gmarket_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "gmarket", "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Gmarket_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Gmarket_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "seven-eleven": {
+      "title": "7-Eleven",
+      "category": "korea",
+      "aliases": ["세븐일레븐", "7eleven", "seven eleven"],
+      "hex": "#F7A600",
+      "mono": { "from": "wikimedia", "file": "seven-eleven", "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/7-Eleven_logo_2021.svg", "page": "https://commons.wikimedia.org/wiki/File:7-Eleven_logo_2021.svg", "fetched": "2026-12-13", "note": "2021 로고(한국 7-Eleven도 같은 마크)", "trace": true },
+      "color": { "from": "wikimedia", "file": "seven-eleven", "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/7-Eleven_logo_2021.svg", "page": "https://commons.wikimedia.org/wiki/File:7-Eleven_logo_2021.svg", "fetched": "2026-12-13", "note": "2021 로고(한국 7-Eleven도 같은 마크)" },
+      "kind": "wordmark"
+    },
+    "toss": {
+      "title": "Toss",
+      "category": "payment",
+      "aliases": ["토스", "비바리퍼블리카"],
+      "hex": "#0050FF",
+      "mono": { "from": "wikimedia", "file": "toss", "url": "https://upload.wikimedia.org/wikipedia/commons/3/30/Toss-logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Toss-logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "krafton": {
+      "title": "KRAFTON",
+      "category": "company",
+      "aliases": ["크래프톤"],
+      "hex": "#000000",
+      "mono": { "from": "wikimedia", "file": "krafton", "url": "https://upload.wikimedia.org/wikipedia/commons/2/29/KRAFTON_Logo_New.svg", "page": "https://commons.wikimedia.org/wiki/File:KRAFTON_Logo_New.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "color": "fill"
+    },
+    "lg-gram": {
+      "title": "LG gram",
+      "category": "home",
+      "aliases": ["lg그램", "그램", "lg gram"],
+      "hex": "#A50034",
+      "mono": { "from": "wikimedia", "file": "lg-gram", "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/Logo_LG_Gram.svg", "page": "https://commons.wikimedia.org/wiki/File:Logo_LG_Gram.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "lg-gram", "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/Logo_LG_Gram.svg", "page": "https://commons.wikimedia.org/wiki/File:Logo_LG_Gram.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "skt": {
+      "title": "SK Telecom",
+      "category": "company",
+      "aliases": ["sk텔레콤", "에스케이텔레콤"],
+      "hex": "#E60012",
+      "mono": { "from": "wikimedia", "file": "skt", "url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/SK_Telecom_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:SK_Telecom_Logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "skt", "url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/SK_Telecom_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:SK_Telecom_Logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "posco": {
+      "title": "POSCO",
+      "category": "company",
+      "aliases": ["포스코", "posco holdings"],
+      "hex": "#0091B3",
+      "mono": { "from": "wikimedia", "file": "posco", "url": "https://upload.wikimedia.org/wikipedia/commons/0/05/POSCO_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:POSCO_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "hejhome": {
+      "title": "Hejhome",
+      "category": "home",
+      "aliases": ["헤이홈", "hej home", "고퀄"],
+      "hex": "#212121",
+      "mono": { "from": "official", "file": "hejhome", "url": "https://hej.life/growth/img/wh/logo.svg", "page": "https://hej.life/", "fetched": "2026-12-13", "note": "hejhome.com은 도메인 만료(403), hej.life 공식 사이트 로고", "normalize": true, "trace": true },
+      "color": { "from": "official", "file": "hejhome", "url": "https://hej.life/growth/img/wh/logo.svg", "page": "https://hej.life/", "fetched": "2026-12-13", "note": "hejhome.com은 도메인 만료(403), hej.life 공식 사이트 로고", "normalize": true },
+      "kind": "wordmark"
+    },
+    "socar": {
+      "title": "SoCar",
+      "category": "travel",
+      "aliases": ["쏘카"],
+      "hex": "#3393FF",
+      "mono": { "from": "official", "file": "socar", "url": "https://www.socar.kr/_next/static/media/logo-pc.f9a75156.svg", "page": "https://www.socar.kr/", "fetched": "2026-12-13", "normalize": true, "note": "trademark, nominative use to identify the service", "trace": true },
+      "color": { "from": "official", "file": "socar", "url": "https://www.socar.kr/_next/static/media/logo-pc.f9a75156.svg", "page": "https://www.socar.kr/", "fetched": "2026-12-13", "normalize": true, "note": "trademark, nominative use to identify the service" },
+      "kind": "wordmark"
+    },
+    "coupang-eats": {
+      "title": "Coupang Eats",
+      "category": "korea",
+      "aliases": ["쿠팡이츠"],
+      "hex": "#0C1A2B",
+      "mono": { "from": "official", "file": "coupang-eats", "url": "https://www.coupangeats.com/wp-content/uploads/2026/05/logo.svg", "page": "https://www.coupangeats.com/", "fetched": "2026-12-13", "normalize": true, "note": "trademark, nominative use to identify the service", "trace": true },
+      "color": { "from": "official", "file": "coupang-eats", "url": "https://www.coupangeats.com/wp-content/uploads/2026/05/logo.svg", "page": "https://www.coupangeats.com/", "fetched": "2026-12-13", "normalize": true, "note": "trademark, nominative use to identify the service" },
+      "kind": "wordmark"
+    },
+    "genesis": {
+      "title": "Genesis",
+      "category": "company",
+      "aliases": ["제네시스", "genesis motor"],
+      "hex": "#111111",
+      "mono": { "from": "official", "file": "genesis", "url": "https://cms-static.genesis.com/oneweb/20261209061751/assets/logo_footer-BybBGRkJ.svg", "page": "https://www.genesis.com/kr/ko", "fetched": "2026-12-13", "normalize": true, "note": "trademark, nominative use to identify the service", "trace": true },
+      "color": { "from": "official", "file": "genesis", "url": "https://cms-static.genesis.com/oneweb/20261209061751/assets/logo_footer-BybBGRkJ.svg", "page": "https://www.genesis.com/kr/ko", "fetched": "2026-12-13", "normalize": true, "note": "trademark, nominative use to identify the service" },
+      "kind": "wordmark"
+    },
+    "tmap": {
+      "title": "TMAP",
+      "category": "travel",
+      "aliases": ["티맵", "t map"],
+      "hex": "#994AFF",
+      "mono": { "from": "official", "file": "tmap", "url": "https://www.tmapmobility.com/_next/static/media/ico_gnb_logo.d2f7b54a.svg", "page": "https://www.tmapmobility.com/", "fetched": "2026-12-13", "normalize": true, "note": "trademark, nominative use to identify the service", "trace": true },
+      "color": { "from": "official", "file": "tmap", "url": "https://www.tmapmobility.com/_next/static/media/ico_gnb_logo.d2f7b54a.svg", "page": "https://www.tmapmobility.com/", "fetched": "2026-12-13", "normalize": true, "note": "trademark, nominative use to identify the service" },
+      "kind": "wordmark"
+    },
+    "wanted": {
+      "title": "Wanted",
+      "category": "work",
+      "aliases": ["원티드", "wantedlab"],
+      "hex": "#FF8EBD",
+      "mono": { "from": "official", "file": "wanted", "url": "https://www.wanted.co.kr/", "page": "https://www.wanted.co.kr/", "fetched": "2026-12-13", "note": "사이트 머리말 inline SVG", "normalize": true, "trace": true },
+      "color": { "from": "official", "file": "wanted", "url": "https://www.wanted.co.kr/", "page": "https://www.wanted.co.kr/", "fetched": "2026-12-13", "note": "사이트 머리말 inline SVG", "normalize": true },
+      "kind": "wordmark"
+    },
+    "jobkorea": {
+      "title": "JobKorea",
+      "category": "work",
+      "aliases": ["잡코리아"],
+      "hex": "#083CCC",
+      "mono": { "from": "official", "file": "jobkorea", "url": "https://i.jobkorea.kr/content/images/personal/main/jk_logo_default_133x22.svg", "page": "https://www.jobkorea.co.kr/", "fetched": "2026-12-13", "normalize": true, "note": "trademark, nominative use to identify the service" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "remember": {
+      "title": "Remember",
+      "category": "work",
+      "aliases": ["리멤버", "rememberapp"],
+      "hex": "#0055FF",
+      "mono": { "from": "official", "file": "remember", "url": "https://cdn.rememberapp.co.kr/logos/remember/favicon-square.svg", "page": "https://www.rememberapp.co.kr/", "fetched": "2026-12-13", "normalize": true, "note": "trademark, nominative use to identify the service", "trace": true },
+      "color": { "from": "official", "file": "remember", "url": "https://cdn.rememberapp.co.kr/logos/remember/favicon-square.svg", "page": "https://www.rememberapp.co.kr/", "fetched": "2026-12-13", "normalize": true, "note": "trademark, nominative use to identify the service" }
+    },
+    "t-world": {
+      "title": "T world",
+      "category": "company",
+      "aliases": ["t월드", "티월드", "tworld"],
+      "hex": "#E6007E",
+      "mono": { "from": "official", "file": "t-world", "url": "https://www.sktelecom.com/images/main-re/hero-tworld-title.svg", "page": "https://www.sktelecom.com/", "fetched": "2026-12-13", "normalize": true, "note": "trademark, nominative use to identify the service" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "hyundai-motor": {
+      "title": "Hyundai Motor",
+      "category": "company",
+      "aliases": ["현대자동차", "현대차", "hyundai motor company"],
+      "hex": "#002C5E",
+      "mono": { "from": "wikimedia", "file": "hyundai-motor", "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Hyundai_Motor_Company_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Hyundai_Motor_Company_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "yeogi-eottae": {
+      "title": "Yeogi Eottae",
+      "category": "travel",
+      "aliases": ["여기어때", "yeogieottae"],
+      "hex": "#FF4752",
+      "mono": { "from": "official", "file": "yeogi-eottae", "url": "https://www.yeogi.com/", "page": "https://www.yeogi.com/", "fetched": "2026-12-13", "note": "사이트 머리말 inline SVG", "normalize": true },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "kakaopay": {
+      "title": "KakaoPay",
+      "category": "payment",
+      "aliases": ["카카오페이"],
+      "hex": "#FFEB00",
+      "mono": { "from": "official", "file": "kakaopay", "url": "https://www.kakaopay.com/brand", "page": "https://www.kakaopay.com/brand", "fetched": "2026-12-13", "note": "브랜드 페이지 머리말 로고(SVG inline)", "normalize": true },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "gs": {
+      "title": "GS Group",
+      "category": "company",
+      "aliases": ["gs그룹", "gs retail"],
+      "hex": "#0068B7",
+      "mono": { "from": "wikimedia", "file": "gs", "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/GS_logo_%28South_Korean_company%29.svg", "page": "https://commons.wikimedia.org/wiki/File:GS_logo_(South_Korean_company).svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "gs", "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/GS_logo_%28South_Korean_company%29.svg", "page": "https://commons.wikimedia.org/wiki/File:GS_logo_(South_Korean_company).svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" }
+    },
+    "sk-innovation": {
+      "title": "SK innovation",
+      "category": "company",
+      "aliases": ["sk이노베이션"],
+      "hex": "#F46F19",
+      "mono": { "from": "wikimedia", "file": "sk-innovation", "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/SK_Innovation.svg", "page": "https://commons.wikimedia.org/wiki/File:SK_Innovation.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "sk-innovation", "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/SK_Innovation.svg", "page": "https://commons.wikimedia.org/wiki/File:SK_Innovation.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "hanjin": {
+      "title": "Hanjin Group",
+      "category": "company",
+      "aliases": ["한진", "한진그룹"],
+      "hex": "#0A2F87",
+      "mono": { "from": "wikimedia", "file": "hanjin", "url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Hanjin_Group_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Hanjin_Group_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "hanjin", "url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Hanjin_Group_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Hanjin_Group_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "hyundai-capital": {
+      "title": "Hyundai Capital",
+      "category": "payment",
+      "aliases": ["현대캐피탈"],
+      "hex": "#2F79D9",
+      "mono": { "from": "wikimedia", "file": "hyundai-capital", "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/Hyundai_Capital_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Hyundai_Capital_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "hyundai-marine-fire": {
+      "title": "Hyundai Marine & Fire Insurance",
+      "category": "payment",
+      "aliases": ["현대해상", "현대해상화재보험"],
+      "hex": "#003070",
+      "mono": { "from": "wikimedia", "file": "hyundai-marine-fire", "url": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Hyundai_Marine_%26_Fire_Insurance_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Hyundai_Marine_%26_Fire_Insurance_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "hyundai-marine-fire", "url": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Hyundai_Marine_%26_Fire_Insurance_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Hyundai_Marine_%26_Fire_Insurance_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "hd-hyundai": {
+      "title": "HD Hyundai",
+      "category": "company",
+      "aliases": ["hd현대"],
+      "hex": "#012F87",
+      "mono": { "from": "wikimedia", "file": "hd-hyundai", "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/HD_Hyundai_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:HD_Hyundai_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "hd-hyundai", "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/HD_Hyundai_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:HD_Hyundai_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" }
+    },
+    "samsung-fire": {
+      "title": "Samsung Fire & Marine Insurance",
+      "category": "payment",
+      "aliases": ["삼성화재", "삼성화재해상보험"],
+      "hex": "#003F98",
+      "mono": { "from": "wikimedia", "file": "samsung-fire", "url": "https://upload.wikimedia.org/wikipedia/commons/d/db/Samsung_Fire_%26_Marine_Insurance_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Samsung_Fire_%26_Marine_Insurance_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "samsung-tv-plus": {
+      "title": "Samsung TV Plus",
+      "category": "streaming",
+      "aliases": ["삼성 tv 플러스", "samsung tv plus"],
+      "hex": "#FF4F1A",
+      "mono": { "from": "wikimedia", "file": "samsung-tv-plus", "url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Samsung_TV_Plus_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Samsung_TV_Plus_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "samsung-tv-plus", "url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Samsung_TV_Plus_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Samsung_TV_Plus_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "samsung-flow": {
+      "title": "Samsung Flow",
+      "category": "korea",
+      "aliases": ["삼성 플로우", "samsung flow"],
+      "hex": "#0096D2",
+      "mono": { "from": "wikimedia", "file": "samsung-flow", "url": "https://upload.wikimedia.org/wikipedia/commons/6/61/Samsung_Flow_wordmark.svg", "page": "https://commons.wikimedia.org/wiki/File:Samsung_Flow_wordmark.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "samsung-flow", "url": "https://upload.wikimedia.org/wikipedia/commons/6/61/Samsung_Flow_wordmark.svg", "page": "https://commons.wikimedia.org/wiki/File:Samsung_Flow_wordmark.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "samsung-medison": {
+      "title": "Samsung Medison",
+      "category": "company",
+      "aliases": ["삼성메디슨"],
+      "hex": "#00A0E9",
+      "mono": { "from": "wikimedia", "file": "samsung-medison", "url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Samsung_Medison_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Samsung_Medison_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "samsung-heavy": {
+      "title": "Samsung Heavy Industries",
+      "category": "company",
+      "aliases": ["삼성중공업"],
+      "hex": "#034EA2",
+      "mono": { "from": "wikimedia", "file": "samsung-heavy", "url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Samsung_Heavy_Industries_logo_%28hangul_RGB%29.svg", "page": "https://commons.wikimedia.org/wiki/File:Samsung_Heavy_Industries_logo_(hangul_RGB).svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "samsung-heavy", "url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Samsung_Heavy_Industries_logo_%28hangul_RGB%29.svg", "page": "https://commons.wikimedia.org/wiki/File:Samsung_Heavy_Industries_logo_(hangul_RGB).svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "lotte-wellfood": {
+      "title": "Lotte Wellfood",
+      "category": "company",
+      "aliases": ["롯데웰푸드", "롯데제과"],
+      "hex": "#DC2930",
+      "mono": { "from": "wikimedia", "file": "lotte-wellfood", "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Lotte_Wellfood_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Lotte_Wellfood_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "lotte-wellfood", "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Lotte_Wellfood_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Lotte_Wellfood_logo.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "lg-hellovision": {
+      "title": "LG HelloVision",
+      "category": "media",
+      "aliases": ["lg헬로비전", "헬로비전"],
+      "hex": "#A50034",
+      "mono": { "from": "wikimedia", "file": "lg-hellovision", "url": "https://upload.wikimedia.org/wikipedia/commons/9/9d/LG%ED%97%AC%EB%A1%9C%EB%B9%84%EC%A0%84_%EB%A1%9C%EA%B3%A0.svg", "page": "https://commons.wikimedia.org/wiki/File:LG%ED%97%AC%EB%A1%9C%EB%B9%84%EC%A0%84_%EB%A1%9C%EA%B3%A0.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "lg-hellovision", "url": "https://upload.wikimedia.org/wikipedia/commons/9/9d/LG%ED%97%AC%EB%A1%9C%EB%B9%84%EC%A0%84_%EB%A1%9C%EA%B3%A0.svg", "page": "https://commons.wikimedia.org/wiki/File:LG%ED%97%AC%EB%A1%9C%EB%B9%84%EC%A0%84_%EB%A1%9C%EA%B3%A0.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "binggrae": {
+      "title": "Binggrae",
+      "category": "company",
+      "aliases": ["빙그레", "바나나맛우유"],
+      "hex": "#231F20",
+      "mono": { "from": "wikimedia", "file": "binggrae", "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Binggrae_logo_%28Korean%29.svg", "page": "https://commons.wikimedia.org/wiki/File:Binggrae_logo_(Korean).svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "binggrae", "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Binggrae_logo_%28Korean%29.svg", "page": "https://commons.wikimedia.org/wiki/File:Binggrae_logo_(Korean).svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" },
+      "kind": "wordmark"
+    },
+    "kia-tigers": {
+      "title": "Kia Tigers",
+      "category": "company",
+      "aliases": ["기아 타이거즈", "kia타이거즈"],
+      "hex": "#ED1B23",
+      "mono": { "from": "wikimedia", "file": "kia-tigers", "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Kia_Tigers_insignia.svg", "page": "https://commons.wikimedia.org/wiki/File:Kia_Tigers_insignia.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons", "trace": true },
+      "color": { "from": "wikimedia", "file": "kia-tigers", "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Kia_Tigers_insignia.svg", "page": "https://commons.wikimedia.org/wiki/File:Kia_Tigers_insignia.svg", "fetched": "2026-12-13", "note": "trademark of its owner, nominative use; file from Wikimedia Commons" }
+    },
+    "class101": {
+      "title": "CLASS101",
+      "category": "work",
+      "aliases": ["클래스101"],
+      "hex": "#FF4D2E",
+      "mono": { "from": "official", "file": "class101", "url": "https://class101.net/ko", "page": "https://class101.net/ko", "fetched": "2026-12-13", "note": "사이트 머리말 inline SVG", "normalize": true },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "lg-electronics": {
+      "title": "LG Electronics",
+      "category": "home",
+      "aliases": ["엘지전자", "lge"],
+      "hex": "#A50034",
+      "mono": { "from": "official", "file": "lg-electronics", "url": "https://www.lge.co.kr/kr/images/nextjs/gnb/lg_logo_new.svg", "page": "https://www.lge.co.kr/", "fetched": "2026-12-13", "note": "lge.co.kr 머리말 로고", "normalize": true, "trace": true },
+      "color": { "from": "official", "file": "lg-electronics", "url": "https://www.lge.co.kr/kr/images/nextjs/gnb/lg_logo_new.svg", "page": "https://www.lge.co.kr/", "fetched": "2026-12-13", "note": "lge.co.kr 머리말 로고", "normalize": true },
+      "kind": "wordmark"
+    },
+    "nol-universe": {
+      "title": "NOL universe (Yanolja)",
+      "category": "travel",
+      "aliases": ["놀유니버스", "야놀자", "yanolja", "nol universe"],
+      "hex": "#000000",
+      "mono": { "from": "wikimedia", "file": "nol-universe", "url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Nol_universe_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Nol_universe_logo.svg", "fetched": "2026-12-13", "note": "야놀자 지주사 놀유니버스 로고(야놀자 자체 SVG는 없음)" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "naver-whale": {
+      "title": "NAVER Whale",
+      "category": "browser",
+      "aliases": ["웨일", "whale", "네이버 웨일"],
+      "hex": "#333333",
+      "mono": { "from": "official", "file": "naver-whale", "url": "https://shared-whale.pstatic.net/home2/assets/gnb-logo-naver-whale-D0fDUAAr.svg", "page": "https://whale.naver.com", "fetched": "2026-12-13", "note": "whale.naver.com 상단 GNB 로고(고래 심볼+워드마크)", "normalize": true },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "naver-band": {
+      "title": "BAND",
+      "category": "naver",
+      "aliases": ["밴드", "band", "네이버 밴드"],
+      "hex": "#00EE65",
+      "mono": { "from": "official", "file": "naver-band", "url": "https://ssl.pstatic.net/static/bandweb/band-web/dres/20261209111255/images/spr_svg/new/flat_logo.svg", "page": "https://band.us", "fetched": "2026-12-13", "note": "band.us 공통 CSS의 flat_logo(mask용 흰색 워드마크), 대표색은 공식 아이콘 favicon_96x96에서 측정", "normalize": true },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "naver-papago": {
+      "title": "Papago",
+      "category": "naver",
+      "aliases": ["파파고", "papago", "네이버 파파고"],
+      "hex": "#00A2FF",
+      "mono": { "from": "official", "file": "naver-papago", "url": "https://papago.naver.com/images/papago-web-logo-with-text-light.svg", "page": "https://papago.naver.com", "fetched": "2026-12-13", "note": "파파고 헤더 로고(웹 CSS header-logo 배경)", "normalize": true, "trace": true },
+      "color": { "from": "official", "file": "naver-papago", "url": "https://papago.naver.com/images/papago-web-logo-with-text-light.svg", "page": "https://papago.naver.com", "fetched": "2026-12-13", "note": "파파고 헤더 로고(웹 CSS header-logo 배경)", "normalize": true },
+      "kind": "wordmark"
+    },
+    "naver-mybox": {
+      "title": "NAVER MYBOX",
+      "category": "naver",
+      "aliases": ["마이박스", "mybox", "네이버 클라우드"],
+      "hex": "#03C71E",
+      "mono": { "from": "official", "file": "naver-mybox", "url": "https://ssl.pstatic.net/static/pwe/cloud/img/logo-mybox.svg", "page": "https://mybox.naver.com/main/web", "fetched": "2026-12-13", "note": "MYBOX 로고(밝은 배경용)", "normalize": true, "trace": true },
+      "color": { "from": "official", "file": "naver-mybox", "url": "https://ssl.pstatic.net/static/pwe/cloud/img/logo-mybox.svg", "page": "https://mybox.naver.com/main/web", "fetched": "2026-12-13", "note": "MYBOX 로고(밝은 배경용)", "normalize": true },
+      "kind": "wordmark"
+    },
+    "naver-smartstore": {
+      "title": "NAVER Smart Store",
+      "category": "naver",
+      "aliases": ["스마트스토어", "smartstore", "네이버 스마트스토어"],
+      "hex": "#03C75A",
+      "mono": { "from": "official", "file": "naver-smartstore", "url": "https://sell.smartstore.naver.com/images/kr/logo/logo-pc.svg", "page": "https://sell.smartstore.naver.com", "fetched": "2026-12-13", "note": "스마트스토어센터(판매자센터) 헤더 로고. 렌더 확인 시 '스마트스토어 센터' 워드마크", "normalize": true, "trace": true },
+      "color": { "from": "official", "file": "naver-smartstore", "url": "https://sell.smartstore.naver.com/images/kr/logo/logo-pc.svg", "page": "https://sell.smartstore.naver.com", "fetched": "2026-12-13", "note": "스마트스토어센터(판매자센터) 헤더 로고. 렌더 확인 시 '스마트스토어 센터' 워드마크", "normalize": true },
+      "kind": "wordmark"
+    },
+    "naver-cloud": {
+      "title": "NAVER Cloud Platform",
+      "category": "naver",
+      "aliases": ["ncloud", "naver cloud"],
+      "hex": "#03C75A",
+      "mono": { "from": "official", "file": "naver-cloud", "url": "https://www.navercloudcorp.com/img/NAVER_CLOUD_Primary.svg", "page": "https://www.navercloudcorp.com/ko/", "fetched": "2026-12-13", "note": "NAVER CLOUD 주 로고(도형에 fill 지정 없음, 렌더 시 검정). 대표색은 네이버 그룹 그린", "normalize": true },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "naver-works": {
+      "title": "NAVER WORKS",
+      "category": "naver",
+      "aliases": ["네이버웍스", "naver works", "works"],
+      "hex": "#0563EB",
+      "mono": { "from": "official", "file": "naver-works", "url": "https://naverworksmobile.pstatic.net/wp-content/uploads/2025/03/main_logo.svg", "page": "https://naver.worksmobile.com/", "fetched": "2026-12-13", "note": "WORKS 사이트 헤더 main-logo", "normalize": true, "trace": true },
+      "color": { "from": "official", "file": "naver-works", "url": "https://naverworksmobile.pstatic.net/wp-content/uploads/2025/03/main_logo.svg", "page": "https://naver.worksmobile.com/", "fetched": "2026-12-13", "note": "WORKS 사이트 헤더 main-logo", "normalize": true },
+      "kind": "wordmark"
+    },
+    "naver-membership": {
+      "title": "NAVER Plus Membership",
+      "category": "naver",
+      "aliases": ["플러스 멤버십", "멤버십", "naver membership"],
+      "hex": "#00E309",
+      "mono": { "from": "official", "file": "naver-membership", "url": "https://ssl.pstatic.net/static/nid/membership/logo_intro_kv01-993d9bf4.svg", "page": "https://membership.naver.com", "fetched": "2026-12-13", "note": "멤버십 안내 KV 로고", "normalize": true, "trace": true },
+      "color": { "from": "official", "file": "naver-membership", "url": "https://ssl.pstatic.net/static/nid/membership/logo_intro_kv01-993d9bf4.svg", "page": "https://membership.naver.com", "fetched": "2026-12-13", "note": "멤버십 안내 KV 로고", "normalize": true },
+      "kind": "wordmark"
+    },
+    "naver-pay": {
+      "title": "NAVER Pay",
+      "category": "naver",
+      "aliases": ["네이버페이", "npay", "naver pay"],
+      "hex": "#03C75A",
+      "mono": { "from": "official", "file": "naver-pay", "url": "https://sell.smartstore.naver.com/images/kr/sprites/sp_nPay-logo.svg", "page": "https://sell.smartstore.naver.com", "fetched": "2026-12-13", "note": "스마트스토어 판매자센터 N Pay 로고 스프라이트에서 심볼+pay 부분 분리(currentColor)", "normalize": true },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "naver-stock": {
+      "title": "NAVER 증권",
+      "category": "naver",
+      "aliases": ["네이버 증권", "naver finance", "stock"],
+      "hex": "#000000",
+      "mono": { "from": "official", "file": "naver-stock", "url": "https://stock.naver.com", "page": "https://stock.naver.com", "fetched": "2026-12-13", "note": "stock.naver.com GNB '증권' 워드마크 inline SVG(currentColor, 검정으로 렌더)", "normalize": true },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "naver-kin": {
+      "title": "NAVER 지식iN",
+      "category": "naver",
+      "aliases": ["지식인", "kin", "네이버 지식in"],
+      "hex": "#000000",
+      "mono": { "from": "official", "file": "naver-kin", "url": "https://ssl.pstatic.net/static/kin/section/sprite/sp_gnb_240604.svg", "page": "https://kin.naver.com", "fetched": "2026-12-13", "note": "지식iN GNB 스프라이트(sp_gnb_240604)에서 '지식iN' 워드마크 분리(currentColor)", "normalize": true },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "naver-tv": {
+      "title": "NAVER TV",
+      "category": "naver",
+      "aliases": ["네이버티비", "naver tv", "navertv"],
+      "hex": "#3C3C3C",
+      "mono": { "from": "wikimedia", "file": "naver-tv", "url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Naver_TV_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Naver_TV_logo.svg", "fetched": "2026-12-13", "note": "Commons public domain" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "naver-blog": {
+      "title": "NAVER Blog",
+      "category": "naver",
+      "aliases": ["네이버 블로그", "blog", "naver blog"],
+      "hex": "#3CA147",
+      "mono": { "from": "wikimedia", "file": "naver-blog", "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Naver_Blog.svg", "page": "https://commons.wikimedia.org/wiki/File:Naver_Blog.svg", "fetched": "2026-12-13", "note": "Commons CC0", "trace": true },
+      "color": { "from": "wikimedia", "file": "naver-blog", "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Naver_Blog.svg", "page": "https://commons.wikimedia.org/wiki/File:Naver_Blog.svg", "fetched": "2026-12-13", "note": "Commons CC0" },
+      "kind": "wordmark"
+    },
+    "chzzk": {
+      "title": "CHZZK",
+      "category": "streaming",
+      "aliases": ["치지직"],
+      "hex": "#00FFA3",
+      "mono": { "from": "wikimedia", "file": "chzzk", "url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Chzzk_Logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Chzzk_Logo.svg", "fetched": "2026-12-13", "note": "Commons public domain" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "zepeto": {
+      "title": "ZEPETO",
+      "category": "korea",
+      "aliases": ["제페토"],
+      "hex": "#5C46FF",
+      "mono": { "from": "wikimedia", "file": "zepeto", "url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Zepeto_logo.svg", "page": "https://commons.wikimedia.org/wiki/File:Zepeto_logo.svg", "fetched": "2026-12-13", "note": "Commons public domain, NAZARA 계열" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "snow": {
+      "title": "SNOW",
+      "category": "korea",
+      "aliases": ["스노우", "snow camera"],
+      "hex": "#00CDF5",
+      "mono": { "from": "wikimedia", "file": "snow", "url": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Logo_SNOW.svg", "page": "https://commons.wikimedia.org/wiki/File:Logo_SNOW.svg", "fetched": "2026-12-13", "note": "Commons public domain" },
+      "color": "fill"
+    },
+    "clova": {
+      "title": "CLOVA",
+      "category": "naver",
+      "aliases": ["클로바"],
+      "hex": "#05D484",
+      "mono": { "from": "wikimedia", "file": "clova", "url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Naver_Clova_Logotype.svg", "page": "https://commons.wikimedia.org/wiki/File:Naver_Clova_Logotype.svg", "fetched": "2026-12-13", "note": "Commons public domain, clova.ai 헤더와 같은 로고형" },
+      "color": "fill",
+      "kind": "wordmark"
+    },
+    "hyperclova-x": {
+      "title": "HyperCLOVA X",
+      "category": "naver",
+      "aliases": ["하이퍼클로바x", "hyperclova x"],
+      "hex": "#07C9FF",
+      "mono": { "from": "official", "file": "hyperclova-x", "url": "https://clova.ai/ko/hyperclova", "page": "https://clova.ai/ko/hyperclova", "fetched": "2026-12-13", "note": "clova.ai 페이지 inline 그라디언트 심볼(#FF0088→#A94EFF→#07C9FF)", "normalize": true, "trace": true },
+      "color": { "from": "official", "file": "hyperclova-x", "url": "https://clova.ai/ko/hyperclova", "page": "https://clova.ai/ko/hyperclova", "fetched": "2026-12-13", "note": "clova.ai 페이지 inline 그라디언트 심볼(#FF0088→#A94EFF→#07C9FF)", "normalize": true }
+    },
+    "vibe": {
+      "title": "VIBE",
+      "category": "naver",
+      "aliases": ["네이버 바이브", "naver vibe"],
+      "hex": "#FF1260",
+      "mono": { "from": "official", "file": "vibe", "url": "https://vibe.naver.com/images/browser/browser_vibe_logo.svg", "page": "https://vibe.naver.com", "fetched": "2026-12-13", "note": "바이브 브라우저 안내용 58x58 아이콘(흰색 도형, 대표색은 공식 180x180 아이콘에서 측정)", "normalize": true },
+      "color": "fill"
+    },
+    "line": {
+      "title": "LINE",
+      "category": "messenger",
+      "aliases": ["라인"],
+      "hex": "#00C300",
+      "mono": { "from": "simple-icons", "slug": "line" },
+      "color": "fill"
+    }
+  }
+}

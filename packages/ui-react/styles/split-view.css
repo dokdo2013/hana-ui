@@ -1,0 +1,31 @@
+/* 목록·상세. 폭은 SplitView 자신을 기준으로 잰다(container query) */
+.h-split { container-type: inline-size; min-width: 0; min-height: 0; height: 100%; }
+.h-split-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); height: 100%; min-height: 0; }
+.h-split-list, .h-split-detail, .h-split-panel { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.h-split-grid[data-pane='list'] > .h-split-detail { display: none; }
+.h-split-grid[data-pane='detail'] > .h-split-list { display: none; }
+.h-split-panel { position: absolute; inset: 0; z-index: 1; background: var(--color-surface); }
+.h-split-panel[hidden] { display: none; }
+
+/* 폭 기준은 tokens.css의 --breakpoint-* 값과 같다 */
+@container (min-width: 600px) {
+  .h-split[data-breakpoint='compact'] > .h-split-grid { grid-template-columns: var(--split-list-width) minmax(0, 1fr); }
+  .h-split[data-breakpoint='compact'] > .h-split-grid[data-panel-open] { grid-template-columns: var(--split-list-width) minmax(0, 1fr) var(--split-panel-width); }
+  .h-split[data-breakpoint='compact'] > .h-split-grid > .h-split-list, .h-split[data-breakpoint='compact'] > .h-split-grid > .h-split-detail { display: block; }
+  .h-split[data-breakpoint='compact'] > .h-split-grid > .h-split-list { border-right: var(--border-width-thin) solid var(--color-border); }
+  .h-split[data-breakpoint='compact'] > .h-split-grid > .h-split-panel { position: static; border-left: var(--border-width-thin) solid var(--color-border); }
+}
+@container (min-width: 840px) {
+  .h-split[data-breakpoint='medium'] > .h-split-grid { grid-template-columns: var(--split-list-width) minmax(0, 1fr); }
+  .h-split[data-breakpoint='medium'] > .h-split-grid[data-panel-open] { grid-template-columns: var(--split-list-width) minmax(0, 1fr) var(--split-panel-width); }
+  .h-split[data-breakpoint='medium'] > .h-split-grid > .h-split-list, .h-split[data-breakpoint='medium'] > .h-split-grid > .h-split-detail { display: block; }
+  .h-split[data-breakpoint='medium'] > .h-split-grid > .h-split-list { border-right: var(--border-width-thin) solid var(--color-border); }
+  .h-split[data-breakpoint='medium'] > .h-split-grid > .h-split-panel { position: static; border-left: var(--border-width-thin) solid var(--color-border); }
+}
+@container (min-width: 1200px) {
+  .h-split[data-breakpoint='expanded'] > .h-split-grid { grid-template-columns: var(--split-list-width) minmax(0, 1fr); }
+  .h-split[data-breakpoint='expanded'] > .h-split-grid[data-panel-open] { grid-template-columns: var(--split-list-width) minmax(0, 1fr) var(--split-panel-width); }
+  .h-split[data-breakpoint='expanded'] > .h-split-grid > .h-split-list, .h-split[data-breakpoint='expanded'] > .h-split-grid > .h-split-detail { display: block; }
+  .h-split[data-breakpoint='expanded'] > .h-split-grid > .h-split-list { border-right: var(--border-width-thin) solid var(--color-border); }
+  .h-split[data-breakpoint='expanded'] > .h-split-grid > .h-split-panel { position: static; border-left: var(--border-width-thin) solid var(--color-border); }
+}

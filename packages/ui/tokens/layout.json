@@ -1,0 +1,13 @@
+{
+  "breakpoint": {
+    "$type": "dimension",
+    "compact": { "$value": { "value": 600, "unit": "px" } },
+    "medium": { "$value": { "value": 840, "unit": "px" } },
+    "expanded": { "$value": { "value": 1200, "unit": "px" } }
+  },
+  "container": {
+    "$type": "dimension",
+    "narrow": { "$value": { "value": 720, "unit": "px" } },
+    "wide": { "$value": { "value": 1120, "unit": "px" } }
+  }
+}
