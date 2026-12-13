@@ -86,39 +86,63 @@ data class HanaAccent(
             alpha = 1f,
         )
 
-        val hover = if (base.isDark) mix(color, Color.White, 0.12f) else mix(color, Color.Black, 0.08f)
-        val pressed = mix(color, Color.Black, if (base.isDark) 0.12f else 0.16f)
-        val states = listOf(color, hover, pressed)
+        val rawHover = if (base.isDark) mix(color, Color.White, 0.12f) else mix(color, Color.Black, 0.08f)
+        val rawPressed = mix(color, Color.Black, if (base.isDark) 0.12f else 0.16f)
+        val rawStates = listOf(color, rawHover, rawPressed)
         val fg = textOnAccent ?: run {
-            val worstLight = states.minOf { contrastRatio(it, HanaPrimitives.gray0) }
-            val worstDark = states.minOf { contrastRatio(it, HanaPrimitives.gray12) }
+            val worstLight = rawStates.minOf { contrastRatio(it, HanaPrimitives.gray0) }
+            val worstDark = rawStates.minOf { contrastRatio(it, HanaPrimitives.gray12) }
             if (worstLight >= worstDark) HanaPrimitives.gray0 else HanaPrimitives.gray12
+        }
+        val (resolvedAccent, resolvedHover, resolvedPressed) = if (textOnAccent != null) {
+            Triple(color, rawHover, rawPressed)
+        } else {
+            val target = if (relativeLuminance(fg) > 0.5) Color.Black else Color.White
+            fun ensureContrast(candidate: Color, minContrast: Double = 4.505): Color {
+                if (contrastRatio(candidate, fg) >= minContrast) return candidate
+                var lo = 0f
+                var hi = 1f
+                repeat(24) {
+                    val mid = (lo + hi) * 0.5f
+                    if (contrastRatio(mix(candidate, target, mid), fg) >= minContrast) {
+                        hi = mid
+                    } else {
+                        lo = mid
+                    }
+                }
+                return mix(candidate, target, hi)
+            }
+            Triple(
+                ensureContrast(color),
+                ensureContrast(rawHover),
+                ensureContrast(rawPressed),
+            )
         }
         return if (base.isDark) {
             base.copy(
-                accent = color,
-                accentHover = hover,
-                accentPressed = pressed,
+                accent = resolvedAccent,
+                accentHover = resolvedHover,
+                accentPressed = resolvedPressed,
                 textOnAccent = fg,
-                accentText = mix(color, Color.White, 0.15f),
-                accentSubtle = color.copy(alpha = 0.22f),
-                accentSubtleText = mix(color, Color.White, 0.45f),
-                focusRing = color,
+                accentText = mix(resolvedAccent, Color.White, 0.15f),
+                accentSubtle = resolvedAccent.copy(alpha = 0.22f),
+                accentSubtleText = mix(resolvedAccent, Color.White, 0.45f),
+                focusRing = resolvedAccent,
             )
         } else {
-            val lightAccentText = if (contrastRatio(color, base.surface) < 4.5) {
-                mix(color, Color.Black, 0.42f)
+            val lightAccentText = if (contrastRatio(resolvedAccent, base.surface) < 4.5) {
+                mix(resolvedAccent, Color.Black, 0.42f)
             } else {
-                color
+                resolvedAccent
             }
             base.copy(
-                accent = color,
-                accentHover = hover,
-                accentPressed = pressed,
+                accent = resolvedAccent,
+                accentHover = resolvedHover,
+                accentPressed = resolvedPressed,
                 textOnAccent = fg,
                 accentText = lightAccentText,
-                accentSubtle = color.copy(alpha = 0.14f),
-                accentSubtleText = mix(color, Color.Black, 0.48f),
+                accentSubtle = resolvedAccent.copy(alpha = 0.14f),
+                accentSubtleText = mix(resolvedAccent, Color.Black, 0.48f),
             )
         }
     }

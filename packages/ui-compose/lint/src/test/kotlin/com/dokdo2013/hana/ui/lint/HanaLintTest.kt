@@ -7,6 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class HanaLintTest {
 
@@ -332,5 +333,44 @@ class HanaLintTest {
             assertTrue("Expected allowed: $target", HanaRawMaterialDetector.isAllowedMaterial3Import(target, isOnDemand = false))
         }
         assertTrue(HanaRawMaterialDetector.isAllowedMaterial3Import("androidx.compose.material3.pulltorefresh", isOnDemand = true))
+    }
+
+    @Test
+    fun detektConfigSyncsMaterial3AllowlistWithDetector() {
+        val configFile = listOf(
+            File("config/detekt-hana.yml"),
+            File("packages/ui-compose/lint/config/detekt-hana.yml"),
+        ).firstOrNull { it.exists() } ?: error("detekt-hana.yml not found")
+
+        val patternLine = configFile.readLines().firstOrNull { it.trimStart().startsWith("forbiddenPatterns:") }
+            ?: error("forbiddenPatterns not found in ${configFile.path}")
+        val rawPattern = patternLine.substringAfter("forbiddenPatterns:").trim().removeSurrounding("'")
+        val regex = Regex(rawPattern)
+
+        for (primitive in HanaRawMaterialDetector.ALLOWED_PRIMITIVES) {
+            assertFalse(
+                "Expected detekt config to allow $primitive",
+                regex.containsMatchIn("androidx.compose.material3.$primitive"),
+            )
+        }
+        for (subpackage in HanaRawMaterialDetector.ALLOWED_SUBPACKAGES) {
+            assertFalse(
+                "Expected detekt config to allow subpackage $subpackage",
+                regex.containsMatchIn("androidx.compose.material3.$subpackage.AnySymbol"),
+            )
+        }
+        for (blocked in listOf(
+            "androidx.compose.material3",
+            "androidx.compose.material3.*",
+            "androidx.compose.material3.Button",
+            "androidx.compose.material3.Text",
+            "androidx.compose.material3.ScaffoldDefaults",
+            "androidx.compose.material3.TopAppBarDefaults.*",
+        )) {
+            assertTrue(
+                "Expected detekt config to block $blocked",
+                regex.containsMatchIn(blocked),
+            )
+        }
     }
 }

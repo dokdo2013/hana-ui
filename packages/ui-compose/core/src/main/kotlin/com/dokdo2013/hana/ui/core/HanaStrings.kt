@@ -1,7 +1,10 @@
 package com.dokdo2013.hana.ui.core
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.compositionLocalWithComputedDefaultOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
 import java.util.Locale
 
 /**
@@ -24,6 +27,8 @@ data class HanaStrings(
     val clearSearch: String = "Clear search",
     val decrease: String = "Decrease",
     val increase: String = "Increase",
+    val minimum: String = "Minimum",
+    val maximum: String = "Maximum",
     val select: String = "Select",
     val searchOrSelect: String = "Search or select",
     val searchOptions: String = "Search options",
@@ -55,6 +60,8 @@ data class HanaStrings(
             clearSearch = "검색어 지우기",
             decrease = "감소",
             increase = "증가",
+            minimum = "최솟값",
+            maximum = "최댓값",
             select = "선택",
             searchOrSelect = "검색 또는 선택",
             searchOptions = "옵션 검색",
@@ -74,4 +81,15 @@ data class HanaStrings(
     }
 }
 
-val LocalHanaStrings = compositionLocalOf { HanaStrings.forLocale(Locale.getDefault()) }
+@Composable
+fun rememberHanaStrings(): HanaStrings {
+    val locales = LocalConfiguration.current.locales
+    val locale = if (!locales.isEmpty) locales[0] else Locale.getDefault()
+    return remember(locale) { HanaStrings.forLocale(locale) }
+}
+
+val LocalHanaStrings = compositionLocalWithComputedDefaultOf {
+    val locales = LocalConfiguration.currentValue.locales
+    val locale = if (!locales.isEmpty) locales[0] else Locale.getDefault()
+    HanaStrings.forLocale(locale)
+}

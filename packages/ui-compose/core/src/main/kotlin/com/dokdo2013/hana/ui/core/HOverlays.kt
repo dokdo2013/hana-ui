@@ -55,6 +55,7 @@ fun HDialog(
     description: String? = null,
     dismissOnBackdrop: Boolean = true,
     showClose: Boolean = true,
+    scrollable: Boolean = true,
     footer: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -126,7 +127,7 @@ fun HDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f, fill = false)
-                        .verticalScroll(rememberScrollState()),
+                        .let { if (scrollable) it.verticalScroll(rememberScrollState()) else it },
                     content = content,
                 )
                 if (footer != null) {
@@ -157,6 +158,7 @@ fun HConfirmDialog(
         modifier = modifier,
         title = title,
         description = description,
+        dismissOnBackdrop = !loading,
         showClose = false,
         footer = {
             Row(
