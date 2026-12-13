@@ -22,36 +22,82 @@ final class HanaUITokensTests: XCTestCase {
     }
 
     func testCustomAccentOverridesScheme() {
-        let accent = HanaAccent(hex: 0x3182F6)
-        let theme = HanaTheme.resolved(colorScheme: .light, appearance: .light, accent: accent)
-        XCTAssertEqual(theme.color.accent, Color(hanaRGB: 0x3182F6))
+        let accessible = HanaAccent(hex: 0x2563EB)
+        let theme = HanaTheme.resolved(colorScheme: .light, appearance: .light, accent: accessible)
+        XCTAssertEqual(theme.color.accent, Color(hanaRGB: 0x2563EB))
         XCTAssertEqual(theme.color.textOnAccent, HanaPrimitives.gray0)
+
+        let explicit = HanaAccent(hex: 0x3182F6, textOnAccentHex: 0xFFFFFF)
+        let explicitTheme = HanaTheme.resolved(colorScheme: .light, appearance: .light, accent: explicit)
+        XCTAssertEqual(explicitTheme.color.accent, Color(hanaRGB: 0x3182F6))
+        XCTAssertEqual(explicitTheme.color.textOnAccent, HanaPrimitives.gray0)
+
+        let autoAdjusted = HanaAccent(hex: 0x3182F6)
+        let autoTheme = HanaTheme.resolved(colorScheme: .light, appearance: .light, accent: autoAdjusted)
+        XCTAssertEqual(autoTheme.color.textOnAccent, HanaPrimitives.gray0)
+        let env = EnvironmentValues()
+        let resolvedBg = autoTheme.color.accent.resolve(in: env)
+        let resolvedFg = autoTheme.color.textOnAccent.resolve(in: env)
+        let ratio = HanaAccent.contrastRatio(
+            (Double(resolvedBg.red), Double(resolvedBg.green), Double(resolvedBg.blue)),
+            (Double(resolvedFg.red), Double(resolvedFg.green), Double(resolvedFg.blue))
+        )
+        XCTAssertGreaterThanOrEqual(ratio, 4.5)
     }
 
     func testAccentWCAGContrastSelection() {
-        let cases: [(hex: UInt32, expectedText: Color, expectedFgHex: UInt32, minBaseContrast: Double)] = [
-            (0x999999, HanaPrimitives.gray12, 0x1C1917, 4.5),
-            (0x18181B, HanaPrimitives.gray0, 0xFFFFFF, 4.5),
-            (0xF4F4F5, HanaPrimitives.gray12, 0x1C1917, 4.5),
-            (0x2563EB, HanaPrimitives.gray0, 0xFFFFFF, 4.5),
-            (0xFACC15, HanaPrimitives.gray12, 0x1C1917, 4.5),
+        let cases: [(hex: UInt32, expectedText: Color, expectedFgHex: UInt32)] = [
+            (0x777777, HanaPrimitives.gray0, 0xFFFFFF),
+            (0x999999, HanaPrimitives.gray12, 0x1C1917),
+            (0x18181B, HanaPrimitives.gray0, 0xFFFFFF),
+            (0xF4F4F5, HanaPrimitives.gray12, 0x1C1917),
+            (0x2563EB, HanaPrimitives.gray0, 0xFFFFFF),
+            (0xFACC15, HanaPrimitives.gray12, 0x1C1917),
         ]
 
         for entry in cases {
             let accent = HanaAccent(hex: entry.hex)
-            let lightTheme = HanaTheme.resolved(colorScheme: .light, appearance: .light, accent: accent)
-            let darkTheme = HanaTheme.resolved(colorScheme: .dark, appearance: .dark, accent: accent)
-            XCTAssertEqual(lightTheme.color.textOnAccent, entry.expectedText, "Light mode mismatch for \(String(entry.hex, radix: 16))")
-            XCTAssertEqual(darkTheme.color.textOnAccent, entry.expectedText, "Dark mode mismatch for \(String(entry.hex, radix: 16))")
-            XCTAssertEqual(HanaAccent.accessibleForegroundHex(for: entry.hex, isDark: false), entry.expectedFgHex)
-            XCTAssertEqual(HanaAccent.accessibleForegroundHex(for: entry.hex, isDark: true), entry.expectedFgHex)
-            XCTAssertGreaterThanOrEqual(
-                HanaAccent.contrastRatio(entry.hex, entry.expectedFgHex),
-                entry.minBaseContrast,
-                "Expected >= 4.5:1 base contrast for \(String(entry.hex, radix: 16))"
-            )
+            for isDark in [false, true] {
+                let modeName = isDark ? "Dark" : "Light"
+                let hexStr = String(entry.hex, radix: 16)
+                let theme = HanaTheme.resolved(
+                    colorScheme: isDark ? .dark : .light,
+                    appearance: isDark ? .dark : .light,
+                    accent: accent
+                )
+                XCTAssertEqual(theme.color.textOnAccent, entry.expectedText, "\(modeName) mode mismatch for \(hexStr)")
+                XCTAssertEqual(HanaAccent.accessibleForegroundHex(for: entry.hex, isDark: isDark), entry.expectedFgHex)
+
+                let stateRGBs = HanaAccent.resolvedStateRGBs(for: entry.hex, isDark: isDark)
+                let fgRGB: (Double, Double, Double) = entry.expectedFgHex == 0x1C1917
+                    ? (Double(0x1C) / 255, Double(0x19) / 255, Double(0x17) / 255)
+                    : (1, 1, 1)
+                XCTAssertGreaterThanOrEqual(HanaAccent.contrastRatio(stateRGBs.accent, fgRGB), 4.5, "\(modeName) base state failed WCAG AA for \(hexStr)")
+                XCTAssertGreaterThanOrEqual(HanaAccent.contrastRatio(stateRGBs.hover, fgRGB), 4.5, "\(modeName) hover state failed WCAG AA for \(hexStr)")
+                XCTAssertGreaterThanOrEqual(HanaAccent.contrastRatio(stateRGBs.pressed, fgRGB), 4.5, "\(modeName) pressed state failed WCAG AA for \(hexStr)")
+
+                var env = EnvironmentValues()
+                env.colorScheme = isDark ? .dark : .light
+                let fgResolved = theme.color.textOnAccent.resolve(in: env)
+                let fgResolvedTuple = (Double(fgResolved.red), Double(fgResolved.green), Double(fgResolved.blue))
+                for (stateName, color) in [
+                    ("accent", theme.color.accent),
+                    ("accentHover", theme.color.accentHover),
+                    ("accentPressed", theme.color.accentPressed),
+                ] {
+                    let resolved = color.resolve(in: env)
+                    let ratio = HanaAccent.contrastRatio(
+                        (Double(resolved.red), Double(resolved.green), Double(resolved.blue)),
+                        fgResolvedTuple
+                    )
+                    XCTAssertGreaterThanOrEqual(ratio, 4.5, "\(modeName) \(stateName) Color failed WCAG AA for \(hexStr)")
+                }
+            }
         }
 
+        // Verify #777777 fails both raw white (~4.48:1) and #1C1917 (~3.90:1) yet resolves >= 4.5:1 across all states
+        XCTAssertLessThan(HanaAccent.contrastRatio(0x777777, 0xFFFFFF), 4.5)
+        XCTAssertLessThan(HanaAccent.contrastRatio(0x777777, 0x1C1917), 4.5)
         // Verify #999999 specifically rejects white (~2.85:1) in favor of dark text (>= 4.5:1)
         XCTAssertLessThan(HanaAccent.contrastRatio(0x999999, 0xFFFFFF), 3.0)
         XCTAssertGreaterThanOrEqual(HanaAccent.contrastRatio(0x999999, 0x1C1917), 4.5)
@@ -84,6 +130,9 @@ final class HanaUITokensTests: XCTestCase {
             CTFontDescriptorCopyAttribute($0, kCTFontFamilyNameAttribute) as? String
         }
         XCTAssertEqual(firstFallbackFamily, HanaFonts.pretendardFamily)
+
+        XCTAssertNotNil(HanaFonts.font(for: HanaTypography.standard.body))
+        XCTAssertNotNil(HanaFonts.font(for: HanaTypography.standard.code))
     }
 
     func testHanaStringsLocalization() {

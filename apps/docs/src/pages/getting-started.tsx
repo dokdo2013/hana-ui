@@ -148,7 +148,17 @@ dependencyResolutionManagement {
 }
 
 // Option B: Local composite build (no GitHub Packages credentials required)
-// includeBuild("../hana-ui/packages/ui-compose")
+// includeBuild("../hana-ui/packages/ui-compose") {
+//     dependencySubstitution {
+//         substitute(module("com.dokdo2013.hana:hana-ui-tokens")).using(project(":tokens"))
+//         substitute(module("com.dokdo2013.hana:hana-ui-icons")).using(project(":icons"))
+//         substitute(module("com.dokdo2013.hana:hana-ui-core")).using(project(":core"))
+//         substitute(module("com.dokdo2013.hana:hana-ui-brand-icons")).using(project(":brand-icons"))
+//         substitute(module("com.dokdo2013.hana:hana-ui-chat")).using(project(":chat"))
+//         substitute(module("com.dokdo2013.hana:hana-ui-media")).using(project(":media"))
+//         substitute(module("com.dokdo2013.hana:hana-ui-charts")).using(project(":charts"))
+//     }
+// }
 
 // build.gradle.kts (app module)
 dependencies {
@@ -209,6 +219,7 @@ export function Root() {
 }`}
         compose={`import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.dokdo2013.hana.ui.tokens.HanaAppearance

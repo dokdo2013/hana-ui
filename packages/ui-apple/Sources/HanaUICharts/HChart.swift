@@ -406,7 +406,7 @@ public struct HBarChart: View {
                     }
                 }
             }
-            .frame(maxWidth: 36)
+            .frame(maxWidth: 36, alignment: .top)
             .frame(height: plotHeight, alignment: .top)
         } else {
             HStack(alignment: .top, spacing: 2) {

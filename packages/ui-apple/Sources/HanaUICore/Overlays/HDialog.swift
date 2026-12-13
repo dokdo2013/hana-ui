@@ -14,6 +14,7 @@ public struct HDialog<Content: View, Footer: View>: View {
     private let dismissOnScrimTap: Bool
     private let showCloseButton: Bool
     private let maxWidth: CGFloat
+    private let scrollable: Bool
     private let content: () -> Content
     private let footer: () -> Footer
 
@@ -26,6 +27,7 @@ public struct HDialog<Content: View, Footer: View>: View {
         dismissOnScrimTap: Bool = true,
         showCloseButton: Bool = true,
         maxWidth: CGFloat = 440,
+        scrollable: Bool = true,
         @ViewBuilder content: @escaping () -> Content,
         @ViewBuilder footer: @escaping () -> Footer
     ) {
@@ -35,6 +37,7 @@ public struct HDialog<Content: View, Footer: View>: View {
         self.dismissOnScrimTap = dismissOnScrimTap
         self.showCloseButton = showCloseButton
         self.maxWidth = maxWidth
+        self.scrollable = scrollable
         self.content = content
         self.footer = footer
     }
@@ -42,6 +45,16 @@ public struct HDialog<Content: View, Footer: View>: View {
     public var body: some View {
         if isOpen {
             ZStack {
+                if dismissOnScrimTap {
+                    Button("") {
+                        isOpen = false
+                    }
+                    .keyboardShortcut(.cancelAction)
+                    .frame(width: 0, height: 0)
+                    .opacity(0)
+                    .accessibilityHidden(true)
+                }
+
                 theme.color.scrim
                     .ignoresSafeArea()
                     .onTapGesture {
@@ -74,7 +87,7 @@ public struct HDialog<Content: View, Footer: View>: View {
                         }
                     }
 
-                    content()
+                    dialogBodyContent
 
                     footer()
                 }
@@ -104,6 +117,22 @@ public struct HDialog<Content: View, Footer: View>: View {
             }
         }
     }
+
+    @ViewBuilder
+    private var dialogBodyContent: some View {
+        if scrollable {
+            ViewThatFits(in: .vertical) {
+                content()
+                ScrollView {
+                    content()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .frame(maxHeight: 420)
+        } else {
+            content()
+        }
+    }
 }
 
 public extension HDialog where Footer == EmptyView {
@@ -114,6 +143,7 @@ public extension HDialog where Footer == EmptyView {
         dismissOnScrimTap: Bool = true,
         showCloseButton: Bool = true,
         maxWidth: CGFloat = 440,
+        scrollable: Bool = true,
         @ViewBuilder content: @escaping () -> Content
     ) {
         self.init(
@@ -123,6 +153,7 @@ public extension HDialog where Footer == EmptyView {
             dismissOnScrimTap: dismissOnScrimTap,
             showCloseButton: showCloseButton,
             maxWidth: maxWidth,
+            scrollable: scrollable,
             content: content,
             footer: { EmptyView() }
         )

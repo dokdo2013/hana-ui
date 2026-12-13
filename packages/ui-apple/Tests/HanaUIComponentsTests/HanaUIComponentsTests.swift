@@ -318,6 +318,10 @@ final class HanaUIComponentsTests: XCTestCase {
         } footer: {
             HButton("Save") {}
         }
+        let nonScrollableDialog = HDialog(isOpen: .constant(true), title: "Compact", scrollable: false) {
+            HText("Body")
+        }
+        XCTAssertNotNil(nonScrollableDialog)
         let confirm = HConfirmDialog(isOpen: .constant(true), title: "Delete item?", destructive: true) {}
         let loadingConfirm = HConfirmDialog(isOpen: .constant(true), title: "Deleting…", destructive: true, loading: true) {}
         XCTAssertNotNil(loadingConfirm)
@@ -607,6 +611,60 @@ final class HanaUIComponentsTests: XCTestCase {
         XCTAssertEqual(HNumberFieldMath.parse("42,5", locale: frFR) ?? -1, 42.5, accuracy: 0.0001)
         XCTAssertEqual(HNumberFieldMath.parse("42.5", locale: frFR) ?? -1, 42.5, accuracy: 0.0001)
         XCTAssertEqual(HNumberFieldMath.parse("1,234.5", locale: enUS) ?? -1, 1234.5, accuracy: 0.0001)
+
+        // Focus + blur without editing must preserve unrounded values like 1.25 with fractionDigits = 0
+        XCTAssertFalse(
+            HNumberFieldMath.shouldMarkEdited(
+                draftText: "1",
+                currentValue: 1.25,
+                fractionDigits: 0,
+                isFocused: true,
+                locale: enUS
+            )
+        )
+        XCTAssertNil(
+            HNumberFieldMath.committedValue(
+                draftText: "1",
+                didEdit: false,
+                in: 0...100,
+                locale: enUS
+            )
+        )
+        XCTAssertTrue(
+            HNumberFieldMath.shouldMarkEdited(
+                draftText: "2",
+                currentValue: 1.25,
+                fractionDigits: 0,
+                isFocused: true,
+                locale: enUS
+            )
+        )
+        XCTAssertEqual(
+            HNumberFieldMath.committedValue(
+                draftText: "2",
+                didEdit: true,
+                in: 0...100,
+                locale: enUS
+            ),
+            2.0
+        )
+        XCTAssertEqual(
+            HNumberFieldMath.committedValue(
+                draftText: "150",
+                didEdit: true,
+                in: 0...100,
+                locale: enUS
+            ),
+            100.0
+        )
+        XCTAssertNil(
+            HNumberFieldMath.committedValue(
+                draftText: "abc",
+                didEdit: true,
+                in: 0...100,
+                locale: enUS
+            )
+        )
     }
 
     func testSliderMathTrackCoordinatesStepAndRangeLock() {
@@ -623,6 +681,15 @@ final class HanaUIComponentsTests: XCTestCase {
         XCTAssertEqual(HSliderMath.value(forFraction: 0.50, in: bounds, step: 2), 5)
         XCTAssertEqual(HSliderMath.value(forFraction: 0.75, in: bounds, step: 2), 7)
         XCTAssertEqual(HSliderMath.value(forFraction: 1.0, in: bounds, step: 2), 9)
+
+        // Non-divisible step reaches exact bounds.upperBound at track end (0...10, step: 3 -> 10)
+        let nonDivBounds = 0.0...10.0
+        XCTAssertEqual(HSliderMath.value(forFraction: 0.0, in: nonDivBounds, step: 3), 0)
+        XCTAssertEqual(HSliderMath.value(forFraction: 0.3, in: nonDivBounds, step: 3), 3)
+        XCTAssertEqual(HSliderMath.value(forFraction: 0.9, in: nonDivBounds, step: 3), 9)
+        XCTAssertEqual(HSliderMath.value(forFraction: 0.96, in: nonDivBounds, step: 3), 10)
+        XCTAssertEqual(HSliderMath.value(forFraction: 1.0, in: nonDivBounds, step: 3), 10)
+        XCTAssertEqual(HSliderMath.adjustedValue(9, increment: true, in: nonDivBounds, step: 3), 10)
 
         // Range active thumb lock never swaps when dragged past midpoint / opposite bound
         let initialRange = 20.0...60.0
