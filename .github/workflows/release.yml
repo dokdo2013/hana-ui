@@ -38,6 +38,10 @@ jobs:
           for p in ui ui-react eslint-plugin; do
             test "$(node -p "require('./packages/$p/package.json').version")" = "$v"
           done
+      - name: Who am I (auth check)
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm whoami
       - name: Publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
