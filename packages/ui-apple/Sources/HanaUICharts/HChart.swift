@@ -406,7 +406,8 @@ public struct HBarChart: View {
                     }
                 }
             }
-            .frame(maxWidth: 36, height: plotHeight, alignment: .top)
+            .frame(maxWidth: 36)
+            .frame(height: plotHeight, alignment: .top)
         } else {
             HStack(alignment: .top, spacing: 2) {
                 ForEach(Array(series.enumerated()), id: \.element.id) { sIdx, s in
@@ -424,7 +425,8 @@ public struct HBarChart: View {
                             .offset(y: layout.minY)
                     } else {
                         Color.clear
-                            .frame(maxWidth: 28, height: 0)
+                            .frame(maxWidth: 28)
+                            .frame(height: 0)
                     }
                 }
             }
