@@ -61,6 +61,7 @@ test('slider.css layers thumb above ticks, removes inline mark padding, and avoi
   assert.match(css, /\.h-slider-tick\s*\{[^}]*z-index:\s*2;/);
   assert.match(css, /\.h-slider-thumb\s*\{[^}]*z-index:\s*3;/);
   assert.match(css, /\.h-slider-mark\s*\{[^}]*padding:\s*var\(--space-1\)\s+0;/);
+  assert.match(css, /\.h-slider-mark\s*\{[^}]*outline:\s*none;/);
   assert.match(css, /\.h-slider\[data-size='sm'\]\s*\{\s*--h-thumb:\s*16px;\s*\}/);
   assert.match(css, /\.h-slider\[data-tone='neutral'\]\s+\.h-slider-ind\s*\{\s*background:\s*var\(--color-text-tertiary\);/);
   assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}|rgba?\(/, 'slider.css must use semantic tokens only');
