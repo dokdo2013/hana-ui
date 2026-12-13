@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,14 +29,15 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import com.dokdo2013.hana.ui.icons.HIcon
 import com.dokdo2013.hana.ui.icons.HIconName
 import com.dokdo2013.hana.ui.tokens.HanaControlSize
 import com.dokdo2013.hana.ui.tokens.HanaTheme
-import kotlin.math.roundToInt
 
 @Composable
 fun HField(
@@ -293,13 +295,14 @@ fun HSearchField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = "Search",
+    placeholder: String = LocalHanaStrings.current.search,
     size: HanaControlSize = HanaTheme.defaultControlSize,
     enabled: Boolean = true,
     loading: Boolean = false,
     onSearch: ((String) -> Unit)? = null,
 ) {
     val colors = HanaTheme.color
+    val strings = LocalHanaStrings.current
     HTextField(
         value = value,
         onValueChange = onValueChange,
@@ -318,7 +321,7 @@ fun HSearchField(
             {
                 HIconButton(
                     icon = HIconName.Close,
-                    contentDescription = "Clear search",
+                    contentDescription = strings.clearSearch,
                     onClick = { onValueChange("") },
                     variant = HButtonVariant.Ghost,
                     size = HanaControlSize.Xs,
@@ -332,18 +335,74 @@ fun HSearchField(
     )
 }
 
+/** Clamps [value] within optional [min] and [max] bounds. */
+fun clampHNumber(
+    value: Double,
+    min: Double? = null,
+    max: Double? = null,
+): Double {
+    val c1 = if (min != null) value.coerceAtLeast(min) else value
+    return if (max != null) c1.coerceAtMost(max) else c1
+}
+
+/**
+ * Normalizes locale-friendly numeric drafts (decimal comma, grouping separators, Unicode minus)
+ * and parses finite values clamped to [min]..[max]. Returns null for incomplete drafts like `""` or `"-"`.
+ */
+fun parseHNumberDraft(
+    raw: String,
+    min: Double? = null,
+    max: Double? = null,
+): Double? {
+    val trimmed = raw.trim().replace('\u2212', '-')
+    if (trimmed.isEmpty()) return null
+    val hasComma = ',' in trimmed
+    val hasDot = '.' in trimmed
+    val normalized = when {
+        hasComma && hasDot -> {
+            if (trimmed.lastIndexOf(',') > trimmed.lastIndexOf('.')) {
+                trimmed.replace(".", "").replace(',', '.')
+            } else {
+                trimmed.replace(",", "")
+            }
+        }
+        hasComma -> {
+            if (trimmed.count { it == ',' } == 1) {
+                trimmed.replace(',', '.')
+            } else {
+                trimmed.replace(",", "")
+            }
+        }
+        else -> trimmed
+    }
+    val last = normalized.lastOrNull() ?: return null
+    if (last == 'f' || last == 'F' || last == 'd' || last == 'D') return null
+    val parsed = normalized.toDoubleOrNull() ?: return null
+    if (!parsed.isFinite()) return null
+    return clampHNumber(parsed, min, max)
+}
+
 /** Pure clamp + step arithmetic for [HNumberField]. */
-fun stepNumberValue(
+fun clampAndStepHNumber(
     current: Double,
     deltaSteps: Int,
     step: Double = 1.0,
     min: Double? = null,
     max: Double? = null,
 ): Double {
+    if (!current.isFinite() || !step.isFinite()) return clampHNumber(0.0, min, max)
     val next = current + deltaSteps * step
-    val clampedMin = if (min != null) next.coerceAtLeast(min) else next
-    return if (max != null) clampedMin.coerceAtMost(max) else clampedMin
+    return clampHNumber(next, min, max)
 }
+
+/** Backwards-compatible alias for [clampAndStepHNumber]. */
+fun stepNumberValue(
+    current: Double,
+    deltaSteps: Int,
+    step: Double = 1.0,
+    min: Double? = null,
+    max: Double? = null,
+): Double = clampAndStepHNumber(current, deltaSteps, step, min, max)
 
 @Composable
 fun HNumberField(
@@ -359,15 +418,44 @@ fun HNumberField(
     enabled: Boolean = true,
     size: HanaControlSize = HanaTheme.defaultControlSize,
     formatValue: (Double) -> String = { v ->
-        if (v == v.roundToInt().toDouble()) v.roundToInt().toString() else v.toString()
+        if (v.isFinite() && v == v.toLong().toDouble()) v.toLong().toString() else v.toString()
     },
+    unit: String? = null,
+    onValueCommitted: ((Double) -> Unit)? = null,
 ) {
     val colors = HanaTheme.color
     val space = HanaTheme.space
     val border = HanaTheme.border
+    val strings = LocalHanaStrings.current
+    val focusManager = LocalFocusManager.current
     val shape = RoundedCornerShape(size.cornerRadius)
-    val canDecrement = enabled && (min == null || value > min)
-    val canIncrement = enabled && (max == null || value < max)
+
+    var focused by remember { mutableStateOf(false) }
+    var committedOnDone by remember { mutableStateOf(false) }
+    var draftText by remember { mutableStateOf(formatValue(value)) }
+
+    LaunchedEffect(value, focused) {
+        if (!focused) {
+            draftText = formatValue(value)
+        }
+    }
+
+    fun commitDraft() {
+        val parsed = parseHNumberDraft(draftText, min, max)
+        if (parsed != null) {
+            if (parsed != value) {
+                onValueChange(parsed)
+            }
+            onValueCommitted?.invoke(parsed)
+            draftText = formatValue(parsed)
+        } else {
+            draftText = formatValue(value)
+        }
+    }
+
+    val effectiveValue = parseHNumberDraft(draftText, min, max) ?: value
+    val canDecrement = enabled && (min == null || effectiveValue > min)
+    val canIncrement = enabled && (max == null || effectiveValue < max)
 
     HField(
         modifier = modifier,
@@ -382,27 +470,43 @@ fun HNumberField(
                 .alpha(if (enabled) 1f else 0.5f)
                 .clip(shape)
                 .background(colors.surface)
-                .border(border.thin, if (!error.isNullOrBlank()) colors.danger else colors.borderControl, shape)
+                .border(
+                    width = if (focused) border.thick else border.thin,
+                    color = when {
+                        !error.isNullOrBlank() -> colors.danger
+                        focused -> colors.focusRing
+                        else -> colors.borderControl
+                    },
+                    shape = shape,
+                )
                 .padding(horizontal = space.s2),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(space.s2),
         ) {
             HIconButton(
                 icon = HIconName.Remove,
-                contentDescription = "Decrement",
-                onClick = { onValueChange(stepNumberValue(value, -1, step, min, max)) },
+                contentDescription = strings.decrease,
+                onClick = {
+                    val base = parseHNumberDraft(draftText, min, max) ?: value
+                    val next = clampAndStepHNumber(base, -1, step, min, max)
+                    onValueChange(next)
+                    onValueCommitted?.invoke(next)
+                    draftText = formatValue(next)
+                },
                 enabled = canDecrement,
                 variant = HButtonVariant.Ghost,
                 size = HanaControlSize.Xs,
             )
             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 BasicTextField(
-                    value = formatValue(value),
+                    value = draftText,
                     onValueChange = { raw ->
-                        raw.toDoubleOrNull()?.let { parsed ->
-                            val c1 = if (min != null) parsed.coerceAtLeast(min) else parsed
-                            val c2 = if (max != null) c1.coerceAtMost(max) else c1
-                            onValueChange(c2)
+                        draftText = raw
+                        committedOnDone = false
+                        parseHNumberDraft(raw, min, max)?.let { parsed ->
+                            if (parsed != value) {
+                                onValueChange(parsed)
+                            }
                         }
                     },
                     enabled = enabled,
@@ -410,15 +514,54 @@ fun HNumberField(
                     textStyle = size.textStyle(HanaTheme.typography).copy(
                         color = colors.textPrimary,
                         fontFeatureSettings = "tnum",
+                        textAlign = TextAlign.Center,
                     ),
                     cursorBrush = SolidColor(colors.accent),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Decimal,
+                        imeAction = ImeAction.Done,
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            commitDraft()
+                            committedOnDone = true
+                            focusManager.clearFocus()
+                        },
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onFocusChanged { state ->
+                            val nowFocused = state.isFocused
+                            if (!focused && nowFocused) {
+                                committedOnDone = false
+                            } else if (focused && !nowFocused) {
+                                if (!committedOnDone) {
+                                    commitDraft()
+                                }
+                                committedOnDone = false
+                            }
+                            focused = nowFocused
+                        },
+                )
+            }
+            if (!unit.isNullOrBlank()) {
+                HText(
+                    text = unit,
+                    variant = HTextVariant.Caption,
+                    tone = HTextTone.Secondary,
+                    maxLines = 1,
                 )
             }
             HIconButton(
                 icon = HIconName.Add,
-                contentDescription = "Increment",
-                onClick = { onValueChange(stepNumberValue(value, 1, step, min, max)) },
+                contentDescription = strings.increase,
+                onClick = {
+                    val base = parseHNumberDraft(draftText, min, max) ?: value
+                    val next = clampAndStepHNumber(base, 1, step, min, max)
+                    onValueChange(next)
+                    onValueCommitted?.invoke(next)
+                    draftText = formatValue(next)
+                },
                 enabled = canIncrement,
                 variant = HButtonVariant.Ghost,
                 size = HanaControlSize.Xs,
@@ -443,7 +586,7 @@ fun HTagInput(
     onValueChange: (List<String>) -> Unit,
     modifier: Modifier = Modifier,
     label: String? = null,
-    placeholder: String = "Add tag",
+    placeholder: String = LocalHanaStrings.current.addTag,
     description: String? = null,
     error: String? = null,
     maxTags: Int? = null,

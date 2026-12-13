@@ -8,6 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class HanaCoreTest {
 
@@ -74,6 +75,32 @@ class HanaCoreTest {
         assertEquals(5.0, stepNumberValue(4.0, +1, step = 1.0, min = 0.0, max = 10.0), 0.0001)
         assertEquals(10.0, stepNumberValue(9.5, +1, step = 1.0, min = 0.0, max = 10.0), 0.0001)
         assertEquals(0.0, stepNumberValue(0.5, -1, step = 1.0, min = 0.0, max = 10.0), 0.0001)
+        assertEquals(7.5, clampAndStepHNumber(5.0, +1, step = 2.5, min = 0.0, max = 10.0), 0.0001)
+        assertEquals(0.0, clampAndStepHNumber(Double.NaN, +1, step = 1.0, min = 0.0, max = 10.0), 0.0001)
+    }
+
+    @Test
+    fun numberFieldDraftParsesLocaleDecimalsAndRejectsIncompleteOrNonFinite() {
+        assertNull(parseHNumberDraft(""))
+        assertNull(parseHNumberDraft("   "))
+        assertNull(parseHNumberDraft("-"))
+        assertNull(parseHNumberDraft("+"))
+        assertNull(parseHNumberDraft("."))
+        assertNull(parseHNumberDraft("NaN"))
+        assertNull(parseHNumberDraft("Infinity"))
+        assertNull(parseHNumberDraft("-Infinity"))
+        assertNull(parseHNumberDraft("12f"))
+        assertNull(parseHNumberDraft("12d"))
+        assertNull(parseHNumberDraft("abc"))
+
+        assertEquals(1.0, parseHNumberDraft("1.")!!, 0.0001)
+        assertEquals(-4.5, parseHNumberDraft("-4.5")!!, 0.0001)
+        assertEquals(12.5, parseHNumberDraft("12,5")!!, 0.0001)
+        assertEquals(1234.56, parseHNumberDraft("1,234.56")!!, 0.0001)
+        assertEquals(1234.56, parseHNumberDraft("1.234,56")!!, 0.0001)
+        assertEquals(-7.25, parseHNumberDraft("\u22127,25")!!, 0.0001)
+        assertEquals(100.0, parseHNumberDraft("150", min = 0.0, max = 100.0)!!, 0.0001)
+        assertEquals(0.0, parseHNumberDraft("-20", min = 0.0, max = 100.0)!!, 0.0001)
     }
 
     @Test
@@ -96,6 +123,58 @@ class HanaCoreTest {
         assertEquals(0.5f, snapSliderValue(0.52f, 0f..1f, step = 0.1f), 0.0001f)
         assertEquals(1f, snapSliderValue(1.5f, 0f..1f, step = 0.25f), 0.0001f)
         assertEquals(0f, snapSliderValue(-0.3f, 0f..1f), 0.0001f)
+        // Snapping relative to minValue (not 0)
+        assertEquals(3f, snapSliderValue(2.8f, 1f..5f, step = 2f), 0.0001f)
+        assertEquals(13f, snapSliderValue(12.2f, 10f..20f, step = 3f), 0.0001f)
+        assertEquals(10f, snapSliderValue(Float.NaN, 10f..20f, step = 2f), 0.0001f)
+    }
+
+    @Test
+    fun sliderRangeHelpersLockThumbAndFormatWithUsLocale() {
+        assertEquals(0.5f, sliderFraction(15f, 10f..20f), 0.0001f)
+        assertEquals(0f, sliderFraction(10f, 10f..10f), 0.0001f)
+        assertEquals(10f, sliderValueFromX(10f, widthPx = 100f, thumbRadiusPx = 10f, range = 10f..20f), 0.0001f)
+        assertEquals(20f, sliderValueFromX(90f, widthPx = 100f, thumbRadiusPx = 10f, range = 10f..20f), 0.0001f)
+
+        // Overlapping thumbs pick End when dragging right, Start when dragging left
+        assertEquals(HSliderThumb.End, pickActiveSliderThumb(60f, 50f..50f))
+        assertEquals(HSliderThumb.Start, pickActiveSliderThumb(40f, 50f..50f))
+
+        // Locked Start thumb clamps at current endInclusive instead of crossing/swapping
+        val clampedStart = updateSliderRange(
+            activeThumb = HSliderThumb.Start,
+            targetValue = 90f,
+            currentRange = 20f..60f,
+            valueRange = 0f..100f,
+            step = 1f,
+        )
+        assertEquals(60f..60f, clampedStart)
+
+        val previousLocale = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.FRANCE)
+            assertEquals("0.50", formatSliderValue(0.5f, step = 0.1f))
+            assertEquals("42", formatSliderValue(42f, step = 1f))
+        } finally {
+            Locale.setDefault(previousLocale)
+        }
+    }
+
+    @Test
+    fun hanaStringsResolvesKoreanAndEnglishLocales() {
+        val ko = HanaStrings.forLocale(Locale.KOREAN)
+        assertEquals("뒤로", ko.back)
+        assertEquals("닫기", ko.close)
+        assertEquals("취소", ko.cancel)
+        assertEquals("확인", ko.confirm)
+        assertEquals("데이터 없음", ko.noData)
+
+        val en = HanaStrings.forLocale(Locale.US)
+        assertEquals("Back", en.back)
+        assertEquals("Close", en.close)
+        assertEquals("Cancel", en.cancel)
+        assertEquals("Confirm", en.confirm)
+        assertEquals("No data", en.noData)
     }
 
     @Test

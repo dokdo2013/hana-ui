@@ -10,8 +10,8 @@ export const PATTERN_NATIVE: Record<string, PatternNativeCode> = {
   settings: {
     compose: `import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import com.dokdo2013.hana.ui.core.*
-import com.dokdo2013.hana.ui.icons.*
 import com.dokdo2013.hana.ui.tokens.*
 
 @Composable
@@ -28,7 +28,7 @@ fun SettingsScreen() {
         HCard(padding = HCardPadding.None) {
             HListRow(
                 title = "Notifications",
-                subtitle = "Push alerts for approvals and mentions",
+                description = "Push alerts for approvals and mentions",
                 trailing = { HSwitch(checked = notifications, onCheckedChange = { notifications = it }) },
             )
             HDivider(inset = true)
@@ -69,24 +69,31 @@ struct SettingsScreen: View {
                     VStack(spacing: 0) {
                         HListRow(
                             title: "Notifications",
-                            subtitle: "Push alerts for approvals and mentions"
-                        ) {
-                            HSwitch(isOn: $notifications)
-                        }
-                        HDivider(inset: true)
-                        HListRow(title: "Appearance") {
-                            HSegmentedControl(
-                                selection: $appearance,
-                                items: [
-                                    HSegmentItem(value: "system", label: "System"),
-                                    HSegmentItem(value: "light", label: "Light"),
-                                    HSegmentItem(value: "dark", label: "Dark"),
-                                ],
-                                size: .sm
+                            description: "Push alerts for approvals and mentions",
+                            trailing: AnyView(HSwitch(isOn: $notifications))
+                        )
+                        HDivider(inset: theme.space.s5)
+                        HListRow(
+                            title: "Appearance",
+                            trailing: AnyView(
+                                HSegmentedControl(
+                                    options: [
+                                        HSegmentOption(value: "system", label: "System"),
+                                        HSegmentOption(value: "light", label: "Light"),
+                                        HSegmentOption(value: "dark", label: "Dark"),
+                                    ],
+                                    selection: $appearance,
+                                    size: .sm
+                                )
                             )
-                        }
-                        HDivider(inset: true)
-                        HListRow(title: "Connected devices", meta: "3 active", chevron: true) { }
+                        )
+                        HDivider(inset: theme.space.s5)
+                        HListRow(
+                            title: "Connected devices",
+                            trailing: AnyView(HText("3 active", style: .callout, tone: .secondary)),
+                            showChevron: true,
+                            onTap: { }
+                        )
                     }
                 }
             }
@@ -100,27 +107,31 @@ struct SettingsScreen: View {
   dashboard: {
     compose: `import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.dokdo2013.hana.ui.charts.*
 import com.dokdo2013.hana.ui.core.*
 import com.dokdo2013.hana.ui.tokens.*
 
 @Composable
-fun DashboardScreen(series: List<HChartSeries>) {
+fun DashboardScreen(labels: List<String>, series: List<HChartSeries>) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(HanaTheme.space.s6),
         verticalArrangement = Arrangement.spacedBy(HanaTheme.space.s6),
     ) {
         HPageHeader(
             title = "Usage",
-            actions = { HButton(onClick = { }, variant = HButtonVariant.Outline) { HText("Export") } },
+            trailing = { HButton(onClick = { }, variant = HButtonVariant.Outline) { HText("Export") } },
         )
-        HStatGroup {
-            HStat(label = "Requests", value = "12,480", delta = "+8.2%", deltaTone = HStatDeltaTone.Positive)
-            HStat(label = "Avg Latency", value = "410ms", delta = "-12%", deltaTone = HStatDeltaTone.Positive)
-            HStat(label = "Error Rate", value = "0.14%", delta = "+0.02%", deltaTone = HStatDeltaTone.Negative)
-        }
+        HStatGroup(
+            content = listOf(
+                { HStat(label = "Requests", value = "12,480", delta = "+8.2%", deltaTone = HTone.Success) },
+                { HStat(label = "Avg Latency", value = "410ms", delta = "-12%", deltaTone = HTone.Success) },
+                { HStat(label = "Error Rate", value = "0.14%", delta = "+0.02%", deltaTone = HTone.Danger) },
+            ),
+        )
         HCard(title = "Weekly Volume") {
-            HBarChart(series = series, height = 220.dp, showLegend = true)
+            HBarChart(labels = labels, series = series, chartHeight = 220.dp, showLegend = true)
         }
     }
 }`,
@@ -129,6 +140,7 @@ import HanaUI
 
 struct DashboardScreen: View {
     @Environment(\\.hanaTheme) private var theme
+    let labels: [String]
     let series: [HChartSeries]
 
     var body: some View {
@@ -138,12 +150,12 @@ struct DashboardScreen: View {
                     HButton("Export", variant: .outline) { }
                 }
                 HStatGroup {
-                    HStat(label: "Requests", value: "12,480", delta: "+8.2%", deltaTone: .positive)
-                    HStat(label: "Avg Latency", value: "410ms", delta: "-12%", deltaTone: .positive)
-                    HStat(label: "Error Rate", value: "0.14%", delta: "+0.02%", deltaTone: .negative)
+                    HStat(label: "Requests", value: "12,480", delta: "+8.2%", deltaTone: .success, direction: .up)
+                    HStat(label: "Avg Latency", value: "410ms", delta: "-12%", deltaTone: .success, direction: .down)
+                    HStat(label: "Error Rate", value: "0.14%", delta: "+0.02%", deltaTone: .danger, direction: .up)
                 }
                 HCard(title: "Weekly Volume") {
-                    HBarChart(series: series, height: 220, showLegend: true)
+                    HBarChart(labels: labels, series: series, showLegend: true, height: 220)
                 }
             }
             .padding(theme.space.s6)
@@ -156,7 +168,10 @@ struct DashboardScreen: View {
   'search-filter': {
     compose: `import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import com.dokdo2013.hana.ui.core.*
+import com.dokdo2013.hana.ui.icons.*
 import com.dokdo2013.hana.ui.tokens.*
 
 @Composable
@@ -170,22 +185,37 @@ fun SearchFilterScreen(allItems: List<String>) {
         verticalArrangement = Arrangement.spacedBy(HanaTheme.space.s4),
     ) {
         HSearchField(value = query, onValueChange = { query = it }, placeholder = "Search items")
-        HChipGroup {
-            listOf("all" to "All", "docs" to "Docs", "chat" to "Chat").forEach { (id, label) ->
-                HChip(label = label, selected = category == id, onSelectedChange = { category = id })
-            }
-        }
+        HChipGroup(
+            items = listOf(
+                HChipGroupItem("all", "All"),
+                HChipGroupItem("docs", "Docs"),
+                HChipGroupItem("chat", "Chat"),
+            ),
+            value = setOf(category),
+            onValueChange = { selected -> selected.firstOrNull()?.let { category = it } },
+            multiple = false,
+        )
         if (filtered.isEmpty()) {
             HEmptyState(title = "No results", description = "Try another keyword or clear filters.")
         } else {
             HCard(padding = HCardPadding.None) {
                 filtered.forEachIndexed { idx, item ->
                     if (idx > 0) HDivider(inset = true)
-                    HListRow(
-                        titleContent = { HHighlight(text = item, query = query) },
-                        chevron = true,
-                        onClick = { },
-                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .hanaClickable { }
+                            .padding(horizontal = HanaTheme.space.s6, vertical = HanaTheme.space.s5),
+                        horizontalArrangement = Arrangement.spacedBy(HanaTheme.space.s4),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        HHighlight(text = item, query = query, modifier = Modifier.weight(1f))
+                        HIcon(
+                            name = HIconName.ChevronRight,
+                            size = HanaTheme.size.iconSm,
+                            tint = HanaTheme.color.iconSecondary,
+                        )
+                    }
                 }
             }
         }
@@ -198,7 +228,7 @@ struct SearchFilterScreen: View {
     @Environment(\\.hanaTheme) private var theme
     let allItems: [String]
     @State private var query = ""
-    @State private var category = "all"
+    @State private var category: String? = "all"
 
     private var filtered: [String] {
         query.isEmpty ? allItems : allItems.filter { $0.localizedCaseInsensitiveContains(query) }
@@ -206,22 +236,34 @@ struct SearchFilterScreen: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: theme.space.s4) {
-            HSearchField(text: $query, placeholder: "Search items")
-            HChipGroup {
-                HChip("All", isSelected: category == "all") { category = "all" }
-                HChip("Docs", isSelected: category == "docs") { category = "docs" }
-                HChip("Chat", isSelected: category == "chat") { category = "chat" }
-            }
+            HSearchField(value: $query, placeholder: "Search items")
+            HChipGroup(
+                options: [
+                    HChipOption(value: "all", label: "All"),
+                    HChipOption(value: "docs", label: "Docs"),
+                    HChipOption(value: "chat", label: "Chat"),
+                ],
+                selection: $category
+            )
             if filtered.isEmpty {
                 HEmptyState(title: "No results", description: "Try another keyword or clear filters.")
             } else {
                 HCard(padding: .none) {
                     VStack(spacing: 0) {
                         ForEach(Array(filtered.enumerated()), id: \\.offset) { idx, item in
-                            if idx > 0 { HDivider(inset: true) }
-                            HListRow(chevron: true, action: { }) {
-                                HHighlight(text: item, query: query)
+                            if idx > 0 { HDivider(inset: theme.space.s5) }
+                            Button { } label: {
+                                HStack(spacing: theme.space.s4) {
+                                    HHighlight(text: item, query: query)
+                                    Spacer()
+                                    HIcon(.chevronRight, size: .sm, color: theme.color.textTertiary)
+                                }
+                                .padding(.horizontal, theme.space.s5)
+                                .padding(.vertical, theme.space.s4)
+                                .frame(minHeight: theme.size.touchTarget)
+                                .contentShape(Rectangle())
                             }
+                            .buttonStyle(.plain)
                         }
                     }
                 }
@@ -235,6 +277,7 @@ struct SearchFilterScreen: View {
   'form-validation': {
     compose: `import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import com.dokdo2013.hana.ui.core.*
 import com.dokdo2013.hana.ui.tokens.*
 
@@ -252,9 +295,14 @@ fun FormValidationScreen(onSubmit: (String, String) -> Unit) {
         HField(label = "Name", required = true) {
             HTextField(value = name, onValueChange = { name = it }, placeholder = "Hyeonwoo Jo")
         }
-        HField(label = "Email", required = true, error = emailError) {
-            HTextField(value = email, onValueChange = { email = it }, invalid = emailError != null, placeholder = "name@example.com")
-        }
+        HTextField(
+            value = email,
+            onValueChange = { email = it },
+            label = "Email",
+            required = true,
+            error = emailError,
+            placeholder = "name@example.com",
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(HanaTheme.space.s3)) {
             HButton(onClick = {
                 submitted = true
@@ -281,11 +329,15 @@ struct FormValidationScreen: View {
     var body: some View {
         VStack(alignment: .leading, spacing: theme.space.s5) {
             HField(label: "Name", required: true) {
-                HTextField(text: $name, placeholder: "Hyeonwoo Jo")
+                HTextField(value: $name, placeholder: "Hyeonwoo Jo")
             }
-            HField(label: "Email", required: true, error: emailError) {
-                HTextField(text: $email, placeholder: "name@example.com", invalid: emailError != nil)
-            }
+            HTextField(
+                value: $email,
+                label: "Email",
+                placeholder: "name@example.com",
+                error: emailError,
+                required: true
+            )
             HStack(spacing: theme.space.s3) {
                 HButton("Save") {
                     submitted = true
@@ -302,6 +354,7 @@ struct FormValidationScreen: View {
   'loading-empty-error': {
     compose: `import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.unit.dp
 import com.dokdo2013.hana.ui.core.*
 import com.dokdo2013.hana.ui.icons.*
 import com.dokdo2013.hana.ui.tokens.*
@@ -310,18 +363,19 @@ import com.dokdo2013.hana.ui.tokens.*
 fun AsyncStateView(loading: Boolean, error: String?, items: List<String>, onRetry: () -> Unit) {
     when {
         loading -> Column(verticalArrangement = Arrangement.spacedBy(HanaTheme.space.s4)) {
-            repeat(3) { HSkeleton(height = 56.dp, cornerRadius = HanaTheme.radius.md) }
+            repeat(3) { HSkeleton(height = 56.dp) }
         }
         error != null -> HEmptyState(
-            icon = { HIcon(HIconName.WarningCircle, size = HIconSize.Lg, tint = HanaTheme.color.dangerText) },
             title = "Failed to load",
             description = error,
+            icon = HIconName.WarningCircle,
+            error = true,
             action = { HButton(variant = HButtonVariant.Outline, onClick = onRetry) { HText("Retry") } },
         )
         items.isEmpty() -> HEmptyState(
-            icon = { HIcon(HIconName.Tray, size = HIconSize.Lg) },
             title = "No items yet",
             description = "Create your first entry to get started.",
+            icon = HIconName.Inbox,
         )
         else -> HCard(padding = HCardPadding.None) {
             items.forEachIndexed { i, item ->
@@ -352,13 +406,14 @@ struct AsyncStateView: View {
             HEmptyState(
                 icon: .warningCircle,
                 title: "Failed to load",
-                description: errorMessage
-            ) {
-                HButton("Retry", variant: .outline, action: onRetry)
-            }
+                description: errorMessage,
+                tone: .danger,
+                actionTitle: "Retry",
+                onAction: onRetry
+            )
         } else if items.isEmpty {
             HEmptyState(
-                icon: .tray,
+                icon: .inbox,
                 title: "No items yet",
                 description: "Create your first entry to get started."
             )
@@ -366,7 +421,7 @@ struct AsyncStateView: View {
             HCard(padding: .none) {
                 VStack(spacing: 0) {
                     ForEach(Array(items.enumerated()), id: \\.offset) { idx, item in
-                        if idx > 0 { HDivider(inset: true) }
+                        if idx > 0 { HDivider(inset: theme.space.s5) }
                         HListRow(title: item)
                     }
                 }
@@ -409,10 +464,10 @@ struct DeleteWorkspaceAction: View {
     @State private var isOpen = false
 
     var body: some View {
-        HButton("Delete workspace", variant: .outline, tone: .danger) {
-            isOpen = true
-        }
-        .sheet(isPresented: $isOpen) {
+        ZStack {
+            HButton("Delete workspace", variant: .outline, tone: .danger) {
+                isOpen = true
+            }
             HConfirmDialog(
                 isOpen: $isOpen,
                 title: "Delete workspace?",
@@ -420,7 +475,10 @@ struct DeleteWorkspaceAction: View {
                 confirmLabel: "Delete",
                 cancelLabel: "Cancel",
                 destructive: true,
-                onConfirm: onDelete
+                onConfirm: {
+                    isOpen = false
+                    onDelete()
+                }
             )
         }
     }
@@ -429,20 +487,31 @@ struct DeleteWorkspaceAction: View {
 
   'ai-conversation': {
     compose: `import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import com.dokdo2013.hana.ui.chat.*
 import com.dokdo2013.hana.ui.core.*
-import com.dokdo2013.hana.ui.tokens.*
+
+data class ChatMessage(
+    val id: String,
+    val role: HMessageRole,
+    val author: String,
+    val body: String,
+)
 
 @Composable
-fun AIConversationScreen(messages: List<HChatMessage>, onSend: (String) -> Unit) {
+fun AIConversationScreen(messages: List<ChatMessage>, onSend: (String) -> Unit) {
     var draft by remember { mutableStateOf("") }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        HConversation(modifier = Modifier.weight(1f)) {
-            messages.forEach { msg ->
-                HMessage(role = msg.role, headerTitle = msg.author) {
-                    HMarkdown(content = msg.body)
+        HConversation(itemCount = messages.size, modifier = Modifier.weight(1f)) {
+            items(messages, key = { it.id }) { msg ->
+                HMessage(
+                    role = msg.role,
+                    header = { HText(text = msg.author, variant = HTextVariant.Caption, tone = HTextTone.Secondary) },
+                ) {
+                    HMarkdown(markdown = msg.body)
                 }
             }
         }
@@ -469,7 +538,7 @@ struct AIConversationScreen: View {
         VStack(spacing: 0) {
             HConversation {
                 ForEach(Array(messages.enumerated()), id: \\.offset) { _, msg in
-                    HMessage(role: msg.role, headerTitle: msg.author) {
+                    HMessage(role: msg.role, senderName: msg.author) {
                         HMarkdown(msg.body)
                     }
                 }
@@ -489,30 +558,32 @@ struct AIConversationScreen: View {
   },
 
   'responsive-navigation': {
-    compose: `import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.runtime.*
+    compose: `import androidx.compose.runtime.*
 import com.dokdo2013.hana.ui.core.*
 import com.dokdo2013.hana.ui.icons.HIconName
-import com.dokdo2013.hana.ui.tokens.HanaWindowClass
 
 @Composable
 fun ResponsiveNavScreen() {
     var selected by remember { mutableStateOf("home") }
-    val items = listOf(
-        HNavItem("home", "Home", HIconName.Home),
-        HNavItem("chat", "Chat", HIconName.ChatCircle),
-        HNavItem("settings", "Settings", HIconName.Settings),
+    val navItems = listOf(
+        Triple("home", "Home", HIconName.Home),
+        Triple("chat", "Chat", HIconName.Chat),
+        Triple("settings", "Settings", HIconName.Settings),
     )
 
-    BoxWithConstraints {
-        val windowClass = HanaWindowClass.fromWidth(maxWidth)
-        HAppShell(
-            windowClass = windowClass,
-            sidebar = { HSidebar(items = items, selectedId = selected, onSelect = { selected = it }) },
-            bottomBar = { HTabBar(items = items, selectedId = selected, onSelect = { selected = it }) },
-        ) {
-            HPageHeader(title = items.first { it.id == selected }.label)
-        }
+    HAppShell(
+        sidebarGroups = listOf(
+            HSidebarGroup(
+                id = "main",
+                items = navItems.map { (id, label, icon) -> HSidebarItem(id, label, icon = icon) },
+            ),
+        ),
+        tabBarItems = navItems.map { (id, label, icon) -> HTabBarItem(id, label, icon = icon) },
+        selectedValue = selected,
+        onSelect = { selected = it },
+    ) {
+        val title = navItems.first { it.first == selected }.second
+        HPageHeader(title = title)
     }
 }`,
     swiftui: `import SwiftUI
@@ -520,16 +591,16 @@ import HanaUI
 
 struct ResponsiveNavScreen: View {
     @State private var selected = "home"
-    private let items: [HNavItem] = [
-        HNavItem(id: "home", label: "Home", icon: .home),
-        HNavItem(id: "chat", label: "Chat", icon: .chatCircle),
-        HNavItem(id: "settings", label: "Settings", icon: .settings),
+    private let items: [HAppShellDestination<String>] = [
+        HAppShellDestination(value: "home", label: "Home", icon: .home),
+        HAppShellDestination(value: "chat", label: "Chat", icon: .chat),
+        HAppShellDestination(value: "settings", label: "Settings", icon: .settings),
     ]
 
     var body: some View {
-        // iPhone: bottom HTabBar. iPad & macOS: HSidebar in NavigationSplitView.
-        HAppShell(items: items, selection: $selected) { id in
-            let title = items.first(where: { $0.id == id })?.label ?? ""
+        // iPhone: bottom HTabBar. iPad & macOS: HSidebar.
+        HAppShell(destinations: items, selection: $selected) {
+            let title = items.first(where: { $0.value == selected })?.label ?? ""
             HPageHeader(title: title)
         }
     }

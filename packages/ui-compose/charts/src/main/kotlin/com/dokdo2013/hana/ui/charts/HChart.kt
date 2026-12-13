@@ -94,6 +94,31 @@ fun computeChartBounds(
     return HChartBounds(minV, niceMax, ticks)
 }
 
+/** Pure bar vertical geometry anchored to the zero baseline within [canvasHeight]. */
+data class HBarGeometry(
+    val topY: Float,
+    val height: Float,
+    val zeroY: Float,
+)
+
+fun computeBarGeometry(
+    value: Float,
+    bounds: HChartBounds,
+    canvasHeight: Float,
+): HBarGeometry {
+    if (canvasHeight <= 0f) return HBarGeometry(topY = 0f, height = 0f, zeroY = 0f)
+    val span = (bounds.max - bounds.min).coerceAtLeast(0.0001f)
+    val zeroY = (canvasHeight * (1f - (0f - bounds.min) / span)).coerceIn(0f, canvasHeight)
+    val valueY = (canvasHeight * (1f - (value - bounds.min) / span)).coerceIn(0f, canvasHeight)
+    return if (value >= 0f) {
+        val top = min(valueY, zeroY)
+        HBarGeometry(topY = top, height = (zeroY - top).coerceAtLeast(0f), zeroY = zeroY)
+    } else {
+        val bottom = max(valueY, zeroY)
+        HBarGeometry(topY = zeroY, height = (bottom - zeroY).coerceAtLeast(0f), zeroY = zeroY)
+    }
+}
+
 fun HanaColorScheme.dataColorAt(index: Int): Color = when (index % 8) {
     0 -> data1
     1 -> data2
@@ -234,21 +259,32 @@ fun HBarChart(
                         .coerceAtLeast(4f)
                     val corner = CornerRadius(radius.xs.toPx(), radius.xs.toPx())
 
+                    val zeroY = (size.height * (1f - (0f - bounds.min) / span)).coerceIn(0f, size.height)
+                    if (bounds.min < 0f && bounds.max > 0f) {
+                        drawLine(
+                            color = colors.borderStrong,
+                            start = Offset(0f, zeroY),
+                            end = Offset(size.width, zeroY),
+                            strokeWidth = 1f,
+                        )
+                    }
+
                     for (g in 0 until groupCount) {
                         val groupStartX = g * groupWidth + innerPad
                         val isMuted = activeIdx != null && activeIdx != g
                         series.forEachIndexed { sIdx, s ->
                             val v = s.values.getOrNull(g) ?: 0f
-                            val hFrac = ((v - bounds.min) / span).coerceIn(0f, 1f)
-                            val barH = hFrac * size.height
-                            val barX = groupStartX + sIdx * (barWidth + barGap)
-                            val barColor = if (isMuted) colors.dataMuted else resolvedSeriesColors[sIdx]
-                            drawRoundRect(
-                                color = barColor,
-                                topLeft = Offset(barX, size.height - barH),
-                                size = Size(barWidth, barH),
-                                cornerRadius = corner,
-                            )
+                            val barGeo = computeBarGeometry(v, bounds, size.height)
+                            if (barGeo.height > 0f) {
+                                val barX = groupStartX + sIdx * (barWidth + barGap)
+                                val barColor = if (isMuted) colors.dataMuted else resolvedSeriesColors[sIdx]
+                                drawRoundRect(
+                                    color = barColor,
+                                    topLeft = Offset(barX, barGeo.topY),
+                                    size = Size(barWidth, barGeo.height),
+                                    cornerRadius = corner,
+                                )
+                            }
                         }
                     }
 

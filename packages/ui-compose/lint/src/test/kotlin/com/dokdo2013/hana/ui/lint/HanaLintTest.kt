@@ -4,6 +4,8 @@ import com.android.tools.lint.checks.infrastructure.TestFiles.kotlin
 import com.android.tools.lint.checks.infrastructure.TestLintTask.lint
 import com.android.tools.lint.checks.infrastructure.TestMode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HanaLintTest {
@@ -46,6 +48,26 @@ class HanaLintTest {
         """
         package androidx.compose.material3
         fun Button() {}
+        fun Text() {}
+        fun Card() {}
+        fun AlertDialog() {}
+        fun Scaffold() {}
+        fun ModalBottomSheet() {}
+        fun TopAppBar() {}
+        """.trimIndent(),
+    )
+
+    private val material3PullToRefreshStubs = kotlin(
+        """
+        package androidx.compose.material3.pulltorefresh
+        fun PullToRefreshBox() {}
+        """.trimIndent(),
+    )
+
+    private val material3AdaptiveStubs = kotlin(
+        """
+        package androidx.compose.material3.adaptive
+        fun currentWindowAdaptiveInfo() {}
         """.trimIndent(),
     )
 
@@ -194,7 +216,7 @@ class HanaLintTest {
     }
 
     @Test
-    fun rawMaterialReportsMaterial3ImportsAndAllowsHanaInternal() {
+    fun rawMaterialReportsBrandBypassComponentsAndAllowsPlatformPrimitives() {
         lint()
             .allowMissingSdk()
             .skipTestModes(TestMode.IMPORT_ALIAS, TestMode.FULLY_QUALIFIED)
@@ -205,14 +227,48 @@ class HanaLintTest {
                     """
                     package com.example.app
                     import androidx.compose.material3.Button
-                    fun bad() = Button()
+                    import androidx.compose.material3.Text
+                    fun bad() {
+                        Button()
+                        Text()
+                    }
                     """.trimIndent(),
                 ),
             )
             .issues(HanaRawMaterialDetector.ISSUE)
             .run()
-            .expectErrorCount(1)
+            .expectErrorCount(2)
             .expectContains("HanaRawMaterial")
+
+        lint()
+            .allowMissingSdk()
+            .skipTestModes(TestMode.IMPORT_ALIAS, TestMode.FULLY_QUALIFIED)
+            .files(
+                material3Stubs,
+                material3PullToRefreshStubs,
+                material3AdaptiveStubs,
+                kotlin(
+                    "src/com/example/app/AllowedPrimitives.kt",
+                    """
+                    package com.example.app
+                    import androidx.compose.material3.Scaffold
+                    import androidx.compose.material3.ModalBottomSheet
+                    import androidx.compose.material3.TopAppBar
+                    import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+                    import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+                    fun okPrimitives() {
+                        Scaffold()
+                        ModalBottomSheet()
+                        TopAppBar()
+                        PullToRefreshBox()
+                        currentWindowAdaptiveInfo()
+                    }
+                    """.trimIndent(),
+                ),
+            )
+            .issues(HanaRawMaterialDetector.ISSUE)
+            .run()
+            .expectClean()
 
         lint()
             .allowMissingSdk()
@@ -230,5 +286,51 @@ class HanaLintTest {
             .issues(HanaRawMaterialDetector.ISSUE)
             .run()
             .expectClean()
+    }
+
+    @Test
+    fun rawMaterialHelperDistinguishesAllowedPrimitivesFromBrandBypass() {
+        val blocked = listOf(
+            "androidx.compose.material3.Button",
+            "androidx.compose.material3.Text",
+            "androidx.compose.material3.TextField",
+            "androidx.compose.material3.OutlinedTextField",
+            "androidx.compose.material3.Card",
+            "androidx.compose.material3.AlertDialog",
+            "androidx.compose.material3.Checkbox",
+            "androidx.compose.material3.Switch",
+            "androidx.compose.material3.RadioButton",
+            "androidx.compose.material3.MaterialTheme",
+            "androidx.compose.material3.Surface",
+            "androidx.compose.material3.Badge",
+            "androidx.compose.material3.Tab",
+            "androidx.compose.material3.NavigationBar",
+        )
+        for (target in blocked) {
+            assertFalse("Expected blocked: $target", HanaRawMaterialDetector.isAllowedMaterial3Import(target, isOnDemand = false))
+        }
+        assertFalse(HanaRawMaterialDetector.isAllowedMaterial3Import("androidx.compose.material3", isOnDemand = true))
+
+        val allowed = listOf(
+            "androidx.compose.material3.Scaffold",
+            "androidx.compose.material3.ModalBottomSheet",
+            "androidx.compose.material3.SheetState",
+            "androidx.compose.material3.rememberModalBottomSheetState",
+            "androidx.compose.material3.TopAppBar",
+            "androidx.compose.material3.TopAppBarDefaults.pinnedScrollBehavior",
+            "androidx.compose.material3.SwipeToDismissBox",
+            "androidx.compose.material3.DatePicker",
+            "androidx.compose.material3.TimePicker",
+            "androidx.compose.material3.NavigationSuiteScaffold",
+            "androidx.compose.material3.ModalNavigationDrawer",
+            "androidx.compose.material3.Slider",
+            "androidx.compose.material3.ExperimentalMaterial3Api",
+            "androidx.compose.material3.pulltorefresh.PullToRefreshBox",
+            "androidx.compose.material3.adaptive.currentWindowAdaptiveInfo",
+        )
+        for (target in allowed) {
+            assertTrue("Expected allowed: $target", HanaRawMaterialDetector.isAllowedMaterial3Import(target, isOnDemand = false))
+        }
+        assertTrue(HanaRawMaterialDetector.isAllowedMaterial3Import("androidx.compose.material3.pulltorefresh", isOnDemand = true))
     }
 }

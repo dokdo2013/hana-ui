@@ -5,6 +5,7 @@ import HanaUIIcons
 /// Modal dialog overlay with scrim, title, description, body content, and footer actions.
 public struct HDialog<Content: View, Footer: View>: View {
     @Environment(\.hanaTheme) private var theme
+    @Environment(\.hanaStrings) private var strings
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Binding private var isOpen: Bool
@@ -15,6 +16,8 @@ public struct HDialog<Content: View, Footer: View>: View {
     private let maxWidth: CGFloat
     private let content: () -> Content
     private let footer: () -> Footer
+
+    @AccessibilityFocusState private var isModalFocused: Bool
 
     public init(
         isOpen: Binding<Bool>,
@@ -44,6 +47,7 @@ public struct HDialog<Content: View, Footer: View>: View {
                     .onTapGesture {
                         if dismissOnScrimTap { isOpen = false }
                     }
+                    .accessibilityHidden(true)
 
                 let shape = RoundedRectangle(cornerRadius: theme.radius.xl, style: .continuous)
                 VStack(alignment: .leading, spacing: theme.space.s5) {
@@ -63,7 +67,7 @@ public struct HDialog<Content: View, Footer: View>: View {
                             }
                             Spacer(minLength: 0)
                             if showCloseButton {
-                                HIconButton(icon: .close, label: "Close", variant: .plain, size: .sm) {
+                                HIconButton(icon: .close, label: strings.close, variant: .plain, size: .sm) {
                                     isOpen = false
                                 }
                             }
@@ -81,9 +85,23 @@ public struct HDialog<Content: View, Footer: View>: View {
                 .hanaShadow(.lg)
                 .padding(theme.space.s6)
                 .transition(.scale(scale: 0.96).combined(with: .opacity))
+                .accessibilityElement(children: .contain)
+                .accessibilityAddTraits(.isModal)
+                .accessibilityFocused($isModalFocused)
+                .onAppear { isModalFocused = true }
             }
             .zIndex(theme.zIndex.modal)
             .hanaAnimation(theme.motion.easingOut.animation(duration: theme.motion.fast), value: isOpen, reduceMotion: reduceMotion)
+            #if os(macOS)
+            .onExitCommand {
+                if dismissOnScrimTap { isOpen = false }
+            }
+            #endif
+            .onKeyPress(.escape) {
+                guard dismissOnScrimTap else { return .ignored }
+                isOpen = false
+                return .handled
+            }
         }
     }
 }
@@ -114,12 +132,13 @@ public extension HDialog where Footer == EmptyView {
 /// Preset confirmation dialog with cancel and confirm (primary or danger) buttons.
 public struct HConfirmDialog: View {
     @Environment(\.hanaTheme) private var theme
+    @Environment(\.hanaStrings) private var strings
 
     @Binding private var isOpen: Bool
     private let title: String
     private let description: String?
-    private let confirmLabel: String
-    private let cancelLabel: String
+    private let confirmLabel: String?
+    private let cancelLabel: String?
     private let destructive: Bool
     private let loading: Bool
     private let onConfirm: () -> Void
@@ -128,8 +147,8 @@ public struct HConfirmDialog: View {
         isOpen: Binding<Bool>,
         title: String,
         description: String? = nil,
-        confirmLabel: String = "Confirm",
-        cancelLabel: String = "Cancel",
+        confirmLabel: String? = nil,
+        cancelLabel: String? = nil,
         destructive: Bool = false,
         loading: Bool = false,
         onConfirm: @escaping () -> Void
@@ -149,17 +168,18 @@ public struct HConfirmDialog: View {
             isOpen: $isOpen,
             title: title,
             description: description,
+            dismissOnScrimTap: !loading,
             showCloseButton: false
         ) {
             EmptyView()
         } footer: {
             HStack(spacing: theme.space.s3) {
                 Spacer()
-                HButton(cancelLabel, variant: .secondary, size: .sm, disabled: loading) {
+                HButton(cancelLabel ?? strings.cancel, variant: .secondary, size: .sm, disabled: loading) {
                     isOpen = false
                 }
                 HButton(
-                    confirmLabel,
+                    confirmLabel ?? strings.confirm,
                     variant: destructive ? .danger : .primary,
                     size: .sm,
                     loading: loading

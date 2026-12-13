@@ -73,7 +73,7 @@ fun HSpinner(
     size: HSpinnerSize = HSpinnerSize.Md,
     color: Color = HanaTheme.color.accent,
     trackColor: Color = HanaTheme.color.border,
-    label: String = "Loading",
+    label: String = LocalHanaStrings.current.loading,
 ) {
     val space = HanaTheme.space
     val diameter = when (size) {
@@ -486,7 +486,7 @@ fun HBanner(
         if (onDismiss != null) {
             HIconButton(
                 icon = HIconName.Close,
-                contentDescription = "Dismiss",
+                contentDescription = LocalHanaStrings.current.dismiss,
                 onClick = onDismiss,
                 variant = HButtonVariant.Ghost,
                 size = HanaControlSize.Xs,
@@ -610,7 +610,7 @@ fun HToast(
         }
         HIconButton(
             icon = HIconName.Close,
-            contentDescription = "Close",
+            contentDescription = LocalHanaStrings.current.close,
             onClick = onDismiss,
             variant = HButtonVariant.Ghost,
             size = HanaControlSize.Xs,

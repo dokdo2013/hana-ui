@@ -12,6 +12,7 @@ public enum HanaFonts {
     private static let lock = NSLock()
     private nonisolated(unsafe) static var didRegister = false
     private nonisolated(unsafe) static var registeredPostScriptNames: Set<String> = []
+    private nonisolated(unsafe) static var _registeredFamilies: Set<String> = []
 
     public static let geistFamily = "Geist"
     public static let geistMonoFamily = "Geist Mono"
@@ -30,12 +31,23 @@ public enum HanaFonts {
             let url = Bundle.module.url(forResource: name, withExtension: "ttf", subdirectory: "Fonts")
                 ?? Bundle.module.url(forResource: name, withExtension: "ttf")
             guard let url else { continue }
-            var error: Unmanaged<CFError>?
-            CTFontManagerRegisterFontsForURL(url as CFURL, .process, &error)
+            var cfError: Unmanaged<CFError>?
+            let registered = CTFontManagerRegisterFontsForURL(url as CFURL, .process, &cfError)
+            let isAlreadyRegistered: Bool = {
+                guard let err = cfError?.takeRetainedValue() else { return false }
+                let nsErr = err as Error as NSError
+                return nsErr.domain == (kCTFontManagerErrorDomain as String)
+                    && nsErr.code == CTFontManagerError.alreadyRegistered.rawValue
+            }()
+            guard registered || isAlreadyRegistered else { continue }
+
             if let descriptors = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor] {
                 for desc in descriptors {
                     if let ps = CTFontDescriptorCopyAttribute(desc, kCTFontNameAttribute) as? String {
                         registeredPostScriptNames.insert(ps)
+                    }
+                    if let family = CTFontDescriptorCopyAttribute(desc, kCTFontFamilyNameAttribute) as? String {
+                        _registeredFamilies.insert(family)
                     }
                 }
             }
@@ -44,13 +56,19 @@ public enum HanaFonts {
     }
 
     public static func registerIfNeeded() {
-        if !didRegister { _ = register() }
+        _ = register()
     }
 
     public static var isRegistered: Bool {
         lock.lock()
         defer { lock.unlock() }
         return !registeredPostScriptNames.isEmpty
+    }
+
+    public static var registeredFamilies: Set<String> {
+        lock.lock()
+        defer { lock.unlock() }
+        return _registeredFamilies
     }
 
     /// Resolves a SwiftUI Font for a HanaTextStyle.
@@ -73,7 +91,7 @@ public enum HanaFonts {
         return Font(ctFont)
     }
 
-    private static func makeCascadedCTFont(
+    static func makeCascadedCTFont(
         primaryFamily: String,
         fallbackFamily: String?,
         size: CGFloat,

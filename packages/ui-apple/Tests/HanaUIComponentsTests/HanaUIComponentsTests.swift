@@ -52,11 +52,13 @@ final class HanaUIComponentsTests: XCTestCase {
         let ta = HTextarea(value: .constant("Body"), label: "Notes", maxLength: 200)
         let sf = HSearchField(value: .constant("hana"), shortcut: "⌘F")
         let nf = HNumberField(value: .constant(12), label: "Qty", in: 0...100, step: 1, unit: "ea")
+        let nfWithCallback = HNumberField(value: .constant(12), label: "Qty", in: 0...100, step: 1, unit: "ea") { _ in }
         XCTAssertNotNil(tf)
         XCTAssertNotNil(tfSecure)
         XCTAssertNotNil(ta)
         XCTAssertNotNil(sf)
         XCTAssertNotNil(nf)
+        XCTAssertNotNil(nfWithCallback)
 
         let sw = HSwitch("Dark Mode", isOn: .constant(true), description: "Use warm dark gray")
         let cb = HCheckbox("Accept", isChecked: .constant(false), indeterminate: true)
@@ -317,6 +319,8 @@ final class HanaUIComponentsTests: XCTestCase {
             HButton("Save") {}
         }
         let confirm = HConfirmDialog(isOpen: .constant(true), title: "Delete item?", destructive: true) {}
+        let loadingConfirm = HConfirmDialog(isOpen: .constant(true), title: "Deleting…", destructive: true, loading: true) {}
+        XCTAssertNotNil(loadingConfirm)
         let sheet = HBottomSheet(isOpen: .constant(false), title: "Options") { HText("Sheet") }
         let actionSheet = HActionSheet(
             isOpen: .constant(false),
@@ -577,4 +581,112 @@ final class HanaUIComponentsTests: XCTestCase {
         }
     }
     #endif
+
+    // MARK: - Wave 1B Math & Localization Unit Tests
+    func testNumberFieldMathParsingAndClamping() {
+        XCTAssertEqual(HNumberFieldMath.clamp(150, in: 0...100), 100)
+        XCTAssertEqual(HNumberFieldMath.clamp(-5, in: 0...100), 0)
+        XCTAssertEqual(HNumberFieldMath.clamp(Double.nan, in: 10...20), 10)
+        XCTAssertEqual(HNumberFieldMath.clamp(Double.infinity, in: nil), 0)
+
+        XCTAssertEqual(HNumberFieldMath.stepValue(98, delta: 5, in: 0...100), 100)
+        XCTAssertEqual(HNumberFieldMath.stepValue(2, delta: -5, in: 0...100), 0)
+
+        // Reject non-finite strings
+        XCTAssertNil(HNumberFieldMath.parse("NaN"))
+        XCTAssertNil(HNumberFieldMath.parse("inf"))
+        XCTAssertNil(HNumberFieldMath.parse("-Infinity"))
+        XCTAssertNil(HNumberFieldMath.parse("1e999"))
+        XCTAssertNil(HNumberFieldMath.parse("abc"))
+
+        // Locale decimal separators
+        let enUS = Locale(identifier: "en_US")
+        let frFR = Locale(identifier: "fr_FR")
+        XCTAssertEqual(HNumberFieldMath.parse("42.5", locale: enUS) ?? -1, 42.5, accuracy: 0.0001)
+        XCTAssertEqual(HNumberFieldMath.parse("42,5", locale: enUS) ?? -1, 42.5, accuracy: 0.0001)
+        XCTAssertEqual(HNumberFieldMath.parse("42,5", locale: frFR) ?? -1, 42.5, accuracy: 0.0001)
+        XCTAssertEqual(HNumberFieldMath.parse("42.5", locale: frFR) ?? -1, 42.5, accuracy: 0.0001)
+        XCTAssertEqual(HNumberFieldMath.parse("1,234.5", locale: enUS) ?? -1, 1234.5, accuracy: 0.0001)
+    }
+
+    func testSliderMathTrackCoordinatesStepAndRangeLock() {
+        // Track coordinate mapping (thumbSize = 20, trackWidth = 220 -> usableWidth = 200)
+        XCTAssertEqual(HSliderMath.fractionFromLocation(10, trackWidth: 220, thumbSize: 20), 0, accuracy: 0.0001)
+        XCTAssertEqual(HSliderMath.fractionFromLocation(110, trackWidth: 220, thumbSize: 20), 0.5, accuracy: 0.0001)
+        XCTAssertEqual(HSliderMath.fractionFromLocation(210, trackWidth: 220, thumbSize: 20), 1, accuracy: 0.0001)
+
+        // Step snapping relative to bounds.lowerBound (bounds: 1...9, step: 2 -> valid steps: 1, 3, 5, 7, 9)
+        let bounds = 1.0...9.0
+        XCTAssertEqual(HSliderMath.value(forFraction: 0.0, in: bounds, step: 2), 1)
+        XCTAssertEqual(HSliderMath.value(forFraction: 0.25, in: bounds, step: 2), 3)
+        XCTAssertEqual(HSliderMath.value(forFraction: 0.30, in: bounds, step: 2), 3)
+        XCTAssertEqual(HSliderMath.value(forFraction: 0.50, in: bounds, step: 2), 5)
+        XCTAssertEqual(HSliderMath.value(forFraction: 0.75, in: bounds, step: 2), 7)
+        XCTAssertEqual(HSliderMath.value(forFraction: 1.0, in: bounds, step: 2), 9)
+
+        // Range active thumb lock never swaps when dragged past midpoint / opposite bound
+        let initialRange = 20.0...60.0
+        let locked = HSliderMath.nearestThumb(for: 22, in: initialRange)
+        XCTAssertEqual(locked, .lower)
+        let draggedPastUpper = HSliderMath.updatedRange(initialRange, thumb: locked, targetValue: 90)
+        XCTAssertEqual(draggedPastUpper, 60.0...60.0)
+        let draggedBack = HSliderMath.updatedRange(draggedPastUpper, thumb: locked, targetValue: 30)
+        XCTAssertEqual(draggedBack, 30.0...60.0)
+    }
+
+    func testBarChartLayoutMathSignedAndAllZeroDatasets() {
+        // Signed dataset: [-10, 0, 10]
+        let signedSeries = [HChartSeries(name: "Net", values: [-10, 0, 10])]
+        let signedBounds = HBarChartLayoutMath.bounds(series: signedSeries, labelCount: 3, stacked: false)
+        XCTAssertEqual(signedBounds, HBarChartBounds(min: -10, max: 10))
+
+        let plotHeight: CGFloat = 100
+        let zeroY = HBarChartLayoutMath.zeroBaselineY(bounds: signedBounds, plotHeight: plotHeight)
+        XCTAssertEqual(zeroY, 50, accuracy: 0.01)
+
+        let negLayout = HBarChartLayoutMath.barLayout(value: -10, bounds: signedBounds, plotHeight: plotHeight)
+        XCTAssertEqual(negLayout.minY, 50, accuracy: 0.01)
+        XCTAssertEqual(negLayout.height, 50, accuracy: 0.01)
+        XCTAssertTrue(negLayout.isNegative)
+
+        let zeroLayout = HBarChartLayoutMath.barLayout(value: 0, bounds: signedBounds, plotHeight: plotHeight)
+        XCTAssertEqual(zeroLayout.minY, 50, accuracy: 0.01)
+        XCTAssertEqual(zeroLayout.height, 0, accuracy: 0.01)
+        XCTAssertFalse(zeroLayout.isNegative)
+
+        let posLayout = HBarChartLayoutMath.barLayout(value: 10, bounds: signedBounds, plotHeight: plotHeight)
+        XCTAssertEqual(posLayout.minY, 0, accuracy: 0.01)
+        XCTAssertEqual(posLayout.height, 50, accuracy: 0.01)
+        XCTAssertFalse(posLayout.isNegative)
+
+        // All-zero dataset: [0, 0, 0] must produce height 0 (never artificial 2pt minimum bars)
+        let zeroSeries = [HChartSeries(name: "Zero", values: [0, 0, 0])]
+        let zeroBounds = HBarChartLayoutMath.bounds(series: zeroSeries, labelCount: 3, stacked: false)
+        XCTAssertEqual(zeroBounds, HBarChartBounds(min: 0, max: 1))
+        for val in [0.0, 0.0, 0.0] {
+            let layout = HBarChartLayoutMath.barLayout(value: val, bounds: zeroBounds, plotHeight: plotHeight)
+            XCTAssertEqual(layout.height, 0)
+        }
+
+        // Stacked signed dataset
+        let stackedSeries = [
+            HChartSeries(name: "A", values: [10, 0]),
+            HChartSeries(name: "B", values: [-5, -5]),
+        ]
+        let stackedBounds = HBarChartLayoutMath.bounds(series: stackedSeries, labelCount: 2, stacked: true)
+        XCTAssertEqual(stackedBounds, HBarChartBounds(min: -5, max: 10))
+        let col0 = HBarChartLayoutMath.stackedBarLayouts(values: [10, -5], bounds: stackedBounds, plotHeight: 150)
+        XCTAssertEqual(col0[0].minY, 0, accuracy: 0.01)
+        XCTAssertEqual(col0[0].height, 100, accuracy: 0.01)
+        XCTAssertFalse(col0[0].isNegative)
+        XCTAssertEqual(col0[1].minY, 100, accuracy: 0.01)
+        XCTAssertEqual(col0[1].height, 50, accuracy: 0.01)
+        XCTAssertTrue(col0[1].isNegative)
+    }
+
+    func testMarkdownCalloutLocalizedTitles() {
+        XCTAssertEqual(HMarkdownCalloutKind.warning.title(strings: .english), "Warning")
+        XCTAssertEqual(HMarkdownCalloutKind.warning.title(strings: .korean), "주의")
+        XCTAssertEqual(HMarkdownCalloutKind.note.title(strings: .korean), "참고")
+    }
 }

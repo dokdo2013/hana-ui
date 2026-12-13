@@ -131,8 +131,26 @@ export function Installation() {
         swiftuiLang="swift"
         web={`pnpm add @dokdo2013/hana-ui @dokdo2013/hana-ui-react
 pnpm add -D @dokdo2013/hana-ui-eslint`}
-        compose={`// build.gradle.kts (app module)
-// Include via composite build or GitHub Packages Maven (group: com.dokdo2013.hana)
+        compose={`// settings.gradle.kts
+// Option A: GitHub Packages Maven (requires a read:packages token)
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven {
+            url = uri("https://maven.pkg.github.com/dokdo2013/hana-ui")
+            credentials {
+                username = providers.gradleProperty("gpr.user").orNull ?: System.getenv("GITHUB_ACTOR")
+                password = providers.gradleProperty("gpr.key").orNull ?: System.getenv("GITHUB_TOKEN")
+            }
+        }
+    }
+}
+
+// Option B: Local composite build (no GitHub Packages credentials required)
+// includeBuild("../hana-ui/packages/ui-compose")
+
+// build.gradle.kts (app module)
 dependencies {
     implementation("com.dokdo2013.hana:hana-ui-tokens:0.4.0")
     implementation("com.dokdo2013.hana:hana-ui-icons:0.4.0")
@@ -189,7 +207,11 @@ export function Root() {
     </TooltipProvider>
   );
 }`}
-        compose={`import com.dokdo2013.hana.ui.tokens.HanaAppearance
+        compose={`import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import com.dokdo2013.hana.ui.tokens.HanaAppearance
 import com.dokdo2013.hana.ui.tokens.HanaTheme
 import com.dokdo2013.hana.ui.core.HToastHost
 import com.dokdo2013.hana.ui.core.rememberHToastState
@@ -198,8 +220,12 @@ import com.dokdo2013.hana.ui.core.rememberHToastState
 fun Root() {
     val toastState = rememberHToastState()
     HanaTheme(appearance = HanaAppearance.System) {
-        HToastHost(state = toastState) {
+        Box(modifier = Modifier.fillMaxSize()) {
             App(toastState = toastState)
+            HToastHost(
+                state = toastState,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
         }
     }
 }`}
@@ -245,30 +271,27 @@ export function SaveBar({ onSave }: { onSave: () => void }) {
         }}
         compose={{
           en: `import com.dokdo2013.hana.ui.core.HButton
-import com.dokdo2013.hana.ui.icons.HIcon
+import com.dokdo2013.hana.ui.core.HText
 import com.dokdo2013.hana.ui.icons.HIconName
-import com.dokdo2013.hana.ui.icons.HIconWeight
 
 @Composable
 fun SaveBar(onSave: () -> Unit) {
     HButton(
         onClick = onSave,
-        icon = { HIcon(HIconName.Check, weight = HIconWeight.Bold) },
+        icon = HIconName.Check,
     ) {
         HText("Save")
     }
 }`,
           ko: `import com.dokdo2013.hana.ui.core.HButton
 import com.dokdo2013.hana.ui.core.HText
-import com.dokdo2013.hana.ui.icons.HIcon
 import com.dokdo2013.hana.ui.icons.HIconName
-import com.dokdo2013.hana.ui.icons.HIconWeight
 
 @Composable
 fun SaveBar(onSave: () -> Unit) {
     HButton(
         onClick = onSave,
-        icon = { HIcon(HIconName.Check, weight = HIconWeight.Bold) },
+        icon = HIconName.Check,
     ) {
         HText("저장")
     }

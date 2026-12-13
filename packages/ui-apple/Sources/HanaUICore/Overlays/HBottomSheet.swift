@@ -21,6 +21,7 @@ public enum HBottomSheetDetent: Sendable, Hashable {
 /// Multiplatform bottom sheet using native presentation detents on iOS/iPadOS and clean modal sheet on macOS.
 public struct HBottomSheet<Content: View>: View {
     @Environment(\.hanaTheme) private var theme
+    @Environment(\.hanaStrings) private var strings
 
     @Binding private var isOpen: Bool
     private let title: String?
@@ -53,7 +54,7 @@ public struct HBottomSheet<Content: View>: View {
                                 .hanaText(theme.typography.headline)
                                 .foregroundStyle(theme.color.textPrimary)
                             Spacer()
-                            HIconButton(icon: .close, label: "Close", variant: .plain, size: .sm) {
+                            HIconButton(icon: .close, label: strings.close, variant: .plain, size: .sm) {
                                 isOpen = false
                             }
                         }
@@ -68,6 +69,7 @@ public struct HBottomSheet<Content: View>: View {
                 .presentationDetents(Set(detents.map(\.presentationDetent)))
                 .presentationDragIndicator(showDragIndicator ? .visible : .hidden)
                 .environment(\.hanaTheme, theme)
+                .environment(\.hanaStrings, strings)
             }
     }
 }
@@ -100,19 +102,20 @@ public struct HActionSheetItem: Identifiable, Sendable {
 /// Action list preset rendered inside an HBottomSheet.
 public struct HActionSheet: View {
     @Environment(\.hanaTheme) private var theme
+    @Environment(\.hanaStrings) private var strings
 
     @Binding private var isOpen: Bool
     private let title: String?
     private let message: String?
     private let items: [HActionSheetItem]
-    private let cancelLabel: String
+    private let cancelLabel: String?
 
     public init(
         isOpen: Binding<Bool>,
         title: String? = nil,
         message: String? = nil,
         items: [HActionSheetItem],
-        cancelLabel: String = "Cancel"
+        cancelLabel: String? = nil
     ) {
         self._isOpen = isOpen
         self.title = title
@@ -151,7 +154,7 @@ public struct HActionSheet: View {
                     }
                 }
 
-                HButton(cancelLabel, variant: .secondary, block: true) {
+                HButton(cancelLabel ?? strings.cancel, variant: .secondary, block: true) {
                     isOpen = false
                 }
                 .padding(.horizontal, theme.space.s6)

@@ -65,6 +65,25 @@ const components = files.map((file) => {
   };
 });
 
+// Ensure deterministic, unique order values across all components (tie-break by slug).
+const usedOrders = new Set();
+const byPriority = [...components].sort(
+  (a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER) || a.slug.localeCompare(b.slug),
+);
+let nextFallbackOrder = 1000;
+for (const c of byPriority) {
+  let candidate = c.order;
+  if (candidate === null) {
+    while (usedOrders.has(nextFallbackOrder)) nextFallbackOrder += 1;
+    candidate = nextFallbackOrder;
+  } else {
+    while (usedOrders.has(candidate)) candidate += 1;
+  }
+  c.order = candidate;
+  usedOrders.add(candidate);
+}
+components.sort((a, b) => a.slug.localeCompare(b.slug));
+
 mkdirSync(OUT_DIR, { recursive: true });
 const summary = {};
 for (const c of components) summary[c.module] = (summary[c.module] ?? 0) + 1;

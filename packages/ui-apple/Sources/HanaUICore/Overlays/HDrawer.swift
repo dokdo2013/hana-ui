@@ -10,6 +10,7 @@ public enum HDrawerSide: String, CaseIterable, Sendable, Hashable {
 /// Slide-over drawer panel anchored to the leading or trailing viewport edge.
 public struct HDrawer<Content: View>: View {
     @Environment(\.hanaTheme) private var theme
+    @Environment(\.hanaStrings) private var strings
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Binding private var isOpen: Bool
@@ -18,6 +19,8 @@ public struct HDrawer<Content: View>: View {
     private let width: CGFloat
     private let dismissOnScrimTap: Bool
     private let content: () -> Content
+
+    @AccessibilityFocusState private var isDrawerFocused: Bool
 
     public init(
         isOpen: Binding<Bool>,
@@ -43,6 +46,7 @@ public struct HDrawer<Content: View>: View {
                     .onTapGesture {
                         if dismissOnScrimTap { isOpen = false }
                     }
+                    .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 0) {
                     if let title {
@@ -51,7 +55,7 @@ public struct HDrawer<Content: View>: View {
                                 .hanaText(theme.typography.headline)
                                 .foregroundStyle(theme.color.textPrimary)
                             Spacer()
-                            HIconButton(icon: .close, label: "Close", variant: .plain, size: .sm) {
+                            HIconButton(icon: .close, label: strings.close, variant: .plain, size: .sm) {
                                 isOpen = false
                             }
                         }
@@ -66,9 +70,23 @@ public struct HDrawer<Content: View>: View {
                 .background(theme.color.surfaceOverlay)
                 .hanaShadow(.lg)
                 .transition(.move(edge: side == .leading ? .leading : .trailing))
+                .accessibilityElement(children: .contain)
+                .accessibilityAddTraits(.isModal)
+                .accessibilityFocused($isDrawerFocused)
+                .onAppear { isDrawerFocused = true }
             }
             .zIndex(theme.zIndex.modal)
             .hanaAnimation(theme.motion.easingSheet.animation(duration: theme.motion.base), value: isOpen, reduceMotion: reduceMotion)
+            #if os(macOS)
+            .onExitCommand {
+                if dismissOnScrimTap { isOpen = false }
+            }
+            #endif
+            .onKeyPress(.escape) {
+                guard dismissOnScrimTap else { return .ignored }
+                isOpen = false
+                return .handled
+            }
         }
     }
 }

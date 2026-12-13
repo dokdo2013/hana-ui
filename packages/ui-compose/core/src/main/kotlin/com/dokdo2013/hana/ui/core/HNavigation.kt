@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -31,6 +33,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.dokdo2013.hana.ui.icons.HIcon
@@ -69,7 +74,7 @@ fun HPageHeader(
             } else if (onBack != null) {
                 HIconButton(
                     icon = HIconName.ArrowLeft,
-                    contentDescription = "Back",
+                    contentDescription = LocalHanaStrings.current.back,
                     onClick = onBack,
                     variant = HButtonVariant.Ghost,
                     size = HanaControlSize.Sm,
@@ -136,6 +141,7 @@ fun HTabs(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .selectableGroup()
                 .then(scrollMod)
                 .then(
                     if (variant == HTabsVariant.Pill) {
@@ -157,10 +163,15 @@ fun HTabs(
                     val pillShape = RoundedCornerShape(radius.sm)
                     Row(
                         modifier = itemModifier
+                            .hanaMinTouchTarget()
                             .alpha(if (item.enabled) 1f else 0.45f)
                             .clip(pillShape)
                             .background(if (selected) colors.surface else Color.Transparent)
-                            .hanaClickable(enabled = item.enabled, role = Role.Tab) {
+                            .selectable(
+                                selected = selected,
+                                enabled = item.enabled,
+                                role = Role.Tab,
+                            ) {
                                 onValueChange(item.value)
                             }
                             .padding(horizontal = space.s4, vertical = space.s3),
@@ -189,8 +200,13 @@ fun HTabs(
                 } else {
                     Column(
                         modifier = itemModifier
+                            .hanaMinTouchTarget()
                             .alpha(if (item.enabled) 1f else 0.45f)
-                            .hanaClickable(enabled = item.enabled, role = Role.Tab) {
+                            .selectable(
+                                selected = selected,
+                                enabled = item.enabled,
+                                role = Role.Tab,
+                            ) {
                                 onValueChange(item.value)
                             },
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -263,6 +279,7 @@ fun HTabBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .selectableGroup()
                 .padding(horizontal = space.s3, vertical = space.s3),
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically,
@@ -273,8 +290,13 @@ fun HTabBar(
                 Column(
                     modifier = Modifier
                         .weight(1f)
+                        .hanaMinTouchTarget()
                         .alpha(if (item.enabled) 1f else 0.45f)
-                        .hanaClickable(enabled = item.enabled, role = Role.Tab) {
+                        .selectable(
+                            selected = selected,
+                            enabled = item.enabled,
+                            role = Role.Tab,
+                        ) {
                             onValueChange(item.value)
                         }
                         .padding(vertical = space.s1),
@@ -395,41 +417,57 @@ fun HSidebar(
                         }
                     }
                     if (!isGroupClosed) {
-                        group.items.forEach { item ->
-                            val selected = item.value == value
-                            val itemShape = RoundedCornerShape(radius.sm)
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .alpha(if (item.enabled) 1f else 0.45f)
-                                    .clip(itemShape)
-                                    .background(if (selected) colors.accentSubtle else Color.Transparent)
-                                    .hanaClickable(enabled = item.enabled, role = Role.Tab) {
-                                        onValueChange(item.value)
+                        Column(
+                            modifier = Modifier.selectableGroup(),
+                            verticalArrangement = Arrangement.spacedBy(space.s1),
+                        ) {
+                            group.items.forEach { item ->
+                                val selected = item.value == value
+                                val itemShape = RoundedCornerShape(radius.sm)
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .hanaMinTouchTarget()
+                                        .alpha(if (item.enabled) 1f else 0.45f)
+                                        .clip(itemShape)
+                                        .background(if (selected) colors.accentSubtle else Color.Transparent)
+                                        .semantics {
+                                            if (collapsed) {
+                                                contentDescription = item.label
+                                            }
+                                            this.selected = selected
+                                        }
+                                        .selectable(
+                                            selected = selected,
+                                            enabled = item.enabled,
+                                            role = Role.Tab,
+                                        ) {
+                                            onValueChange(item.value)
+                                        }
+                                        .padding(horizontal = space.s4, vertical = space.s3),
+                                    horizontalArrangement = if (collapsed) Arrangement.Center else Arrangement.spacedBy(space.s3),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    if (item.icon != null) {
+                                        HIcon(
+                                            name = item.icon,
+                                            size = HanaTheme.size.iconMd,
+                                            weight = if (selected) HIconWeight.Fill else HIconWeight.Regular,
+                                            tint = if (selected) colors.accentSubtleText else colors.iconSecondary,
+                                        )
                                     }
-                                    .padding(horizontal = space.s4, vertical = space.s3),
-                                horizontalArrangement = if (collapsed) Arrangement.Center else Arrangement.spacedBy(space.s3),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                if (item.icon != null) {
-                                    HIcon(
-                                        name = item.icon,
-                                        size = HanaTheme.size.iconMd,
-                                        weight = if (selected) HIconWeight.Fill else HIconWeight.Regular,
-                                        tint = if (selected) colors.accentSubtleText else colors.iconSecondary,
-                                    )
-                                }
-                                if (!collapsed) {
-                                    HText(
-                                        text = item.label,
-                                        variant = HTextVariant.Label,
-                                        color = if (selected) colors.accentSubtleText else colors.textPrimary,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                    if (item.badgeCount != null) {
-                                        HBadge(count = item.badgeCount)
+                                    if (!collapsed) {
+                                        HText(
+                                            text = item.label,
+                                            variant = HTextVariant.Label,
+                                            color = if (selected) colors.accentSubtleText else colors.textPrimary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        if (item.badgeCount != null) {
+                                            HBadge(count = item.badgeCount)
+                                        }
                                     }
                                 }
                             }

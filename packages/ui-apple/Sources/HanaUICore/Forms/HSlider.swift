@@ -1,9 +1,97 @@
 import SwiftUI
 import HanaUITokens
 
+public enum HSliderActiveThumb: String, Sendable, Equatable {
+    case lower
+    case upper
+}
+
+/// Pure math helpers for HSlider coordinate mapping, step snapping, and range thumb resolution.
+public enum HSliderMath {
+    public static func span(for bounds: ClosedRange<Double>) -> Double {
+        max(0.0001, bounds.upperBound - bounds.lowerBound)
+    }
+
+    public static func fraction(for value: Double, in bounds: ClosedRange<Double>) -> CGFloat {
+        let s = span(for: bounds)
+        return CGFloat(min(1, max(0, (value - bounds.lowerBound) / s)))
+    }
+
+    public static func value(
+        forFraction f: CGFloat,
+        in bounds: ClosedRange<Double>,
+        step: Double?
+    ) -> Double {
+        let clamped = min(1, max(0, Double(f)))
+        let s = span(for: bounds)
+        var raw = bounds.lowerBound + clamped * s
+        if let step, step > 0 {
+            raw = bounds.lowerBound + ((raw - bounds.lowerBound) / step).rounded() * step
+        }
+        return min(bounds.upperBound, max(bounds.lowerBound, raw))
+    }
+
+    public static func fractionFromLocation(
+        _ locationX: CGFloat,
+        trackWidth: CGFloat,
+        thumbSize: CGFloat
+    ) -> CGFloat {
+        let usableWidth = max(1, trackWidth - thumbSize)
+        return min(1, max(0, (locationX - thumbSize / 2) / usableWidth))
+    }
+
+    public static func nearestThumb(
+        for targetValue: Double,
+        in range: ClosedRange<Double>
+    ) -> HSliderActiveThumb {
+        let distToLow = abs(targetValue - range.lowerBound)
+        let distToHigh = abs(targetValue - range.upperBound)
+        if distToLow == distToHigh {
+            return targetValue > range.upperBound ? .upper : .lower
+        }
+        return distToLow < distToHigh ? .lower : .upper
+    }
+
+    public static func updatedRange(
+        _ current: ClosedRange<Double>,
+        thumb: HSliderActiveThumb,
+        targetValue: Double
+    ) -> ClosedRange<Double> {
+        switch thumb {
+        case .lower:
+            let nextLow = min(current.upperBound, targetValue)
+            return nextLow...current.upperBound
+        case .upper:
+            let nextHigh = max(current.lowerBound, targetValue)
+            return current.lowerBound...nextHigh
+        }
+    }
+
+    public static func adjustedValue(
+        _ current: Double,
+        increment: Bool,
+        in bounds: ClosedRange<Double>,
+        step: Double?
+    ) -> Double {
+        let delta = step ?? max(0.0001, span(for: bounds) / 20)
+        let candidate = current + (increment ? delta : -delta)
+        let f = fraction(for: candidate, in: bounds)
+        return value(forFraction: f, in: bounds, step: step)
+    }
+
+    public static func formatValue(_ value: Double) -> String {
+        if value.rounded() == value {
+            return String(format: "%.0f", value)
+        }
+        return String(format: "%.2f", value)
+    }
+}
+
 /// Hana UI slider supporting both single-value and dual-thumb range selection.
 public struct HSlider: View {
     @Environment(\.hanaTheme) private var theme
+    @Environment(\.hanaStrings) private var strings
+    @Environment(\.isEnabled) private var envEnabled
 
     private enum Mode {
         case single(Binding<Double>)
@@ -16,6 +104,8 @@ public struct HSlider: View {
     private let label: String?
     private let valueLabel: String?
     private let isDisabled: Bool
+
+    @State private var activeThumb: HSliderActiveThumb?
 
     private let thumbSize: CGFloat = 20
     private let trackHeight: CGFloat = 6
@@ -52,21 +142,8 @@ public struct HSlider: View {
         self.isDisabled = disabled
     }
 
-    private var span: Double {
-        max(0.0001, bounds.upperBound - bounds.lowerBound)
-    }
-
-    private func fraction(for value: Double) -> CGFloat {
-        CGFloat(min(1, max(0, (value - bounds.lowerBound) / span)))
-    }
-
-    private func value(forFraction f: CGFloat) -> Double {
-        let clamped = min(1, max(0, Double(f)))
-        var raw = bounds.lowerBound + clamped * span
-        if let step, step > 0 {
-            raw = (raw / step).rounded() * step
-        }
-        return min(bounds.upperBound, max(bounds.lowerBound, raw))
+    private var effectivelyDisabled: Bool {
+        isDisabled || !envEnabled
     }
 
     public var body: some View {
@@ -88,10 +165,13 @@ public struct HSlider: View {
             }
 
             GeometryReader { geo in
-                let usableWidth = max(1, geo.size.width - thumbSize)
+                let trackWidth = geo.size.width
+                let usableWidth = max(1, trackWidth - thumbSize)
+                let trackHeightContainer = max(thumbSize, 28)
+
                 switch mode {
                 case .single(let binding):
-                    let pos = fraction(for: binding.wrappedValue) * usableWidth
+                    let pos = HSliderMath.fraction(for: binding.wrappedValue, in: bounds) * usableWidth
                     ZStack(alignment: .leading) {
                         Capsule()
                             .fill(theme.color.surfaceTertiary)
@@ -100,25 +180,58 @@ public struct HSlider: View {
 
                         Capsule()
                             .fill(theme.color.accent)
-                            .frame(width: pos + thumbSize / 2, height: trackHeight)
+                            .frame(width: max(0, pos), height: trackHeight)
                             .padding(.leading, thumbSize / 2)
 
                         thumbView
                             .offset(x: pos)
-                            .gesture(
-                                DragGesture(minimumDistance: 0)
-                                    .onChanged { drag in
-                                        guard !isDisabled else { return }
-                                        let nextFrac = (drag.location.x - thumbSize / 2) / usableWidth
-                                        binding.wrappedValue = value(forFraction: nextFrac)
-                                    }
-                            )
                     }
-                    .frame(height: thumbSize)
+                    .frame(height: trackHeightContainer)
+                    .contentShape(Rectangle())
+                    .gesture(
+                        DragGesture(minimumDistance: 0, coordinateSpace: .named("hanaSliderTrack"))
+                            .onChanged { drag in
+                                guard !effectivelyDisabled else { return }
+                                let nextFrac = HSliderMath.fractionFromLocation(
+                                    drag.location.x,
+                                    trackWidth: trackWidth,
+                                    thumbSize: thumbSize
+                                )
+                                binding.wrappedValue = HSliderMath.value(
+                                    forFraction: nextFrac,
+                                    in: bounds,
+                                    step: step
+                                )
+                            }
+                    )
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(label ?? "")
+                    .accessibilityValue(valueLabel ?? HSliderMath.formatValue(binding.wrappedValue))
+                    .accessibilityAdjustableAction { direction in
+                        guard !effectivelyDisabled else { return }
+                        switch direction {
+                        case .increment:
+                            binding.wrappedValue = HSliderMath.adjustedValue(
+                                binding.wrappedValue,
+                                increment: true,
+                                in: bounds,
+                                step: step
+                            )
+                        case .decrement:
+                            binding.wrappedValue = HSliderMath.adjustedValue(
+                                binding.wrappedValue,
+                                increment: false,
+                                in: bounds,
+                                step: step
+                            )
+                        @unknown default:
+                            break
+                        }
+                    }
 
                 case .range(let binding):
-                    let lowPos = fraction(for: binding.wrappedValue.lowerBound) * usableWidth
-                    let highPos = fraction(for: binding.wrappedValue.upperBound) * usableWidth
+                    let lowPos = HSliderMath.fraction(for: binding.wrappedValue.lowerBound, in: bounds) * usableWidth
+                    let highPos = HSliderMath.fraction(for: binding.wrappedValue.upperBound, in: bounds) * usableWidth
                     ZStack(alignment: .leading) {
                         Capsule()
                             .fill(theme.color.surfaceTertiary)
@@ -132,33 +245,103 @@ public struct HSlider: View {
 
                         thumbView
                             .offset(x: lowPos)
-                            .gesture(
-                                DragGesture(minimumDistance: 0)
-                                    .onChanged { drag in
-                                        guard !isDisabled else { return }
-                                        let nextFrac = (drag.location.x - thumbSize / 2) / usableWidth
-                                        let nextLow = min(binding.wrappedValue.upperBound, value(forFraction: nextFrac))
-                                        binding.wrappedValue = nextLow...binding.wrappedValue.upperBound
-                                    }
-                            )
+                            .accessibilityElement()
+                            .accessibilityLabel(label.map { "\($0) \(strings.minimum)" } ?? strings.minimum)
+                            .accessibilityValue(HSliderMath.formatValue(binding.wrappedValue.lowerBound))
+                            .accessibilityAdjustableAction { direction in
+                                guard !effectivelyDisabled else { return }
+                                switch direction {
+                                case .increment, .decrement:
+                                    let next = HSliderMath.adjustedValue(
+                                        binding.wrappedValue.lowerBound,
+                                        increment: direction == .increment,
+                                        in: bounds,
+                                        step: step
+                                    )
+                                    binding.wrappedValue = HSliderMath.updatedRange(
+                                        binding.wrappedValue,
+                                        thumb: .lower,
+                                        targetValue: next
+                                    )
+                                @unknown default:
+                                    break
+                                }
+                            }
 
                         thumbView
                             .offset(x: highPos)
-                            .gesture(
-                                DragGesture(minimumDistance: 0)
-                                    .onChanged { drag in
-                                        guard !isDisabled else { return }
-                                        let nextFrac = (drag.location.x - thumbSize / 2) / usableWidth
-                                        let nextHigh = max(binding.wrappedValue.lowerBound, value(forFraction: nextFrac))
-                                        binding.wrappedValue = binding.wrappedValue.lowerBound...nextHigh
-                                    }
-                            )
+                            .accessibilityElement()
+                            .accessibilityLabel(label.map { "\($0) \(strings.maximum)" } ?? strings.maximum)
+                            .accessibilityValue(HSliderMath.formatValue(binding.wrappedValue.upperBound))
+                            .accessibilityAdjustableAction { direction in
+                                guard !effectivelyDisabled else { return }
+                                switch direction {
+                                case .increment, .decrement:
+                                    let next = HSliderMath.adjustedValue(
+                                        binding.wrappedValue.upperBound,
+                                        increment: direction == .increment,
+                                        in: bounds,
+                                        step: step
+                                    )
+                                    binding.wrappedValue = HSliderMath.updatedRange(
+                                        binding.wrappedValue,
+                                        thumb: .upper,
+                                        targetValue: next
+                                    )
+                                @unknown default:
+                                    break
+                                }
+                            }
                     }
-                    .frame(height: thumbSize)
+                    .frame(height: trackHeightContainer)
+                    .contentShape(Rectangle())
+                    .accessibilityElement(children: .contain)
+                    .gesture(
+                        DragGesture(minimumDistance: 0, coordinateSpace: .named("hanaSliderTrack"))
+                            .onChanged { drag in
+                                guard !effectivelyDisabled else { return }
+                                if activeThumb == nil {
+                                    let startFrac = HSliderMath.fractionFromLocation(
+                                        drag.startLocation.x,
+                                        trackWidth: trackWidth,
+                                        thumbSize: thumbSize
+                                    )
+                                    let startValue = HSliderMath.value(
+                                        forFraction: startFrac,
+                                        in: bounds,
+                                        step: step
+                                    )
+                                    activeThumb = HSliderMath.nearestThumb(
+                                        for: startValue,
+                                        in: binding.wrappedValue
+                                    )
+                                }
+                                guard let thumb = activeThumb else { return }
+                                let nextFrac = HSliderMath.fractionFromLocation(
+                                    drag.location.x,
+                                    trackWidth: trackWidth,
+                                    thumbSize: thumbSize
+                                )
+                                let nextValue = HSliderMath.value(
+                                    forFraction: nextFrac,
+                                    in: bounds,
+                                    step: step
+                                )
+                                binding.wrappedValue = HSliderMath.updatedRange(
+                                    binding.wrappedValue,
+                                    thumb: thumb,
+                                    targetValue: nextValue
+                                )
+                            }
+                            .onEnded { _ in
+                                activeThumb = nil
+                            }
+                    )
                 }
             }
+            .coordinateSpace(name: "hanaSliderTrack")
             .frame(height: max(thumbSize, 28))
-            .opacity(isDisabled ? 0.45 : 1)
+            .opacity(effectivelyDisabled ? 0.45 : 1)
         }
     }
 

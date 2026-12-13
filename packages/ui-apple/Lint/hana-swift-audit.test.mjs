@@ -63,18 +63,58 @@ struct CleanView: View {
   assert.equal(messages.length, 0);
 });
 
-test('scanSwiftSource respects inline hana-lint-disable comments', () => {
+test('scanSwiftSource allows native Apple primitives while flagging bypassed system controls', () => {
+  const sample = `
+import SwiftUI
+struct MixedView: View {
+    var body: some View {
+        NavigationSplitView {
+            Picker("Choice", selection: .constant(0)) { Text("A") }
+            DatePicker("Date", selection: .constant(.now))
+            Slider(value: .constant(0.5))
+            ShareLink(item: "https://example.com")
+            PhotosPicker("Photo", selection: .constant(nil))
+            Table([]) { TableColumn("Name") { (_: Int) in Text("x") } }
+        } detail: {
+            TabView {
+                Text("Hi")
+                    .background(.ultraThinMaterial)
+                    .glassEffect()
+            }
+        }
+    }
+}
+`;
+  const { messages } = scanSwiftSource(sample);
+  assert.equal(messages.length, 0);
+});
+
+test('scanSwiftSource does not truncate https:// or // inside string literals', () => {
+  const sample = `
+let link = "https://example.com"
+Text("https://example.com/a//b").foregroundStyle(.blue)
+let ok = "https://hana.dev"
+`;
+  const { messages } = scanSwiftSource(sample);
+  assert.equal(messages.length, 1);
+  assert.equal(messages[0].rule, '@hana-swift/no-system-color');
+  assert.equal(messages[0].line, 3);
+});
+
+test('scanSwiftSource requires explicit rule id on hana-lint-disable', () => {
   const suppressedSample = `
 Text("Custom")
     .foregroundStyle(.red) // hana-lint-disable no-system-color
+    .background(Color(red: 1, green: 0, blue: 0)) // hana-lint-disable no-raw-color, no-system-color
     .padding(12) // hana-lint-disable
 `;
   const { messages, suppressed } = scanSwiftSource(suppressedSample);
-  assert.equal(messages.length, 0);
   assert.equal(suppressed, 2);
+  assert.equal(messages.length, 1);
+  assert.equal(messages[0].rule, '@hana-swift/no-raw-spacing');
 });
 
-test('CLI supports --json, --write, --baseline, and --max contracts', () => {
+test('CLI supports --json, --write, --baseline, --max, error exit, and 0-file failure', () => {
   const dir = mkdtempSync(join(tmpdir(), 'hana-swift-audit-'));
   try {
     mkdirSync(join(dir, 'App'), { recursive: true });
@@ -90,13 +130,14 @@ test('CLI supports --json, --write, --baseline, and --max contracts', () => {
 
     const baselineFile = join(dir, 'baseline.json');
 
-    // --write + --json
+    // --write + --json without --max/--baseline exits 1 when severity=='error' violations exist
     const r1 = spawnSync(process.execPath, [cliPath, 'App', '--json', '--write', baselineFile, '--cwd', dir], {
       encoding: 'utf8',
     });
-    assert.equal(r1.status, 0);
+    assert.equal(r1.status, 1);
     const parsed = JSON.parse(r1.stdout);
     assert.equal(parsed.total, 3);
+    assert.equal(parsed.errors, 2);
     assert.equal(parsed.filesScanned, 1);
     assert.equal(JSON.parse(readFileSync(baselineFile, 'utf8')).total, 3);
 
@@ -118,12 +159,25 @@ test('CLI supports --json, --write, --baseline, and --max contracts', () => {
       encoding: 'utf8',
     });
     assert.equal(r5.status, 1);
+
+    // Warning-only file without --max/--baseline exits 0
+    mkdirSync(join(dir, 'WarnOnly'), { recursive: true });
+    writeFileSync(join(dir, 'WarnOnly/Warn.swift'), `let icon = Image(systemName: "heart")\n`);
+    const rWarn = spawnSync(process.execPath, [cliPath, 'WarnOnly', '--cwd', dir], { encoding: 'utf8' });
+    assert.equal(rWarn.status, 0);
+
+    // 0 Swift files matched fails even with --max 0
+    const rZero = spawnSync(process.execPath, [cliPath, 'DoesNotExist', '--max', '0', '--cwd', dir], {
+      encoding: 'utf8',
+    });
+    assert.equal(rZero.status, 1);
+    assert.match(rZero.stderr, /No Swift files found/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test('audit excludes HanaUI directory by default', () => {
+test('audit excludes HanaUI directory by default and supports --include-internal', () => {
   const dir = mkdtempSync(join(tmpdir(), 'hana-swift-audit-ex-'));
   try {
     mkdirSync(join(dir, 'HanaUI'), { recursive: true });
@@ -134,6 +188,17 @@ test('audit excludes HanaUI directory by default', () => {
     const report = audit({ paths: ['.'], cwd: dir, excludes: [] });
     assert.equal(report.filesScanned, 1);
     assert.equal(report.total, 0);
+
+    const internalReport = audit({ paths: ['.'], cwd: dir, excludes: [], includeInternal: true });
+    assert.equal(internalReport.filesScanned, 2);
+    assert.equal(internalReport.total, 1);
+    assert.equal(internalReport.errors, 1);
+
+    const rCli = spawnSync(process.execPath, [cliPath, '.', '--include-internal', '--json', '--cwd', dir], {
+      encoding: 'utf8',
+    });
+    assert.equal(rCli.status, 1);
+    assert.equal(JSON.parse(rCli.stdout).filesScanned, 2);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
