@@ -64,6 +64,17 @@
 
 여러 컴포넌트를 한 화면으로 조합할 때는 문서 사이트의 화면 패턴(`#/patterns/<패턴>`)을 따른다: Settings, Dashboard, Search & Filter, Form Validation, Loading, Empty & Error, Destructive Actions, AI Conversation, Responsive Navigation. 패턴마다 컴포넌트 순서, 간격 토큰, 버튼 위치, Do/Don't가 있다.
 
+### 표면 위계와 캔버스 배색 (`AppShell` surface · `--color-surface-subtle`)
+
+- **모든 화면을 따뜻한 베이지(`--color-background`)로 일괄 도배하지 않는다.** 제품 성격과 정보 밀도에 따라 크롬(상단 바·사이드바)과 본문 영역의 표면 톤을 유연하게 조합한다.
+- **`AppShell`의 `surface` 프리셋이나 `chromeSurface`/`mainSurface` 조합을 제품 특성에 맞게 고른다:**
+  - `surface="workspace"` (크롬 `--color-background` + 본문 `--color-surface` 화이트): 표, 목록-상세(`SplitView`), 자격증명·보관함, 관리자 도구, 편집기처럼 정보 밀도가 높은 작업 공간에 쓴다. 본문을 선명한 화이트(다크는 elevated surface)로 두고 크롬으로만 따뜻한 톤을 유지한다.
+  - `surface="canvas"` (기본값, 크롬·본문 모두 `--color-background`): 흰 `Card` 블록이 바탕 위에 떠 있는 대시보드나 설정 화면에 쓴다.
+  - `surface="editorial"` (크롬 `--color-surface-subtle` 연한 톤 + 본문 `--color-background` 따뜻한 톤): 읽기·문서·대화처럼 주변 크롬을 연하게 빼고 본문에 따뜻한 종이감을 집중할 때 쓴다.
+  - `surface="clean"` (크롬 `--color-surface-subtle` + 본문 `--color-surface` 화이트): 대비가 가장 정갈한 경량 유틸리티 화면에 쓴다.
+  - 필요하면 `chromeSurface`와 `mainSurface`(`'canvas' | 'subtle' | 'surface'`)를 직접 조합해 영역별 대비를 맞춘다.
+- **목록-상세 분할(`SplitView`)처럼 본문 전체를 채우는 작업 공간은 `AppShell`에 `flush`를 함께 써서 불필요한 바깥 여백을 없앤다.**
+
 ### 페이지 헤더 규칙 (`PageHeader` vs 모바일 `HLargeHeader`)
 
 - **웹(`AppShell.Bar`가 있는 화면 포함)의 `PageHeader`는 본문 헤더다.** 제목(`h1`)과 페이지 액션(`actions`, 예: 새로고침·추가 버튼)은 반드시 같은 가로 행에 둔다.

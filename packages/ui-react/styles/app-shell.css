@@ -1,8 +1,16 @@
 /* 화면 틀 */
 .h-shell {
   --shell-bar-height: 56px; --shell-sidebar-width: 240px;
-  position: relative; display: flex; flex-direction: column; min-height: 100svh; background: var(--color-background); color: var(--color-text-primary);
+  --shell-chrome-bg: var(--color-background);
+  --shell-main-bg: var(--color-background);
+  position: relative; display: flex; flex-direction: column; min-height: 100svh; background: var(--shell-main-bg); color: var(--color-text-primary);
 }
+.h-shell[data-chrome-surface='canvas'] { --shell-chrome-bg: var(--color-background); }
+.h-shell[data-chrome-surface='subtle'] { --shell-chrome-bg: var(--color-surface-subtle); }
+.h-shell[data-chrome-surface='surface'] { --shell-chrome-bg: var(--color-surface); }
+.h-shell[data-main-surface='canvas'] { --shell-main-bg: var(--color-background); }
+.h-shell[data-main-surface='subtle'] { --shell-main-bg: var(--color-surface-subtle); }
+.h-shell[data-main-surface='surface'] { --shell-main-bg: var(--color-surface); }
 .h-shell[data-contained] { min-height: 0; height: 100%; overflow: hidden; }
 
 .h-shell-skip {
@@ -17,11 +25,12 @@
   position: sticky; top: 0; z-index: var(--z-index-nav); flex: none;
   display: flex; align-items: center; gap: var(--space-4); box-sizing: border-box;
   height: calc(var(--shell-bar-height) + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) max(var(--space-6), env(safe-area-inset-right, 0px)) 0 max(var(--space-6), env(safe-area-inset-left, 0px));
-  background: var(--color-background); border-bottom: var(--border-width-thin) solid transparent;
+  background: var(--shell-chrome-bg, var(--color-background)); border-bottom: var(--border-width-thin) solid transparent;
   transition: box-shadow var(--duration-base) var(--easing-standard), background-color var(--duration-base), border-color var(--duration-base);
 }
+.h-shell[data-surface-split] .h-shell-bar { border-bottom-color: var(--color-border); }
 .h-shell-bar[data-scrolled] {
-  background: color-mix(in srgb, var(--color-background) 82%, transparent);
+  background: color-mix(in srgb, var(--shell-chrome-bg, var(--color-background)) 82%, transparent);
   -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px);
   border-bottom-color: var(--color-border); box-shadow: var(--shadow-sm);
 }
@@ -36,6 +45,7 @@
   display: none; flex: none; width: var(--shell-sidebar-width); box-sizing: border-box;
   position: sticky; top: calc(var(--shell-bar-height) + env(safe-area-inset-top, 0px)); align-self: flex-start;
   height: calc(100svh - var(--shell-bar-height) - env(safe-area-inset-top, 0px)); overflow-y: auto;
+  background: var(--shell-chrome-bg, var(--color-background));
   border-right: var(--border-width-thin) solid var(--color-border);
 }
 .h-shell[data-contained] .h-shell-sidebar { position: static; height: auto; align-self: stretch; }
@@ -46,13 +56,16 @@
 @media (min-width: 840px) { .h-shell[data-breakpoint='medium'] .h-shell-sidebar { display: block; } }
 @media (min-width: 1200px) { .h-shell[data-breakpoint='expanded'] .h-shell-sidebar { display: block; } }
 
-.h-shell-main { flex: 1; min-width: 0; outline: none; }
+.h-shell-main { flex: 1; min-width: 0; outline: none; background: var(--shell-main-bg, var(--color-background)); }
 .h-shell[data-contained] .h-shell-main { overflow-y: auto; overscroll-behavior: contain; }
+.h-shell[data-flush] .h-shell-main { display: flex; flex-direction: column; }
 .h-shell-content {
   max-width: var(--shell-max-width); margin: 0 auto; box-sizing: border-box;
   padding: var(--space-6) max(var(--space-6), env(safe-area-inset-right, 0px)) var(--space-9) max(var(--space-6), env(safe-area-inset-left, 0px));
 }
+.h-shell[data-flush] .h-shell-content { max-width: none; width: 100%; flex: 1; min-height: 0; padding: 0; }
 .h-shell-bottom { position: sticky; bottom: 0; z-index: var(--z-index-nav); flex: none; }
 .h-shell:not(:has(.h-shell-bottom)) .h-shell-content { padding-bottom: calc(var(--space-9) + env(safe-area-inset-bottom, 0px)); }
+.h-shell[data-flush]:not(:has(.h-shell-bottom)) .h-shell-content { padding-bottom: 0; }
 
 @media (prefers-reduced-motion: reduce) { .h-shell-bar { transition: none; } }

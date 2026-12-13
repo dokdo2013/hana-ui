@@ -3,6 +3,7 @@
     "$type": "color",
     "background": { "$value": "{gray-dark.1}" },
     "surface": { "$value": "{gray-dark.3}" },
+    "surface-subtle": { "$value": "{gray-dark.2}", "$description": "Subtle dark surface step between background and elevated surface." },
     "surface-secondary": { "$value": "{gray-dark.5}" },
     "surface-tertiary": { "$value": "{gray-dark.6}" },
     "surface-overlay": {
