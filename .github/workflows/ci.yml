@@ -25,6 +25,8 @@ jobs:
         run: pnpm --filter @dokdo2013/hana-ui-eslint test
       - name: llms.txt 확인
         run: test -s apps/docs/dist/llms.txt
+      - name: 3-platform component & docs parity check (84/84)
+        run: node scripts/check-platform-parity.mjs
       # 토큰·아이콘 원본을 고치고 생성물을 커밋하지 않았으면 실패
       - name: generated outputs match sources
         run: |

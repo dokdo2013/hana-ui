@@ -1,10 +1,12 @@
 import * as React from 'react';
-import { CATEGORIES, type ComponentDoc } from './types';
-import { Anatomy, CodeBlock, ComponentPreview, DocPage, Guidelines, H2, H3, InlineCode, KeyboardTable, P, PropsTable, slugify } from '../kit';
+import { CATEGORIES, type ComponentDoc, type NativeModule } from './types';
+import { NATIVE_COMPONENT_DOCS } from './native';
+import { Anatomy, CodeBlock, ComponentPreview, DocPage, Guidelines, H2, H3, InlineCode, KeyboardTable, P, PlatformCode, PropsTable, slugify } from '../kit';
 import { Live } from '../live';
 import { CATEGORY_LABEL, en, S, useL, useT } from '../i18n';
+import { formatToken, usePlatform } from '../platform';
 
-/* 부품 문서는 components/docs/<slug>.ts 한 파일에 하나. 새 부품은 파일만 더하면 목록에 들어간다. */
+/* Component docs: components/docs/<slug>.ts (one file per component). */
 const modules = import.meta.glob<{ default: ComponentDoc }>('./docs/*.ts', { eager: true });
 export const COMPONENTS: ComponentDoc[] = Object.values(modules)
   .map((m) => m.default)
@@ -16,7 +18,25 @@ export const COMPONENTS: ComponentDoc[] = Object.values(modules)
   );
 export { CATEGORIES };
 
-const importName = (d: ComponentDoc) => d.usage.match(/import \{ ([^}]+) \} from '@hana\/ui-react'/)?.[1] ?? d.name.replace(/\s/g, '');
+const importName = (d: ComponentDoc) => d.usage.match(/import \{ ([^}]+) \} from '@dokdo2013\/hana-ui-react'/)?.[1] ?? d.name.replace(/\s/g, '');
+
+const ANDROID_ARTIFACT: Record<NativeModule, { artifact: string; pkg: string }> = {
+  core: { artifact: 'hana-ui-core', pkg: 'com.dokdo2013.hana.ui.core' },
+  chat: { artifact: 'hana-ui-chat', pkg: 'com.dokdo2013.hana.ui.chat' },
+  media: { artifact: 'hana-ui-media', pkg: 'com.dokdo2013.hana.ui.media' },
+  charts: { artifact: 'hana-ui-charts', pkg: 'com.dokdo2013.hana.ui.charts' },
+  icons: { artifact: 'hana-ui-icons', pkg: 'com.dokdo2013.hana.ui.icons' },
+  'brand-icons': { artifact: 'hana-ui-brand-icons', pkg: 'com.dokdo2013.hana.ui.icons.brand' },
+};
+
+const APPLE_PRODUCT: Record<NativeModule, string> = {
+  core: 'HanaUICore',
+  chat: 'HanaUIChat',
+  media: 'HanaUIMedia',
+  charts: 'HanaUICharts',
+  icons: 'HanaUIIcons',
+  'brand-icons': 'HanaUIBrandIcons',
+};
 
 /**
  * Shortcuts a page's own examples use. The site's ⌘K search steps aside on these pages so only the example reacts.
@@ -29,7 +49,7 @@ export function reservedShortcuts(doc: ComponentDoc | undefined): string[] {
   return codes.some((c) => /useCommandPalette\(\s*\)/.test(c)) ? ['Mod+K'] : [];
 }
 
-const SECTION_IDS = new Set(['installation', 'usage', 'examples', 'anatomy', 'guidelines', 'api-reference', 'accessibility', 'keyboard-interactions', 'design-tokens']);
+const SECTION_IDS = new Set(['installation', 'usage', 'examples', 'anatomy', 'guidelines', 'api-reference', 'accessibility', 'platform-notes', 'keyboard-interactions', 'design-tokens']);
 function exampleIds(doc: ComponentDoc) {
   const seen = new Set<string>();
   return doc.examples.map((ex, i) => {
@@ -43,34 +63,102 @@ function exampleIds(doc: ComponentDoc) {
 
 export function ComponentPage({ doc }: { doc: ComponentDoc }) {
   const t = useT();
+  const [platform] = usePlatform();
   const ids = exampleIds(doc);
+  const native = NATIVE_COMPONENT_DOCS[doc.slug];
+  const composeDoc = native?.compose;
+  const swiftDoc = native?.swiftui;
+
+  const mod: NativeModule = composeDoc?.module ?? 'core';
+  const androidInfo = ANDROID_ARTIFACT[mod];
+  const appleProduct = APPLE_PRODUCT[mod];
+
+  const installCompose = `// build.gradle.kts
+dependencies {
+    implementation("com.dokdo2013.hana:${androidInfo.artifact}:0.4.0")
+}
+
+// Kotlin
+import ${androidInfo.pkg}.*`;
+
+  const installSwift = `// Package.swift
+.product(name: "${appleProduct}", package: "hana-ui") // or umbrella "HanaUI"
+
+// Swift (iOS 17+ · iPadOS 17+ · macOS 14+)
+import ${appleProduct}`;
+
+  const activeProps =
+    platform === 'compose' && composeDoc
+      ? composeDoc.props
+      : platform === 'swiftui' && swiftDoc
+        ? swiftDoc.props
+        : doc.props;
+
+  const activeSymbol =
+    platform === 'compose' && composeDoc
+      ? `${composeDoc.symbol} (${androidInfo.pkg})`
+      : platform === 'swiftui' && swiftDoc
+        ? `${swiftDoc.symbol} (${appleProduct})`
+        : importName(doc);
+
+  const activeNotes =
+    platform === 'compose'
+      ? composeDoc?.notes
+      : platform === 'swiftui'
+        ? swiftDoc?.notes
+        : undefined;
+
   return (
     <DocPage eyebrow={`${t(S.components)} / ${t(CATEGORY_LABEL[doc.category] ?? doc.category)}`} title={doc.name} description={t(doc.description)}>
-      {doc.primitive && (
-        <div className="docs-meta">
+      <div className="docs-meta">
+        {doc.primitive && (
           <a href={`https://base-ui.com/react/components/${doc.primitive.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()}`} target="_blank" rel="noreferrer">
             Base UI {doc.primitive}
           </a>
-        </div>
-      )}
-      <ComponentPreview code={doc.preview} align={doc.previewAlign} />
+        )}
+        {composeDoc && <span className="docs-platform-badge">Compose: {composeDoc.symbol}</span>}
+        {swiftDoc && <span className="docs-platform-badge">SwiftUI: {swiftDoc.symbol}</span>}
+      </div>
+
+      <ComponentPreview
+        code={doc.preview}
+        compose={composeDoc?.preview}
+        swiftui={swiftDoc?.preview}
+        align={doc.previewAlign}
+      />
 
       <H2>{S.installation}</H2>
-      <CodeBlock language="bash" code={`pnpm add @dokdo2013/hana-ui @dokdo2013/hana-ui-react`} />
+      <PlatformCode
+        webLang="bash"
+        composeLang="kotlin"
+        swiftuiLang="swift"
+        web="pnpm add @dokdo2013/hana-ui @dokdo2013/hana-ui-react"
+        compose={installCompose}
+        swiftui={installSwift}
+      />
 
       <H2>{S.usage}</H2>
-      <CodeBlock code={doc.usage} />
+      {composeDoc && swiftDoc ? (
+        <PlatformCode web={doc.usage} compose={composeDoc.usage} swiftui={swiftDoc.usage} />
+      ) : (
+        <CodeBlock code={doc.usage} />
+      )}
 
       {doc.examples.length > 0 && (
         <>
           <H2>{S.examples}</H2>
-          {doc.examples.map((ex, i) => (
-            <section key={ids[i]} className="docs-example">
-              <H3 id={ids[i]}>{ex.title}</H3>
-              {ex.description && <P>{t(ex.description)}</P>}
-              <ComponentPreview code={ex.code} align={ex.align} />
-            </section>
-          ))}
+          {doc.examples.map((ex, i) => {
+            const titleKey = en(ex.title);
+            const cEx = composeDoc?.examples?.[titleKey] ?? composeDoc?.examples?.[String(i)];
+            const sEx = swiftDoc?.examples?.[titleKey] ?? swiftDoc?.examples?.[String(i)];
+            return (
+              <section key={ids[i]} className="docs-example">
+                <H3 id={ids[i]}>{ex.title}</H3>
+                {ex.description && <P>{t(ex.description)}</P>}
+                <ComponentPreview code={ex.code} compose={cEx} swiftui={sEx} align={ex.align} />
+              </section>
+            );
+          })}
         </>
       )}
 
@@ -90,9 +178,20 @@ export function ComponentPage({ doc }: { doc: ComponentDoc }) {
 
       <H2>{S.apiReference}</H2>
       <P>
-        <InlineCode>{importName(doc)}</InlineCode>
+        <InlineCode>{activeSymbol}</InlineCode>
       </P>
-      <PropsTable rows={doc.props} />
+      <PropsTable rows={activeProps} headLabel={platform === 'web' ? S.prop : S.parameter} />
+
+      {activeNotes && activeNotes.length > 0 && (
+        <>
+          <H2>{S.platformNotes}</H2>
+          <ul className="docs-list">
+            {activeNotes.map((n, i) => (
+              <li key={i}>{t(n)}</li>
+            ))}
+          </ul>
+        </>
+      )}
 
       {(doc.keyboard || doc.accessibility) && (
         <>
@@ -119,7 +218,7 @@ export function ComponentPage({ doc }: { doc: ComponentDoc }) {
           <div className="docs-token-chips">
             {doc.tokens.map((tk) => (
               <code key={tk} className="docs-inline-code">
-                {tk}
+                {formatToken(tk, platform)}
               </code>
             ))}
           </div>
@@ -136,8 +235,8 @@ export function ComponentsIndex() {
     <DocPage
       title={t(S.components)}
       description={L(
-        `${COMPONENTS.length} components built on Base UI. Every component uses semantic tokens only, so the Light and Dark themes and any values you change in Themes apply everywhere.`,
-        `Base UI 위에 만든 컴포넌트 ${COMPONENTS.length}개입니다. 모든 컴포넌트는 시맨틱 토큰만 쓰므로 라이트·다크 테마와 Themes에서 바꾼 값이 그대로 적용됩니다.`,
+        `${COMPONENTS.length} components available across Web (React), Android (Jetpack Compose), and Apple (iOS & macOS SwiftUI). Every component uses semantic tokens only, so Light/Dark themes and custom accents apply uniformly.`,
+        `Web(React), Android(Jetpack Compose), Apple(iOS·macOS SwiftUI) 세 플랫폼을 모두 지원하는 컴포넌트 ${COMPONENTS.length}개입니다. 모든 컴포넌트는 시맨틱 토큰만 쓰므로 라이트·다크 테마와 커스텀 액센트가 동일하게 적용됩니다.`,
       )}
     >
       {CATEGORIES.map((cat) => (
