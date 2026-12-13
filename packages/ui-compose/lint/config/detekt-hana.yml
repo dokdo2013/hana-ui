@@ -1,0 +1,24 @@
+# Hana UI Detekt ruleset for consumer Android apps.
+# Include alongside your app's detekt configuration with `detektMain` (type resolution enabled).
+
+style:
+  ForbiddenImport:
+    active: true
+    excludes: ['**/hana-ui-compose/**', '**/com/dokdo2013/hana/ui/**']
+    imports:
+      - value: 'androidx.compose.material3.*'
+        reason: 'Use Hana UI Compose components (HButton, HText, HTextField, HDialog, etc.).'
+      - value: 'androidx.compose.material.*'
+        reason: 'Use Hana UI Compose components instead of legacy Material.'
+      - value: 'androidx.compose.material.icons.*'
+        reason: 'Use HIcon(HIconName.*) instead of Material icons.'
+  ForbiddenMethodCall:
+    active: true
+    excludes: ['**/hana-ui-compose/**', '**/com/dokdo2013/hana/ui/**']
+    methods:
+      - value: 'androidx.compose.ui.graphics.Color(kotlin.Long)'
+        reason: 'Use HanaTheme.color.* semantic tokens.'
+      - value: 'androidx.compose.ui.graphics.Color(kotlin.Int, kotlin.Int, kotlin.Int, kotlin.Int)'
+        reason: 'Use HanaTheme.color.* semantic tokens.'
+      - value: 'androidx.compose.ui.graphics.Color(kotlin.Float, kotlin.Float, kotlin.Float, kotlin.Float, androidx.compose.ui.graphics.colorspace.ColorSpace)'
+        reason: 'Use HanaTheme.color.* semantic tokens.'

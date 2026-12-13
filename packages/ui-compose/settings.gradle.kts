@@ -18,3 +18,8 @@ rootProject.name = "hana-ui-compose"
 include(":tokens")
 include(":icons")
 include(":brand-icons")
+include(":core")
+include(":chat")
+include(":media")
+include(":charts")
+include(":lint")
