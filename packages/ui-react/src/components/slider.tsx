@@ -29,6 +29,10 @@ export type SliderProps = {
   formatValue?: (value: number) => string;
   /** media: 영상 위 얇은 막대(볼륨·탐색) */
   variant?: 'default' | 'media';
+  /** 밀도. sm은 팝오버·데스크톱 도구줄용(16px 핸들), md는 기본 터치 크기(24px 핸들) */
+  size?: 'sm' | 'md';
+  /** accent: 직접 설정한 활성 값, neutral: 자동·기본값을 따르는 중립 상태 */
+  tone?: 'accent' | 'neutral';
   /** media 꼴 버퍼 구간 끝 값 */
   buffer?: number;
   disabled?: boolean;
@@ -56,6 +60,8 @@ export function Slider({
   showValue,
   formatValue,
   variant = 'default',
+  size = 'md',
+  tone = 'accent',
   buffer,
   disabled,
   name,
@@ -96,7 +102,17 @@ export function Slider({
   };
 
   return (
-    <div ref={ref} className={cx('h-slider', className)} style={style} data-variant={variant} data-unknown={unknown || undefined} data-disabled={disabled || undefined} data-marks={labeled || undefined}>
+    <div
+      ref={ref}
+      className={cx('h-slider', className)}
+      style={style}
+      data-variant={variant}
+      data-size={size}
+      data-tone={tone}
+      data-unknown={unknown || undefined}
+      data-disabled={disabled || undefined}
+      data-marks={labeled || undefined}
+    >
       {(label != null || showValue) && (
         <div className="h-slider-head">
           <span id={`${id}-l`} className="h-slider-label">
@@ -148,7 +164,7 @@ export function Slider({
                 tabIndex={-1}
                 className="h-slider-mark"
                 style={{ left: at(m.value) }}
-                data-edge={pct(m.value) <= 0 ? 'start' : pct(m.value) >= 100 ? 'end' : undefined}
+                data-edge={hi > lo ? (pct(m.value) <= 0 ? 'start' : pct(m.value) >= 100 ? 'end' : undefined) : undefined}
                 data-active={(!unknown && !Array.isArray(cur) && toInner(cur as number) === toInner(m.value)) || undefined}
                 disabled={disabled}
                 onClick={() => pick(m.value)}
