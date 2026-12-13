@@ -16,10 +16,13 @@ const doc: ComponentDoc = {
   examples: [
     {
       title: 'Marks',
-      description: '레이블이 있는 눈금은 눌러서 그 값으로 바로 옮깁니다.',
-      code: `<div style={{ width: '100%', maxWidth: 360 }}>
+      description: '레이블이 있는 눈금은 눌러서 그 값으로 바로 옮깁니다. 팝오버나 도구줄에서는 size="sm"과 tone="neutral"(자동 추종 상태)을 조합할 수 있습니다.',
+      code: `<div style={{ width: '100%', maxWidth: 320, display: 'flex', flexDirection: 'column', gap: 16 }}>
   <Slider label="생각 강도" min={0} max={4} step={1} defaultValue={2} marks={[
     { value: 0, label: '끔' }, { value: 1, label: '낮음' }, { value: 2, label: '보통' }, { value: 3, label: '높음' }, { value: 4, label: '최대' },
+  ]} />
+  <Slider size="sm" tone="neutral" aria-label="Effort" min={0} max={3} step={1} defaultValue={2} marks={[
+    { value: 0, label: 'low' }, { value: 1, label: 'medium' }, { value: 2, label: 'high' }, { value: 3, label: 'xhigh' },
   ]} />
 </div>`,
     },
@@ -105,6 +108,8 @@ const doc: ComponentDoc = {
     ['showValue', 'boolean', 'false', '레이블 줄 오른쪽 값'],
     ['formatValue', '(value: number) => string', '', '값 텍스트, aria-valuetext'],
     ['variant', "'default' | 'media'", "'default'", ''],
+    ['size', "'sm' | 'md'", "'md'", 'sm은 팝오버·도구줄용 조밀 크기(16px 핸들), md는 기본(24px)'],
+    ['tone', "'accent' | 'neutral'", "'accent'", 'neutral은 자동·기본값 추종 상태'],
     ['buffer', 'number', '', 'media 변형의 버퍼 끝 값'],
     ['disabled / name', '', '', ''],
   ],
