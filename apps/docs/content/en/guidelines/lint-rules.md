@@ -1,4 +1,4 @@
-<!-- translated-from: packages/ui/guidelines/lint-rules.md sha1:56055174e8da -->
+<!-- translated-from: packages/ui/guidelines/lint-rules.md sha1:b12191ab8432 -->
 # Lint rules
 
 `@dokdo2013/hana-ui-eslint` is an ESLint 9+ flat config plugin that keeps an app on Hana UI components and semantic tokens only. It includes six rules, two config presets (`recommended` and `strict`), and the `hana-ui-audit` CLI that counts violations.
@@ -122,13 +122,13 @@ A file-wide `/* eslint-disable */` (no rule name) turns off every report below i
 ## hana-ui-audit
 
 ```bash
-pnpm hana-ui-audit src              # violation count and replacement components per file
+pnpm hana-ui-audit src              # violation count and replacements per file
 pnpm hana-ui-audit src --json       # JSON for CI
 pnpm hana-ui-audit src --max 300    # exit 1 if over budget
-pnpm hana-ui-audit src --baseline .hana-ui-audit.json   # exit 1 if it grows
+pnpm hana-ui-audit src --baseline .hana-ui-audit.json   # exit 1 if violations grow
 ```
 
-JSON shape:
+JSON format:
 
 ```json
 {
@@ -153,32 +153,45 @@ JSON shape:
 
 ## Native Lint Rules (Android & Apple)
 
-The same guardrails as `@dokdo2013/hana-ui-eslint` apply to Android and Apple apps.
+The same principles as Web `@dokdo2013/hana-ui-eslint` are enforced on Android and Apple apps. Following the 4-Tier Platform Diversity Philosophy, **structural native OS primitives are opened via an allowlist**, while raw controls that bypass the brand design and hardcoded colors, spacing, and fonts are blocked.
 
 ### Android (`hana-ui-lint` & `detekt-hana.yml`)
 
 | Rule ID | Severity | Blocks | Replacement |
 | --- | --- | --- | --- |
-| `HanaHardcodedColor` | error | Direct `Color(0x...)`, `Color(r, g, b)` | `HanaTheme.color.*` |
-| `HanaHardcodedSpacing` | error | Numeric `padding(16.dp)`, `spacedBy(8.dp)` | `HanaTheme.space.*` |
+| `HanaHardcodedColor` | error | Direct `Color(0x...)`, `Color(r, g, b)` construction | `HanaTheme.color.*` |
+| `HanaHardcodedSpacing` | error | Numeric literals like `padding(16.dp)`, `spacedBy(8.dp)` | `HanaTheme.space.*` |
 | `HanaHardcodedFontSize` | error | Direct `fontSize = 14.sp` | `HanaTheme.typography.*`, `HText` |
-| `HanaRawMaterial` | error | Direct `androidx.compose.material3.*`, `material.icons.*` | `com.dokdo2013.hana.ui.*` |
+| `HanaRawMaterial` | error | `androidx.compose.material3.*` wildcards, brand-bypassing imports (`Button`, `TextField`, `Card`, etc.), `material.icons.*` | `com.dokdo2013.hana.ui.*` |
+
+Structural Material3 primitives allowed by `HanaRawMaterialDetector` and `packages/ui-compose/lint/config/detekt-hana.yml`:
+
+- **Structure, Sheets, App Bars**: `Scaffold`, `ModalBottomSheet` (`SheetState`, `SheetValue`, `rememberModalBottomSheetState`), `TopAppBar`, `LargeTopAppBar`, `MediumTopAppBar`, `TopAppBarDefaults`, `TopAppBarScrollBehavior`, `NavigationSuiteScaffold`, `ModalNavigationDrawer`, `DismissibleNavigationDrawer`, `PermanentNavigationDrawer`, `DrawerState`, `DrawerValue`, `rememberDrawerState`
+- **Gestures, Pickers, Sliders**: `SwipeToDismissBox` (`SwipeToDismissBoxValue`, `rememberSwipeToDismissBoxState`), `DatePicker`, `DatePickerDialog`, `DatePickerState`, `rememberDatePickerState`, `TimePicker`, `TimePickerState`, `rememberTimePickerState`, `Slider`, `RangeSlider`
+- **Subpackages, Window Size**: `androidx.compose.material3.pulltorefresh.*`, `androidx.compose.material3.adaptive.*`, `androidx.compose.material3.windowsizeclass.*`, `WindowWidthSizeClass`, `ExperimentalMaterial3Api`
 
 ### Apple (`.swiftlint.yml` & `hana-swift-audit`)
 
 | Rule ID | Severity | Blocks | Replacement |
 | --- | --- | --- | --- |
-| `hana_no_raw_color` | error | `Color(red:/hue:/hex:)`, `UIColor(...)`, `#colorLiteral` | `theme.color.*` |
-| `hana_no_system_color` | error | Direct system colors (`.foregroundStyle(.red)`) | `theme.color.*` |
-| `hana_no_raw_font` | warning | Direct `.font(.system(size: ...))` | `HText`, `.hanaText(...)` |
-| `hana_no_raw_spacing` | warning | Numeric `.padding(16)`, `spacing: 12` | `HanaTheme.space.*` |
-| `hana_no_system_controls` | error | `Toggle(`, `Picker(`, `Slider(`, `Stepper(`, `ProgressView(`, `TextEditor(` | `HSwitch`, `HSelect`, `HSlider`, `HNumberField`, `HProgress`, `HTextarea` |
+| `@hana-swift/no-raw-color` (`hana_no_raw_color`) | error | `Color(red:/hue:/hex:/hanaRGB:)`, `UIColor(...)`, `NSColor(...)`, `#colorLiteral` | `theme.color.*` |
+| `@hana-swift/no-system-color` (`hana_no_system_color`) | error | Direct system colors such as `.foregroundStyle(.red)` | `theme.color.*` |
+| `@hana-swift/no-raw-font` (`hana_no_raw_font`) | warning | Direct `.font(.system(size: ...))` | `HText`, `.hanaText(theme.typography.*)` |
+| `@hana-swift/no-raw-spacing` (`hana_no_raw_spacing`) | warning | Numeric literals like `.padding(16)`, `spacing: 12` | `theme.space.*` |
+| `@hana-swift/no-system-controls` (`hana_no_system_controls`) | warning | `Toggle(`, `Stepper(`, `ProgressView(`, `TextEditor(` | `HSwitch`, `HNumberField`, `HProgress`, `HSpinner`, `HTextarea` |
+| `@hana-swift/prefer-hana-icon` (`hana_prefer_hana_icon`) | warning | `Image(systemName:)` | `HIcon(.name)` |
+
+Native Apple primitives allowed by `hana-swift-audit.mjs` and `packages/ui-apple/Lint/.swiftlint.yml`:
+
+- **Structure, Navigation**: `NavigationSplitView`, `TabView`, `Table`
+- **System Pickers, Sharing**: `Picker`, `DatePicker`, `Slider`, `ShareLink`, `PhotosPicker`
+- **Materials, Liquid Glass**: `.glassEffect(...)` (iOS/macOS 26+), `.ultraThinMaterial` (earlier OS and `.material` fallback)
 
 ```bash
 node packages/ui-apple/Lint/hana-swift-audit.mjs Sources --baseline .hana-swift-audit.json
 ```
 
-## Related docs
+## Related Docs
 
 - [Adopting in your app](./adoption.md)
 - [Multi-platform](./multi-platform.md)

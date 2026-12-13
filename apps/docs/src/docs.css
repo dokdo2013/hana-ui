@@ -330,3 +330,30 @@ button.docs-brand-tile:focus-visible { outline: 2px solid currentColor; outline-
 .docs-icon-cell[data-copied], .docs-brand-tile[data-copied] { border-color: var(--color-accent); background: var(--color-accent-subtle); }
 .docs-platform-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: var(--radius-full); background: var(--color-surface-secondary); color: var(--color-text-secondary); font-size: var(--text-caption-size); font-weight: var(--font-weight-medium); font-family: var(--font-mono); }
 .docs-meta { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+
+/* ── Wave 4: 4-tier badges, support pills, equivalents, and honest preview notice ── */
+.docs-tier-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: var(--radius-full); font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); background: var(--color-accent-subtle); color: var(--color-accent-subtle-text); }
+.docs-tier-badge[data-tier='mobile'] { background: var(--color-info-subtle); color: var(--color-info-text); }
+.docs-tier-badge[data-tier='web-desktop'] { background: var(--color-warning-subtle); color: var(--color-warning-text); }
+.docs-tier-badge[data-tier='macos'] { background: var(--color-surface-secondary); color: var(--color-text-primary); border: var(--border-width-thin) solid var(--color-border-strong); }
+
+.docs-support-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: var(--radius-full); font-size: var(--text-caption-size); border: var(--border-width-thin) solid var(--color-border); background: var(--color-surface); color: var(--color-text-secondary); }
+.docs-support-pill b { font-weight: var(--font-weight-semibold); }
+.docs-support-pill[data-support='native'] b { color: var(--color-success-text); }
+.docs-support-pill[data-support='adapted'] b { color: var(--color-warning-text); }
+.docs-support-pill[data-support='not-applicable'] { opacity: 0.65; }
+.docs-support-pill[data-support='not-applicable'] b { color: var(--color-text-tertiary); font-weight: var(--font-weight-medium); }
+
+.docs-equivalents { display: flex; flex-direction: column; gap: var(--space-3); }
+.docs-equivalents-title { font-size: var(--text-callout-size); font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
+.docs-equivalents-links { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.docs-equivalent-link { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: var(--radius-full); background: var(--color-surface); border: var(--border-width-thin) solid var(--color-border); font-size: var(--text-caption-size); font-weight: var(--font-weight-medium); text-decoration: none; color: var(--color-text-primary); }
+.docs-equivalent-link:hover { border-color: var(--color-accent); color: var(--color-accent-text); }
+.docs-equivalents-note { margin: 0; font-size: var(--text-callout-size); color: var(--color-text-secondary); line-height: 1.55; }
+
+.docs-preview-stage[data-native-banner] { flex-direction: column; gap: var(--space-5); }
+.docs-preview-native-note { font-size: var(--text-caption-size); color: var(--color-text-tertiary); background: var(--color-surface-secondary); padding: 4px 10px; border-radius: var(--radius-full); text-align: center; }
+
+.docs-native-card-preview { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; }
+.docs-native-card-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+.docs-native-card-symbol { font-family: var(--font-mono); font-size: var(--text-callout-size); font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }

@@ -152,7 +152,7 @@ JSON 형식:
 
 ## 네이티브 린트 규칙 (Android · Apple)
 
-웹 `@dokdo2013/hana-ui-eslint`과 동일한 원칙을 Android와 Apple 앱에도 강제합니다.
+웹 `@dokdo2013/hana-ui-eslint`과 동일한 원칙을 Android와 Apple 앱에도 강제합니다. 단, 4-Tier 플랫폼 다양성 원칙에 따라 **OS 구조적 네이티브 프리미티브는 허용 목록(Allowlist)으로 열어 두고**, 브랜드 디자인을 우회하는 원시 컨트롤과 하드코딩된 색상·간격·폰트만 차단합니다.
 
 ### Android (`hana-ui-lint` · `detekt-hana.yml`)
 
@@ -161,17 +161,30 @@ JSON 형식:
 | `HanaHardcodedColor` | error | `Color(0x...)`, `Color(r, g, b)` 직접 생성 | `HanaTheme.color.*` |
 | `HanaHardcodedSpacing` | error | `padding(16.dp)`, `spacedBy(8.dp)` 숫자 리터럴 | `HanaTheme.space.*` |
 | `HanaHardcodedFontSize` | error | `fontSize = 14.sp` 직접 지정 | `HanaTheme.typography.*`, `HText` |
-| `HanaRawMaterial` | error | `androidx.compose.material3.*`, `material.icons.*` import | `com.dokdo2013.hana.ui.*` |
+| `HanaRawMaterial` | error | `androidx.compose.material3.*` 와일드카드, `Button`/`TextField`/`Card` 등 브랜드 우회 import, `material.icons.*` | `com.dokdo2013.hana.ui.*` |
+
+`HanaRawMaterialDetector`와 `packages/ui-compose/lint/config/detekt-hana.yml`이 허용하는 구조적 Material3 프리미티브:
+
+- **구조 · 시트 · 앱 바**: `Scaffold`, `ModalBottomSheet` (`SheetState`, `SheetValue`, `rememberModalBottomSheetState`), `TopAppBar`, `LargeTopAppBar`, `MediumTopAppBar`, `TopAppBarDefaults`, `TopAppBarScrollBehavior`, `NavigationSuiteScaffold`, `ModalNavigationDrawer`, `DismissibleNavigationDrawer`, `PermanentNavigationDrawer`, `DrawerState`, `DrawerValue`, `rememberDrawerState`
+- **제스처 · 피커 · 슬라이더**: `SwipeToDismissBox` (`SwipeToDismissBoxValue`, `rememberSwipeToDismissBoxState`), `DatePicker`, `DatePickerDialog`, `DatePickerState`, `rememberDatePickerState`, `TimePicker`, `TimePickerState`, `rememberTimePickerState`, `Slider`, `RangeSlider`
+- **서브패키지 · 창 크기**: `androidx.compose.material3.pulltorefresh.*`, `androidx.compose.material3.adaptive.*`, `androidx.compose.material3.windowsizeclass.*`, `WindowWidthSizeClass`, `ExperimentalMaterial3Api`
 
 ### Apple (`.swiftlint.yml` · `hana-swift-audit`)
 
 | 규칙 ID | 심각도 | 막는 것 | 대체 |
 | --- | --- | --- | --- |
-| `hana_no_raw_color` | error | `Color(red:/hue:/hex:)`, `UIColor(...)`, `#colorLiteral` | `theme.color.*` |
-| `hana_no_system_color` | error | `.foregroundStyle(.red)` 등 시스템 기본 색 직접 사용 | `theme.color.*` |
-| `hana_no_raw_font` | warning | `.font(.system(size: ...))` 직접 지정 | `HText`, `.hanaText(...)` |
-| `hana_no_raw_spacing` | warning | `.padding(16)`, `spacing: 12` 숫자 리터럴 | `HanaTheme.space.*` |
-| `hana_no_system_controls` | error | `Toggle(`, `Picker(`, `Slider(`, `Stepper(`, `ProgressView(`, `TextEditor(` | `HSwitch`, `HSelect`, `HSlider`, `HNumberField`, `HProgress`, `HTextarea` |
+| `@hana-swift/no-raw-color` (`hana_no_raw_color`) | error | `Color(red:/hue:/hex:/hanaRGB:)`, `UIColor(...)`, `NSColor(...)`, `#colorLiteral` | `theme.color.*` |
+| `@hana-swift/no-system-color` (`hana_no_system_color`) | error | `.foregroundStyle(.red)` 등 시스템 기본 색 직접 사용 | `theme.color.*` |
+| `@hana-swift/no-raw-font` (`hana_no_raw_font`) | warning | `.font(.system(size: ...))` 직접 지정 | `HText`, `.hanaText(theme.typography.*)` |
+| `@hana-swift/no-raw-spacing` (`hana_no_raw_spacing`) | warning | `.padding(16)`, `spacing: 12` 숫자 리터럴 | `theme.space.*` |
+| `@hana-swift/no-system-controls` (`hana_no_system_controls`) | warning | `Toggle(`, `Stepper(`, `ProgressView(`, `TextEditor(` | `HSwitch`, `HNumberField`, `HProgress`, `HSpinner`, `HTextarea` |
+| `@hana-swift/prefer-hana-icon` (`hana_prefer_hana_icon`) | warning | `Image(systemName:)` | `HIcon(.name)` |
+
+`hana-swift-audit.mjs`와 `packages/ui-apple/Lint/.swiftlint.yml`이 허용하는 네이티브 Apple 프리미티브:
+
+- **구조 · 내비게이션**: `NavigationSplitView`, `TabView`, `Table`
+- **시스템 피커 · 공유**: `Picker`, `DatePicker`, `Slider`, `ShareLink`, `PhotosPicker`
+- **재질 · Liquid Glass**: `.glassEffect(...)` (iOS/macOS 26+), `.ultraThinMaterial` (이전 OS 및 `.material` 폴백)
 
 ```bash
 node packages/ui-apple/Lint/hana-swift-audit.mjs Sources --baseline .hana-swift-audit.json

@@ -1,6 +1,6 @@
 {
   "name": "@dokdo2013/hana-ui-eslint",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "license": "MIT",
   "type": "module",
   "description": "Hana UI 적용 가드: 앱이 @dokdo2013/hana-ui-react 컴포넌트와 시맨틱 토큰만 쓰게 막는 ESLint 9 flat config 규칙과 위반 수를 세는 hana-ui-audit CLI.",

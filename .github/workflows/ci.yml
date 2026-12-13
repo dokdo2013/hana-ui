@@ -25,7 +25,7 @@ jobs:
         run: pnpm --filter @dokdo2013/hana-ui-eslint test
       - name: llms.txt 확인
         run: test -s apps/docs/dist/llms.txt
-      - name: 3-platform component & docs parity check (84/84)
+      - name: 4-tier platform parity check
         run: node scripts/check-platform-parity.mjs
       - name: Verify native doc snippets & zero em dashes
         run: node scripts/verify-doc-snippets.mjs
@@ -74,6 +74,29 @@ jobs:
       - name: Build, lint & test Android Compose modules
         working-directory: packages/ui-compose
         run: ./gradlew testDebugUnitTest :lint:test :core:lintDebug assembleDebug
+      - name: Verify MavenLocal artifacts & Chat decoupling
+        working-directory: packages/ui-compose
+        run: |
+          ./gradlew -PhanaVersion=0.4.0 publishToMavenLocal
+          m2_base="$HOME/.m2/repository/com/dokdo2013/hana"
+          for art in hana-ui-tokens hana-ui-icons hana-ui-brand-icons hana-ui-core hana-ui-chat hana-ui-media hana-ui-charts; do
+            dir="$m2_base/$art/0.4.0"
+            test -s "$dir/${art}-0.4.0.aar"
+            test -s "$dir/${art}-0.4.0.pom"
+          done
+          for decoupled_art in hana-ui-chat hana-ui-core hana-ui-tokens hana-ui-icons; do
+            pom="$m2_base/$decoupled_art/0.4.0/${decoupled_art}-0.4.0.pom"
+            if grep -q "hana-ui-brand-icons" "$pom"; then
+              echo "ERROR: ${decoupled_art}-0.4.0.pom must not depend on hana-ui-brand-icons"
+              cat "$pom"
+              exit 1
+            fi
+          done
+          brand_aar="$m2_base/hana-ui-brand-icons/0.4.0/hana-ui-brand-icons-0.4.0.aar"
+          if ! unzip -l "$brand_aar" | grep -q "META-INF/HANA_BRAND_ICONS_NOTICE.md"; then
+            unzip -p "$brand_aar" classes.jar > /tmp/hana-brand-classes.jar
+            unzip -l /tmp/hana-brand-classes.jar | grep -q "META-INF/HANA_BRAND_ICONS_NOTICE.md"
+          fi
 
   apple:
     runs-on: macos-15
@@ -110,6 +133,159 @@ jobs:
           fi
       - name: Test SwiftPM on macOS
         run: swift test
+      - name: External SwiftPM consumer build (isolated ChatOnlyConsumer + FullConsumer)
+        run: |
+          rm -rf /tmp/hana-chat-only-consumer /tmp/hana-full-consumer
+          mkdir -p /tmp/hana-chat-only-consumer/Sources/ChatOnlyConsumer
+          mkdir -p /tmp/hana-full-consumer/Sources/FullConsumer
+          PKG_ID=$(basename "$GITHUB_WORKSPACE")
+
+          cat <<EOF > /tmp/hana-chat-only-consumer/Package.swift
+          // swift-tools-version: 6.0
+          import PackageDescription
+
+          let package = Package(
+              name: "HanaChatOnlyConsumer",
+              platforms: [
+                  .iOS(.v17),
+                  .macOS(.v14),
+              ],
+              dependencies: [
+                  .package(path: "$GITHUB_WORKSPACE"),
+              ],
+              targets: [
+                  .target(
+                      name: "ChatOnlyConsumer",
+                      dependencies: [
+                          .product(name: "HanaUIChat", package: "$PKG_ID"),
+                          .product(name: "HanaUITokens", package: "$PKG_ID"),
+                      ]
+                  ),
+              ]
+          )
+          EOF
+          cat <<'EOF' > /tmp/hana-chat-only-consumer/Sources/ChatOnlyConsumer/ChatOnlyConsumer.swift
+          import SwiftUI
+          import HanaUITokens
+          import HanaUIChat
+
+          public struct ChatOnlyConsumerView: View {
+              @State private var selectedModel = "claude-4"
+              private let models = [
+                  HModelOption(id: "claude-4", name: "Claude 4", provider: "Anthropic"),
+                  HModelOption(id: "gpt-5", name: "GPT-5", provider: "OpenAI"),
+              ]
+
+              public init() {}
+
+              public var body: some View {
+                  VStack(alignment: .leading) {
+                      HModelSelector(models: models, selectedModelId: $selectedModel)
+                      HMarkdown("# Hello\n\nDecoupled **Chat** consumer.")
+                  }
+                  .hanaTheme(appearance: .light)
+              }
+          }
+          EOF
+          (
+            cd /tmp/hana-chat-only-consumer
+            if swift package show-dependencies | grep -q "HanaUIBrandIcons"; then
+              echo "ERROR: ChatOnlyConsumer dependency graph must not reference HanaUIBrandIcons"
+              swift package show-dependencies
+              exit 1
+            fi
+            swift build
+            if find .build -path '*HanaUIBrandIcons.build/*.o' | grep -q .; then
+              echo "ERROR: HanaUIBrandIcons object files must not be compiled for ChatOnlyConsumer"
+              find .build -path '*HanaUIBrandIcons.build/*.o'
+              exit 1
+            fi
+            if find .build -name 'HanaUIBrandIcons.swiftmodule' -o -name '*HanaUIBrandIcons.bundle' | grep -q .; then
+              echo "ERROR: HanaUIBrandIcons module/bundle must not be built for ChatOnlyConsumer"
+              find .build -name 'HanaUIBrandIcons.swiftmodule' -o -name '*HanaUIBrandIcons.bundle'
+              exit 1
+            fi
+          )
+
+          cat <<EOF > /tmp/hana-full-consumer/Package.swift
+          // swift-tools-version: 6.0
+          import PackageDescription
+
+          let package = Package(
+              name: "HanaFullConsumer",
+              platforms: [
+                  .iOS(.v17),
+                  .macOS(.v14),
+              ],
+              dependencies: [
+                  .package(path: "$GITHUB_WORKSPACE"),
+              ],
+              targets: [
+                  .target(
+                      name: "FullConsumer",
+                      dependencies: [
+                          .product(name: "HanaUI", package: "$PKG_ID"),
+                      ]
+                  ),
+              ]
+          )
+          EOF
+          cat <<'EOF' > /tmp/hana-full-consumer/Sources/FullConsumer/FullConsumer.swift
+          import SwiftUI
+          import HanaUI
+
+          public struct FullConsumerView: View {
+              @State private var selectedModel = "claude-4"
+              @State private var otp = ""
+              @State private var showInspector = false
+              private let models = [
+                  HModelOption(id: "claude-4", name: "Claude 4", provider: "Anthropic"),
+              ]
+              private let registry = HCommandRegistry(commands: [
+                  HMenuCommand(id: "new-chat", title: "New Chat", group: "File") {}
+              ])
+
+              public init() {}
+
+              public var body: some View {
+                  VStack(spacing: 12) {
+                      HModelSelector.withBrandIcons(models: models, selectedModelId: $selectedModel)
+                      HOTPInput(code: $otp, length: 6, label: "Code")
+                      HBottomActionBar(primaryTitle: "Continue", primaryAction: {})
+                  }
+                  .padding()
+                  .hanaChromeSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous), role: .card)
+                  .hanaSurfaceStyle(HanaSurfaceStyle.adaptive)
+                  .modifier(
+                      HInspector(isPresented: $showInspector, title: "Details") {
+                          Text("Inspector")
+                      }
+                  )
+                  .hanaCommandRegistry(registry)
+              }
+          }
+
+          public struct FullConsumerScene: Scene {
+              public init() {}
+
+              public var body: some Scene {
+                  WindowGroup {
+                      FullConsumerView()
+                  }
+                  .commands {
+                      HanaMenuCommands(title: "Actions")
+                  }
+              }
+          }
+          EOF
+          (
+            cd /tmp/hana-full-consumer
+            swift build
+            if ! find .build -name 'HanaUIBrandIcons.swiftmodule' | grep -q .; then
+              echo "ERROR: FullConsumer should have compiled HanaUIBrandIcons.swiftmodule"
+              exit 1
+            fi
+          )
       - name: Build SwiftPM for iOS device SDK (iphoneos)
         run: |
           for scheme in HanaUITokens HanaUIIcons HanaUIBrandIcons HanaUICore HanaUIChat HanaUIMedia HanaUICharts HanaUI; do
