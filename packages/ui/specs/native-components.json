@@ -1,0 +1,47 @@
+{
+  "$description": "Hana UI native-only component registry. Lists components that exist only on one native platform (Android Compose, iOS or macOS) and have no Web counterpart, so the cross-platform parity gate does not expect a React export for them. Populated from Wave 3 on; empty in Wave 2.",
+  "$schema": {
+    "slug": "kebab-case id, unique across this file and packages/ui/specs/components.json",
+    "name": "Display name, for example 'Navigation Split View'",
+    "platforms": "Map of platform to support value. Platforms: compose, ios, macos. Values: native | adapted.",
+    "module": "Package module that ships it: core | chat | media | charts | icons | brand-icons.",
+    "symbols": "Public type or function names as declared in the platform sources, without the private test sources.",
+    "docs": "Slug used for the reference entry in apps/docs/src/components/docs or apps/docs/src/components/native, when one exists.",
+    "notes": "One sentence on what the platform idiom does and why it has no Web counterpart. No em dash."
+  },
+  "platforms": [
+    "compose",
+    "ios",
+    "macos"
+  ],
+  "components": [
+    {
+      "slug": "menu-item-native",
+      "name": "Menu Item (native)",
+      "platforms": {
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "module": "core",
+      "symbols": [
+        "HMenuItem",
+        "HMenuEntry"
+      ],
+      "notes": "Menu entry record with shortcut and destructive flag, declared inside the native menu APIs only."
+    },
+    {
+      "slug": "modal-presentation",
+      "name": "Modal Presentation",
+      "platforms": {
+        "ios": "native",
+        "macos": "native"
+      },
+      "module": "core",
+      "symbols": [
+        "HBottomSheet"
+      ],
+      "notes": "Sheet presentation helper without a Web counterpart."
+    }
+  ]
+}
