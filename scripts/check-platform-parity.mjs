@@ -37,7 +37,7 @@ for (const c of manifest.components) {
   // Special case: HChart is exposed as HBarChart & HLineChart (and/or HChart)
   const symAlternatives = sym === 'HChart' ? ['HChart', 'HBarChart', 'HLineChart'] : [sym];
 
-  const hasKt = symAlternatives.some((s) => new RegExp(`\\bfun\\s+${s}\\b|\\bclass\\s+${s}\\b`).test(ktText));
+  const hasKt = symAlternatives.some((s) => new RegExp(`\\bfun\\s+(?:<[^>]+>\\s+)?${s}\\b|\\bclass\\s+${s}\\b`).test(ktText));
   const hasSwift = symAlternatives.some((s) => new RegExp(`\\b(?:struct|class|enum)\\s+${s}\\b`).test(swiftText));
   const hasDoc = new RegExp(`(?:^|\\n)\\s*(?:'${c.slug}'|"${c.slug}"|${c.slug})\\s*:\\s*\\{`).test(nativeDocsText);
 
