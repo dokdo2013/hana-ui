@@ -82,7 +82,13 @@ fun modelProviderInitials(provider: String): String {
     if (trimmed.isEmpty()) return ""
     val words = trimmed.split(Regex("\\s+")).filter { it.isNotEmpty() }
     return if (words.size == 1) {
-        words[0].take(2).uppercase()
+        val word = words[0]
+        val innerCaps = word.drop(1).filter { it.isUpperCase() }
+        if (innerCaps.isNotEmpty()) {
+            (word.first() + innerCaps).take(2).uppercase()
+        } else {
+            word.take(2).uppercase()
+        }
     } else {
         "${words.first().first()}${words.last().first()}".uppercase()
     }

@@ -21,6 +21,10 @@ public struct HanaStrings: Sendable, Equatable {
     public var resetZoom: String
     public var minimum: String
     public var maximum: String
+    public var selectAll: String
+    public var selectRow: String
+    public var expand: String
+    public var collapse: String
 
     public init(
         back: String = "Back",
@@ -40,7 +44,11 @@ public struct HanaStrings: Sendable, Equatable {
         zoom: String = "Zoom",
         resetZoom: String = "Reset",
         minimum: String = "Minimum",
-        maximum: String = "Maximum"
+        maximum: String = "Maximum",
+        selectAll: String = "Select all",
+        selectRow: String = "Select row",
+        expand: String = "Expand",
+        collapse: String = "Collapse"
     ) {
         self.back = back
         self.close = close
@@ -60,6 +68,10 @@ public struct HanaStrings: Sendable, Equatable {
         self.resetZoom = resetZoom
         self.minimum = minimum
         self.maximum = maximum
+        self.selectAll = selectAll
+        self.selectRow = selectRow
+        self.expand = expand
+        self.collapse = collapse
     }
 
     public static let english = HanaStrings()
@@ -82,7 +94,11 @@ public struct HanaStrings: Sendable, Equatable {
         zoom: "확대",
         resetZoom: "원래 크기",
         minimum: "최솟값",
-        maximum: "최댓값"
+        maximum: "최댓값",
+        selectAll: "전체 선택",
+        selectRow: "행 선택",
+        expand: "펼치기",
+        collapse: "접기"
     )
 
     public static func forLocale(_ locale: Locale = .current) -> HanaStrings {
