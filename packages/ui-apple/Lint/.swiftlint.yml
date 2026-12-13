@@ -1,0 +1,46 @@
+# Hana UI Apple SwiftLint configuration for consuming iOS/iPadOS/macOS apps.
+# Reference: packages/ui/guidelines/multi-platform.md
+
+excluded:
+  - HanaUI
+  - .build
+  - DerivedData
+  - Packages/HanaUI
+  - packages/ui-apple
+
+custom_rules:
+  hana_no_raw_color:
+    name: "Hana: Raw color literal"
+    regex: '(Color|UIColor|NSColor)\s*\(\s*(red|hue|white|displayP3|\.sRGB|\.displayP3|hex|hanaRGB)\s*:|#colorLiteral'
+    message: "Use @Environment(\\.hanaTheme).color.* semantic tokens instead of raw colors."
+    severity: error
+
+  hana_no_system_color:
+    name: "Hana: System color"
+    regex: '\.(foregroundColor|foregroundStyle|background|tint|fill|stroke)\(\s*(Color)?\.(red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|gray|black|white)\b'
+    message: "Use @Environment(\\.hanaTheme).color.* semantic tokens instead of SwiftUI system colors."
+    severity: error
+
+  hana_no_raw_font:
+    name: "Hana: Raw system font size"
+    regex: '\.font\(\s*\.system\(\s*size:'
+    message: "Use HText or .hanaText(theme.typography.*) instead of raw .font(.system(size:))."
+    severity: warning
+
+  hana_no_raw_spacing:
+    name: "Hana: Hardcoded spacing or padding"
+    regex: '\.padding\(\s*(\.\w+\s*,\s*)?[1-9]\d*(\.\d+)?\s*\)|spacing:\s*[1-9]\d*(\.\d+)?\b'
+    message: "Use theme.space.* tokens instead of hardcoded padding or spacing numbers."
+    severity: warning
+
+  hana_no_system_controls:
+    name: "Hana: Raw SwiftUI control"
+    regex: '^\s*(Toggle|Picker|Slider|Stepper|ProgressView|TextEditor)\s*\('
+    message: "Use Hana UI equivalents (HSwitch, HSelect, HSegmentedControl, HSlider, HNumberField, HProgress, HSpinner, HTextarea)."
+    severity: error
+
+  hana_prefer_hana_icon:
+    name: "Hana: SF Symbol Image"
+    regex: 'Image\(\s*systemName\s*:'
+    message: "Use HIcon(.name) from HanaUIIcons instead of Image(systemName:)."
+    severity: warning

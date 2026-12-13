@@ -66,11 +66,16 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test Swift audit CLI
+        run: node --test packages/ui-apple/Lint/hana-swift-audit.test.mjs
       - name: Test SwiftPM on macOS
         run: swift test
       - name: Build SwiftPM for iOS device SDK (iphoneos)
         run: |
-          for scheme in HanaUITokens HanaUIIcons HanaUIBrandIcons; do
+          for scheme in HanaUITokens HanaUIIcons HanaUIBrandIcons HanaUICore HanaUIChat HanaUIMedia HanaUICharts HanaUI; do
             xcodebuild build \
               -scheme "$scheme" \
               -destination 'generic/platform=iOS' \
