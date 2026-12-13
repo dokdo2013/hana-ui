@@ -4,7 +4,18 @@
 
 ## 한 줄 요약
 
-화면은 `@dokdo2013/hana-ui-react` 컴포넌트와 시맨틱 토큰으로만 만든다. 컴포넌트가 없으면 만들지 말고 멈춰서 알린다.
+화면은 Hana UI 컴포넌트(Web `@dokdo2013/hana-ui-react`, Android `com.dokdo2013.hana:hana-ui-*`, Apple `HanaUI`)와 시맨틱 토큰으로만 만든다. 모바일·macOS 화면을 짤 때는 웹 UI를 그대로 흉내 내지 말고 플랫폼에 맞는 네이티브 컴포넌트를 고른다. 컴포넌트가 없으면 만들지 말고 멈춰서 알린다.
+
+## 4-Tier 플랫폼 규칙과 네이티브 컴포넌트
+
+플랫폼마다 화면 문법이 다르다. 상세 기준은 [멀티 플랫폼](./multi-platform.md)을 따른다.
+
+- **Tier 1 (공통 프리미티브)**: `HButton`, `HTextField`, `HCard`, `HListRow`, `HText`, `HIcon`, 채팅 코어(`HConversation`, `HMessage`, `HPromptInput`) 등은 Web·Android·iOS·macOS에서 같은 이름과 토큰을 쓴다.
+- **Tier 2 (모바일 우선 · 모바일 전용)**: 모바일 화면에서는 웹 패턴 대신 네이티브 모바일 컴포넌트를 직접 쓴다: `HSwipeActions`, `HBottomActionBar`, `HLargeHeader`, `HDatePicker`, `HTimePicker`, `HOTPInput`, `HKeyboardAccessoryBar`, `HFloatingActionButton`(Android), `HCarousel`, `HPermissionPrompt`, `HShareAction`, `HBottomSheet`, `HActionSheet`, `HTabBar`, `HDrawer`, `HPullToRefresh`, `HSlideToConfirm`.
+- **Tier 3 (웹 · 데스크톱 중심, 모바일 적응)**: `Table`, `Tooltip`, `Kbd`, `CommandPalette`, `SplitView`, `Popover`, `Pagination`, `Sidebar`, `Combobox`는 데스크톱 전용 레이아웃을 모바일에 억지로 욱여넣지 않고 `HListRow`, `HBottomSheet`, `HInfiniteScroll`, `HTabBar` 등 모바일 적응 패턴을 쓴다.
+- **Tier 4 (macOS 네이티브)**: macOS 앱에서는 `HWindowToolbar`, `HInspector`, `HanaMenuCommands`(`HCommandRegistry`), `HNativeTable`, `NavigationSplitView`를 쓴다.
+- **Apple Liquid Glass 공존 규칙**: 콘텐츠 카드(`HCard`, `role: .card`)는 위계 선명도를 위해 항상 `.solid`를 유지한다. 플로팅 크롬·상하단 바·`HBottomActionBar`·오버레이는 `.hanaChromeSurface(in:role:tint:interactive:)`와 `HanaSurfaceStyle`(`.adaptive` 기본값)을 써서 iOS/macOS 26+ Liquid Glass, 이전 OS `.ultraThinMaterial`, 투명도 감소 설정 시 `.solid` 폴백을 자동으로 따른다.
+- **로케일 · 인셋 · 채팅 분리**: 한국어/영어 내장 문자열은 Apple `@Environment(\.hanaStrings)`(`HanaStrings`), Android `LocalHanaStrings`를 쓴다. Android `HAppShell`은 `LocalHanaShellManagesInsets`, `BackHandler`, `HanaWindowPosture`를 기본 처리한다. 채팅 `HModelSelector`에서 브랜드 로고가 필요할 때만 `providerIcon` 슬롯이나 우산 패키지의 `HModelSelector.withBrandIcons(...)`를 연결한다.
 
 ## 컴포넌트 선택 순서
 
@@ -74,8 +85,8 @@
 ## 끝내기 전에 확인
 
 - **Web**: `pnpm eslint .` 통과 및 `pnpm hana-ui-audit src` 위반 수 증가 없음.
-- **Android (Compose)**: `HanaTheme.color/space/radius/typography` 토큰과 `H*` 컴포넌트만 사용, `androidx.compose.material3.*`·`Color(0x...)`·숫자 `.dp`/`.sp` 직접 사용 없음, `./gradlew lint detekt` 통과.
-- **Apple (iOS · macOS SwiftUI)**: `@Environment(\.hanaTheme)` 토큰과 `H*` 컴포넌트만 사용, `Color(red:/hex:)`·시스템 색(`.blue`, `.red`)·`.font(.system(size:))`·원시 컨트롤(`Toggle`, `Picker`, `Slider`, `TextEditor`) 직접 사용 없음, `hana-swift-audit` 위반 수 증가 없음.
+- **Android (Compose)**: `HanaTheme.color/space/radius/typography` 토큰과 `H*` 컴포넌트 사용, 허용된 구조적 프리미티브(`Scaffold`, `ModalBottomSheet`, `TopAppBar`, `SwipeToDismissBox`, `DatePicker`, `TimePicker`, `pulltorefresh`, `adaptive`) 외 `androidx.compose.material3.*`·`Color(0x...)`·숫자 `.dp`/`.sp` 직접 사용 없음, `./gradlew lint detekt` 통과.
+- **Apple (iOS · macOS SwiftUI)**: `@Environment(\.hanaTheme)` 토큰과 `H*` 컴포넌트 사용, 허용된 네이티브 프리미티브(`NavigationSplitView`, `TabView`, `Picker`, `DatePicker`, `Slider`, `ShareLink`, `PhotosPicker`, `Table`, `.glassEffect`, `.ultraThinMaterial`) 외 원시 컨트롤(`Toggle`, `Stepper`, `ProgressView`, `TextEditor`)·`Image(systemName:)`·`Color(red:/hex:)`·시스템 색(`.blue`, `.red`)·`.font(.system(size:))`·숫자 패딩 직접 사용 없음, `hana-swift-audit` 위반 수 증가 없음.
 - 라이트 테마와 다크 테마 둘 다에서 토큰 색으로 보인다(하드코딩 색이 없으면 자동으로 맞다).
 
 ## 기준 문서

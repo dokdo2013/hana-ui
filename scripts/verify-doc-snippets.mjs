@@ -505,18 +505,35 @@ function stripTopLevelTypes(src) {
   return out;
 }
 
-function evaluateNativeTsModule(filePath, exportName) {
+function evaluateNativeTsExports(filePath) {
   const raw = readFileSync(filePath, 'utf8');
-  const transformed = stripTopLevelTypes(raw)
-    .replace(new RegExp(`export\\s+const\\s+${exportName}\\s*:[^=]+=`), `const ${exportName} =`);
+  const exportNames = [];
+  let transformed = stripTopLevelTypes(raw).replace(
+    /^export\s+const\s+([A-Z0-9_]+)\s*(?::[^=]+)?=/gm,
+    (_, name) => {
+      exportNames.push(name);
+      return `const ${name} =`;
+    },
+  );
+  transformed = transformed.replace(/^export\s+/gm, '');
 
   const tr = (code) => ({
     en: code.replace(/«([^|»]*)\|([^»]*)»/g, '$1'),
     ko: code.replace(/«([^|»]*)\|([^»]*)»/g, '$2'),
   });
   const sandbox = { tr };
-  runInNewContext(`${transformed}\nthis.__EXPORT__ = ${exportName};`, sandbox, { filename: filePath });
-  return { raw, data: sandbox.__EXPORT__ };
+  const assignExports = exportNames.map((n) => `this.__EXPORTS__[${JSON.stringify(n)}] = ${n};`).join('\n');
+  runInNewContext(
+    `${transformed}\nthis.__EXPORTS__ = {};\n${assignExports}`,
+    sandbox,
+    { filename: filePath },
+  );
+  return { raw, exports: sandbox.__EXPORTS__ };
+}
+
+function evaluateNativeTsModule(filePath, exportName) {
+  const { raw, exports } = evaluateNativeTsExports(filePath);
+  return { raw, data: exports[exportName] ?? {} };
 }
 
 function extractPatternSnippets() {
@@ -546,25 +563,28 @@ function extractComponentNativeSnippets() {
 
   for (const file of files) {
     const filePath = join(dir, file);
-    const raw = readFileSync(filePath, 'utf8');
+    const { raw, exports } = evaluateNativeTsExports(filePath);
     rawFiles.push({ file: `components/native/${file}`, raw });
-    const exportMatch = raw.match(/export\s+const\s+([A-Z0-9_]+)\s*:/);
-    if (!exportMatch) continue;
-    const { data } = evaluateNativeTsModule(filePath, exportMatch[1]);
-    for (const [slug, entry] of Object.entries(data)) {
-      for (const platform of ['compose', 'swiftui']) {
-        const block = entry[platform];
-        if (!block) continue;
-        const pushVal = (kind, v) => {
-          if (!v) return;
-          const code = typeof v === 'string' ? v : v.en;
-          snippets.push({ source: `${file}:${slug}.${platform}.${kind}`, slug, platform, code });
-        };
-        pushVal('preview', block.preview);
-        pushVal('usage', block.usage);
-        if (block.examples) {
-          for (const [exName, exVal] of Object.entries(block.examples)) {
-            pushVal(`examples["${exName}"]`, exVal);
+    for (const exported of Object.values(exports)) {
+      if (!exported || typeof exported !== 'object') continue;
+      for (const [slug, entry] of Object.entries(exported)) {
+        if (!entry || typeof entry !== 'object') continue;
+        // Partial<ComponentNativeEntry> (e.g. NATIVE_ONLY_COMPONENTS) may define only compose or only swiftui
+        for (const platform of ['compose', 'swiftui']) {
+          const block = entry[platform];
+          if (!block || typeof block !== 'object') continue;
+          const pushVal = (kind, v) => {
+            if (!v) return;
+            const code = typeof v === 'string' ? v : v.en;
+            if (typeof code !== 'string') return;
+            snippets.push({ source: `${file}:${slug}.${platform}.${kind}`, file, slug, platform, code });
+          };
+          pushVal('preview', block.preview);
+          pushVal('usage', block.usage);
+          if (block.examples && typeof block.examples === 'object') {
+            for (const [exName, exVal] of Object.entries(block.examples)) {
+              pushVal(`examples["${exName}"]`, exVal);
+            }
           }
         }
       }
@@ -925,8 +945,9 @@ for (const snippet of allSnippets) {
   checkKnownBrokenPatterns(snippet, errors);
 }
 
-// 5. Strictly validate symbols and named parameters in getting-started.tsx & patterns/_native.ts
-for (const snippet of [...gs.snippets, ...patterns.snippets]) {
+// 5. Strictly validate symbols and named parameters in getting-started.tsx, patterns/_native.ts, and mobile-macos.ts
+const mobileMacosSnippets = components.snippets.filter((s) => s.file === 'mobile-macos.ts');
+for (const snippet of [...gs.snippets, ...patterns.snippets, ...mobileMacosSnippets]) {
   validateCallsAgainstDecls(snippet, snippet.platform === 'compose' ? ktDecls : swiftDecls, errors);
 }
 

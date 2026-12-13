@@ -2,8 +2,31 @@ import type { Localized } from '../i18n';
 
 export type { Localized };
 
-export type Category = 'Actions' | 'Forms' | 'Navigation' | 'Layout' | 'Data Display' | 'Media' | 'Feedback' | 'Overlays' | 'Chat';
-export const CATEGORIES: Category[] = ['Actions', 'Forms', 'Navigation', 'Layout', 'Data Display', 'Media', 'Feedback', 'Overlays', 'Chat'];
+export type Category =
+  | 'Actions'
+  | 'Forms'
+  | 'Navigation'
+  | 'Layout'
+  | 'Data Display'
+  | 'Media'
+  | 'Feedback'
+  | 'Overlays'
+  | 'Chat'
+  | 'Mobile Native'
+  | 'macOS Native';
+export const CATEGORIES: Category[] = [
+  'Actions',
+  'Forms',
+  'Navigation',
+  'Layout',
+  'Data Display',
+  'Media',
+  'Feedback',
+  'Overlays',
+  'Chat',
+  'Mobile Native',
+  'macOS Native',
+];
 
 /** Code that renders the preview. A string, or an English version with an optional Korean one (Korean labels inside). */
 export type LocalizedCode = Localized;
@@ -33,8 +56,8 @@ export type PlatformComponentDoc = {
 };
 
 export type ComponentNativeEntry = {
-  compose: PlatformComponentDoc;
-  swiftui: PlatformComponentDoc;
+  compose?: PlatformComponentDoc;
+  swiftui?: PlatformComponentDoc;
 };
 
 /**
@@ -50,15 +73,17 @@ export type ComponentDoc = {
   category: Category;
   /** One sentence. */
   description: Localized;
+  /** True for Wave 3+ native-only components without a Web React counterpart. */
+  nativeOnly?: boolean;
   /** Base UI primitive the component is built on (omit for Hana UI's own implementation). */
   primitive?: string;
-  /** Top preview. The same code renders on the page. */
-  preview: LocalizedCode;
+  /** Top preview. The same code renders on the page (omit for native-only components). */
+  preview?: LocalizedCode;
   previewAlign?: 'center' | 'start' | 'stretch';
-  usage: string;
-  examples: { title: Localized; description?: Localized; code: LocalizedCode; align?: 'center' | 'start' | 'stretch' }[];
+  usage?: string;
+  examples: { title: Localized; description?: Localized; code?: LocalizedCode; align?: 'center' | 'start' | 'stretch' }[];
   anatomy?: [part: string, description: Localized][];
-  props: PropRow[];
+  props?: PropRow[];
   keyboard?: [key: string, description: Localized][];
   accessibility?: Localized[];
   guidelines?: { kind: 'do' | 'dont'; text: Localized; code?: LocalizedCode }[];

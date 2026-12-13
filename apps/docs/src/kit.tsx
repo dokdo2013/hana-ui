@@ -151,21 +151,26 @@ export function PlatformCode({
   composeLang = 'kotlin',
   swiftuiLang = 'swift',
 }: {
-  web: Localized;
-  compose: Localized;
-  swiftui: Localized;
+  web?: Localized;
+  compose?: Localized;
+  swiftui?: Localized;
   webLang?: string;
   composeLang?: string;
   swiftuiLang?: string;
 }) {
   const [platform, setPlatform] = usePlatform();
-  const code = platform === 'web' ? web : platform === 'compose' ? compose : swiftui;
-  const lang = platform === 'web' ? webLang : platform === 'compose' ? composeLang : swiftuiLang;
+  const available = PLATFORMS.filter(
+    (p) => (p.value === 'web' && web != null) || (p.value === 'compose' && compose != null) || (p.value === 'swiftui' && swiftui != null),
+  );
+  const active = available.some((p) => p.value === platform) ? platform : (available[0]?.value ?? 'web');
+  const code = active === 'web' ? web : active === 'compose' ? compose : swiftui;
+  const lang = active === 'web' ? webLang : active === 'compose' ? composeLang : swiftuiLang;
+  if (!code) return null;
   return (
     <div className="docs-platform-code">
       <div className="docs-preview-tabs" role="tablist">
-        {PLATFORMS.map((p) => (
-          <button key={p.value} role="tab" aria-selected={platform === p.value} onClick={() => setPlatform(p.value)}>
+        {available.map((p) => (
+          <button key={p.value} role="tab" aria-selected={active === p.value} onClick={() => setPlatform(p.value)}>
             {p.label}
           </button>
         ))}
@@ -183,7 +188,7 @@ export function ComponentPreview({
   align = 'center',
   minHeight,
 }: {
-  code: Localized;
+  code?: Localized;
   compose?: Localized;
   swiftui?: Localized;
   align?: 'center' | 'start' | 'stretch';
@@ -191,36 +196,45 @@ export function ComponentPreview({
 }) {
   const t = useT();
   const [platform, setPlatform] = usePlatform();
+  const hasWeb = code != null;
   const hasNative = !!(compose || swiftui);
-  const [tab, setTab] = React.useState<'preview' | 'code'>('preview');
+  const availablePlatforms = PLATFORMS.filter(
+    (p) => (p.value === 'web' && hasWeb) || (p.value === 'compose' && compose != null) || (p.value === 'swiftui' && swiftui != null),
+  );
+  const [tab, setTab] = React.useState<'preview' | 'code'>(hasWeb ? 'preview' : 'code');
+  const effectiveTab = hasWeb ? tab : 'code';
+  const activePlatform = availablePlatforms.some((p) => p.value === platform) ? platform : (availablePlatforms[0]?.value ?? 'web');
+
   const activeCode =
-    platform === 'compose' && compose
+    activePlatform === 'compose' && compose != null
       ? compose
-      : platform === 'swiftui' && swiftui
+      : activePlatform === 'swiftui' && swiftui != null
         ? swiftui
         : code;
   const activeLang =
-    platform === 'compose' && compose
+    activePlatform === 'compose' && compose != null
       ? 'kotlin'
-      : platform === 'swiftui' && swiftui
+      : activePlatform === 'swiftui' && swiftui != null
         ? 'swift'
         : 'tsx';
+
+  if (!hasWeb && !hasNative) return null;
 
   return (
     <div className="docs-preview">
       <div className="docs-preview-tabs" role="tablist">
-        {(['preview', 'code'] as const).map((k) => (
-          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
+        {(hasWeb ? (['preview', 'code'] as const) : (['code'] as const)).map((k) => (
+          <button key={k} role="tab" aria-selected={effectiveTab === k} onClick={() => setTab(k)}>
             {t(k === 'preview' ? S.preview : S.code)}
           </button>
         ))}
-        {hasNative && (
+        {(hasNative || !hasWeb) && availablePlatforms.length > 0 && (
           <div className="docs-preview-platforms">
-            {PLATFORMS.filter((p) => p.value === 'web' || (p.value === 'compose' && compose) || (p.value === 'swiftui' && swiftui)).map((p) => (
+            {availablePlatforms.map((p) => (
               <button
                 key={p.value}
                 type="button"
-                aria-pressed={platform === p.value}
+                aria-pressed={activePlatform === p.value}
                 onClick={() => {
                   setPlatform(p.value);
                   if (p.value !== 'web') setTab('code');
@@ -232,13 +246,14 @@ export function ComponentPreview({
           </div>
         )}
       </div>
-      {tab === 'preview' ? (
-        <div className="docs-preview-stage" data-align={align} style={{ minHeight }}>
+      {effectiveTab === 'preview' && code != null ? (
+        <div className="docs-preview-stage" data-align={align} data-native-banner={platform !== 'web' || undefined} style={{ minHeight }}>
           <Live code={t(code)} />
+          {platform !== 'web' && <div className="docs-preview-native-note">{t(S.webPreviewNotice)}</div>}
         </div>
-      ) : (
+      ) : activeCode != null ? (
         <CodeBlock code={activeCode} language={activeLang} />
-      )}
+      ) : null}
     </div>
   );
 }
