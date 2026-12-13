@@ -11,6 +11,32 @@ export type LocalizedCode = Localized;
 /** [name, type, default, description] */
 export type PropRow = [name: string, type: string, defaultValue: string, description: Localized];
 
+export type NativeModule = 'core' | 'chat' | 'media' | 'charts' | 'icons' | 'brand-icons';
+
+export type NativeExampleMap = Record<string, Localized>;
+
+export type PlatformComponentDoc = {
+  /** Native symbol name(s), e.g. 'HButton' or 'HDialog, HConfirmDialog' */
+  symbol: string;
+  /** Package / module import path */
+  module: NativeModule;
+  /** Top preview code snippet */
+  preview: Localized;
+  /** Complete import + usage example */
+  usage: Localized;
+  /** Per-example code snippets keyed by English example title (or index string) */
+  examples?: NativeExampleMap;
+  /** Platform-accurate parameter table */
+  props: PropRow[];
+  /** Platform-specific behavior, accessibility, and OS idiom notes (iOS, macOS, Android) */
+  notes?: Localized[];
+};
+
+export type ComponentNativeEntry = {
+  compose: PlatformComponentDoc;
+  swiftui: PlatformComponentDoc;
+};
+
 /**
  * One file per component: components/docs/<slug>.ts. See apps/docs/I18N.md.
  * Every text field takes a plain string or { en, ko }. The page shows the chosen language and falls back to the other one.
