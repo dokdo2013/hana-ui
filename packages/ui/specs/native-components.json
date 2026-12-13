@@ -42,6 +42,217 @@
         "HBottomSheet"
       ],
       "notes": "Sheet presentation helper without a Web counterpart."
+    },
+    {
+      "slug": "swipe-actions",
+      "name": "Swipe Actions",
+      "platforms": {
+        "compose": "native",
+        "ios": "native",
+        "macos": "adapted"
+      },
+      "module": "core",
+      "symbols": [
+        "HSwipeActions",
+        "HSwipeActionItem",
+        "hanaSwipeActions"
+      ],
+      "notes": "Touch swipe-to-reveal row actions mapped to native Compose/SwiftUI swipe gestures."
+    },
+    {
+      "slug": "bottom-action-bar",
+      "name": "Bottom Action Bar",
+      "platforms": {
+        "compose": "native",
+        "ios": "native",
+        "macos": "adapted"
+      },
+      "module": "core",
+      "symbols": [
+        "HBottomActionBar"
+      ],
+      "notes": "Safe-area-pinned primary action bar for mobile flows and compact inspector footers."
+    },
+    {
+      "slug": "large-header",
+      "name": "Large Header",
+      "platforms": {
+        "compose": "native",
+        "ios": "native",
+        "macos": "adapted"
+      },
+      "module": "core",
+      "symbols": [
+        "HLargeHeader"
+      ],
+      "notes": "Collapsing large navigation title header following platform scroll-collapse conventions."
+    },
+    {
+      "slug": "date-picker",
+      "name": "Date Picker",
+      "platforms": {
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "module": "core",
+      "symbols": [
+        "HDatePicker"
+      ],
+      "notes": "Native platform calendar and wheel date selection wrapper with Hana theming."
+    },
+    {
+      "slug": "time-picker",
+      "name": "Time Picker",
+      "platforms": {
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "module": "core",
+      "symbols": [
+        "HTimePicker"
+      ],
+      "notes": "Native platform clock dial and compact time selection wrapper with Hana theming."
+    },
+    {
+      "slug": "otp-input",
+      "name": "OTP Input",
+      "platforms": {
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "module": "core",
+      "symbols": [
+        "HOTPInput"
+      ],
+      "notes": "Segmented one-time-code input with native SMS autofill and paste handling."
+    },
+    {
+      "slug": "keyboard-accessory-bar",
+      "name": "Keyboard Accessory Bar",
+      "platforms": {
+        "compose": "native",
+        "ios": "native"
+      },
+      "module": "core",
+      "symbols": [
+        "HKeyboardAccessoryBar"
+      ],
+      "notes": "Software keyboard input accessory toolbar for mobile form navigation and dismissal."
+    },
+    {
+      "slug": "floating-action-button",
+      "name": "Floating Action Button",
+      "platforms": {
+        "compose": "native"
+      },
+      "module": "core",
+      "symbols": [
+        "HFloatingActionButton"
+      ],
+      "notes": "Material floating primary action button specific to Android Compose."
+    },
+    {
+      "slug": "carousel",
+      "name": "Carousel",
+      "platforms": {
+        "compose": "native",
+        "ios": "native",
+        "macos": "adapted"
+      },
+      "module": "core",
+      "symbols": [
+        "HCarousel"
+      ],
+      "notes": "Paged horizontal snap carousel backed by Compose HorizontalPager and SwiftUI scrollTargetBehavior."
+    },
+    {
+      "slug": "permission-prompt",
+      "name": "Permission Prompt",
+      "platforms": {
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "module": "core",
+      "symbols": [
+        "HPermissionPrompt"
+      ],
+      "notes": "Pre-system rationale card for OS runtime permissions such as camera, notifications, and location."
+    },
+    {
+      "slug": "share-action",
+      "name": "Share Action",
+      "platforms": {
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "module": "core",
+      "symbols": [
+        "HShareAction"
+      ],
+      "notes": "Native OS share sheet trigger using ShareLink on Apple platforms and Intent.ACTION_SEND on Android."
+    },
+    {
+      "slug": "window-toolbar",
+      "name": "Window Toolbar",
+      "platforms": {
+        "ios": "adapted",
+        "macos": "native"
+      },
+      "module": "core",
+      "symbols": [
+        "HWindowToolbar",
+        "hanaWindowToolbar"
+      ],
+      "notes": "Unified macOS window titlebar, subtitle, and toolbar chrome wrapper using native SwiftUI toolbar."
+    },
+    {
+      "slug": "inspector",
+      "name": "Inspector",
+      "platforms": {
+        "ios": "native",
+        "macos": "native"
+      },
+      "module": "core",
+      "symbols": [
+        "HInspector",
+        "hanaInspector"
+      ],
+      "notes": "Native trailing inspector column powered by SwiftUI inspector(isPresented:) with Hana chrome."
+    },
+    {
+      "slug": "menu-commands",
+      "name": "Menu Commands",
+      "platforms": {
+        "ios": "adapted",
+        "macos": "native"
+      },
+      "module": "core",
+      "symbols": [
+        "HanaMenuCommands",
+        "HCommandRegistry",
+        "HMenuCommand",
+        "HMenuShortcut",
+        "hanaCommandRegistry"
+      ],
+      "notes": "Focused scene command registry driving both macOS Menu Bar Commands and HCommandPalette."
+    },
+    {
+      "slug": "native-table",
+      "name": "Native Table",
+      "platforms": {
+        "ios": "adapted",
+        "macos": "native"
+      },
+      "module": "core",
+      "symbols": [
+        "HNativeTable"
+      ],
+      "notes": "Native SwiftUI multi-column sortable and selectable Table wrapper for macOS and iPadOS."
     }
   ]
 }

@@ -211,7 +211,13 @@ public struct HActionSheetItem: Identifiable, Sendable {
     }
 }
 
-/// Action list preset rendered inside an HBottomSheet.
+/// Presentation style for `HActionSheet`.
+public enum HActionSheetPresentationStyle: String, CaseIterable, Sendable, Hashable {
+    case sheet
+    case nativeConfirmationDialog
+}
+
+/// Action list preset rendered inside an `HBottomSheet` or native SwiftUI `confirmationDialog`.
 public struct HActionSheet: View {
     @Environment(\.hanaTheme) private var theme
     @Environment(\.hanaStrings) private var strings
@@ -221,57 +227,88 @@ public struct HActionSheet: View {
     private let message: String?
     private let items: [HActionSheetItem]
     private let cancelLabel: String?
+    private let style: HActionSheetPresentationStyle
 
     public init(
         isOpen: Binding<Bool>,
         title: String? = nil,
         message: String? = nil,
         items: [HActionSheetItem],
-        cancelLabel: String? = nil
+        cancelLabel: String? = nil,
+        style: HActionSheetPresentationStyle = .sheet
     ) {
         self._isOpen = isOpen
         self.title = title
         self.message = message
         self.items = items
         self.cancelLabel = cancelLabel
+        self.style = style
     }
 
+    @ViewBuilder
     public var body: some View {
-        HBottomSheet(isOpen: $isOpen, title: title, detents: [.medium]) {
-            VStack(alignment: .leading, spacing: theme.space.s4) {
-                if let message {
-                    Text(message)
-                        .hanaText(theme.typography.callout)
-                        .foregroundStyle(theme.color.textSecondary)
-                        .padding(.horizontal, theme.space.s6)
-                        .padding(.top, theme.space.s4)
-                }
+        switch style {
+        case .sheet:
+            HBottomSheet(isOpen: $isOpen, title: title, detents: [.medium]) {
+                VStack(alignment: .leading, spacing: theme.space.s4) {
+                    if let message {
+                        Text(message)
+                            .hanaText(theme.typography.callout)
+                            .foregroundStyle(theme.color.textSecondary)
+                            .padding(.horizontal, theme.space.s6)
+                            .padding(.top, theme.space.s4)
+                    }
 
-                VStack(spacing: 0) {
-                    ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                        HListRow(
-                            title: item.title,
-                            leading: item.icon.map {
-                                AnyView(HIcon($0, size: .md, color: item.destructive ? theme.color.dangerText : theme.color.iconSecondary))
-                            },
-                            destructive: item.destructive,
-                            disabled: item.disabled
-                        ) {
+                    VStack(spacing: 0) {
+                        ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                            HListRow(
+                                title: item.title,
+                                leading: item.icon.map {
+                                    AnyView(HIcon($0, size: .md, color: item.destructive ? theme.color.dangerText : theme.color.iconSecondary))
+                                },
+                                destructive: item.destructive,
+                                disabled: item.disabled
+                            ) {
+                                isOpen = false
+                                item.action()
+                            }
+                            if index < items.count - 1 {
+                                HDivider()
+                            }
+                        }
+                    }
+
+                    HButton(cancelLabel ?? strings.cancel, variant: .secondary, block: true) {
+                        isOpen = false
+                    }
+                    .padding(.horizontal, theme.space.s6)
+                    .padding(.bottom, theme.space.s5)
+                }
+            }
+
+        case .nativeConfirmationDialog:
+            Color.clear
+                .frame(width: 0, height: 0)
+                .confirmationDialog(
+                    title ?? "",
+                    isPresented: $isOpen,
+                    titleVisibility: title == nil ? .hidden : .visible
+                ) {
+                    ForEach(items) { item in
+                        Button(item.title, role: item.destructive ? .destructive : nil) {
                             isOpen = false
                             item.action()
                         }
-                        if index < items.count - 1 {
-                            HDivider()
-                        }
+                        .disabled(item.disabled)
+                    }
+                    Button(cancelLabel ?? strings.cancel, role: .cancel) {
+                        isOpen = false
+                    }
+                } message: {
+                    if let message {
+                        Text(message)
                     }
                 }
-
-                HButton(cancelLabel ?? strings.cancel, variant: .secondary, block: true) {
-                    isOpen = false
-                }
-                .padding(.horizontal, theme.space.s6)
-                .padding(.bottom, theme.space.s5)
-            }
         }
     }
 }
