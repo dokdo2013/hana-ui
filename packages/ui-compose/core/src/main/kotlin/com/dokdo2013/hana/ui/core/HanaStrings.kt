@@ -41,6 +41,13 @@ data class HanaStrings(
     val calloutImportant: String = "Important",
     val calloutWarning: String = "Warning",
     val calloutCaution: String = "Caution",
+    val done: String = "Done",
+    val openSettings: String = "Open Settings",
+    val share: String = "Share",
+    val previous: String = "Previous",
+    val next: String = "Next",
+    val notNow: String = "Not now",
+    val grantPermission: String = "Allow",
 ) {
     companion object {
         val English = HanaStrings()
@@ -74,6 +81,13 @@ data class HanaStrings(
             calloutImportant = "중요",
             calloutWarning = "주의",
             calloutCaution = "경고",
+            done = "완료",
+            openSettings = "설정 열기",
+            share = "공유",
+            previous = "이전",
+            next = "다음",
+            notNow = "나중에",
+            grantPermission = "허용",
         )
 
         fun forLocale(locale: Locale = Locale.getDefault()): HanaStrings =
