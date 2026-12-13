@@ -1,7 +1,12 @@
-/* 화면 머리 */
+/* 화면 머리: 본문 헤더(large)는 제목과 액션을 같은 가로 행에 두고, AppShell 안에서는 바깥 패딩과 겹치지 않게 위·양옆 패딩을 비운다 */
 .h-header { display: flex; align-items: center; gap: var(--space-2); min-height: 56px; padding: 0 var(--space-2); }
 .h-header-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.h-header[data-variant='large'] { flex-direction: column; align-items: stretch; padding: var(--space-4) var(--space-6) var(--space-5); }
-.h-header[data-variant='large'] .h-header-top { display: flex; justify-content: flex-end; gap: var(--space-1); min-height: 40px; }
+.h-header[data-variant='large'] { flex-direction: column; align-items: stretch; gap: var(--space-2); min-height: 0; padding: var(--space-5) var(--space-6) var(--space-5); }
+.h-shell-content .h-header[data-variant='large'] { padding: 0 0 var(--space-6); }
+.h-header-leading { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.h-header-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; row-gap: var(--space-3); column-gap: var(--space-4); min-width: 0; }
+.h-header-title-large { margin: 0; flex: 1 1 auto; min-width: 0; }
+.h-header-actions { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); }
+.h-header-subtitle { min-width: 0; }
 .h-header[data-variant='small'] .h-header-title { text-align: center; font-size: var(--text-headline-size); font-weight: var(--font-weight-semibold); }
 .h-header-side { width: var(--size-control-md); display: flex; justify-content: center; flex: none; }

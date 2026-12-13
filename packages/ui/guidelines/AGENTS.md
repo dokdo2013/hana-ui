@@ -64,6 +64,13 @@
 
 여러 컴포넌트를 한 화면으로 조합할 때는 문서 사이트의 화면 패턴(`#/patterns/<패턴>`)을 따른다: Settings, Dashboard, Search & Filter, Form Validation, Loading, Empty & Error, Destructive Actions, AI Conversation, Responsive Navigation. 패턴마다 컴포넌트 순서, 간격 토큰, 버튼 위치, Do/Don't가 있다.
 
+### 페이지 헤더 규칙 (`PageHeader` vs 모바일 `HLargeHeader`)
+
+- **웹(`AppShell.Bar`가 있는 화면 포함)의 `PageHeader`는 본문 헤더다.** 제목(`h1`)과 페이지 액션(`actions`, 예: 새로고침·추가 버튼)은 반드시 같은 가로 행에 둔다.
+- **iOS식 상단 버튼 바 + 하단 Large Title 2단 구조를 웹에 가져오지 않는다.** 상단에 액션 버튼 줄을 따로 띄우고 그 아래에 큰 제목을 배치하는 구조는 바깥 앱 헤더(`AppShell.Bar`)가 없는 네이티브 모바일 화면에서만 성립하며, Hana UI에서는 Tier 2 모바일 전용 `HLargeHeader`의 영역이다. 이미 `AppShell.Bar`가 있는 웹 화면에서 액션 버튼을 제목 위 별도 줄에 두면 이중 헤더가 생기고 제목이 과도하게 아래로 밀린다.
+- **`leading` 슬롯은 브레드크럼이나 뒤로 가기 링크가 실제로 있을 때만 쓴다.** `leading`이 없을 때 빈 상단 줄을 확보해 제목을 아래로 밀지 않는다.
+- **`AppShell` 안의 `PageHeader`는 바깥 여백을 중복 적용하지 않는다.** `.h-shell-content`가 이미 상단·좌우 여백을 소유하므로, 앱 CSS에서 본문 컨테이너에 중복 좌우 여백을 덧붙여 헤더와 억지로 맞추지 않는다.
+
 컨트롤 크기는 컴포넌트마다 정하지 않고 화면의 정보 밀도로 선택한다. 정보가 많은 화면(관리자, 표, 개발 도구)은 `size="sm"`(32px), 일반 웹 화면은 `md`(40px), 휴대폰 화면은 `lg`(52px)를 쓴다. 모든 입력 컴포넌트(Button, TextField, SearchField, Select, Combobox, NumberField)에 sm, md, lg가 같은 높이로 있어 한 줄에 섞어도 맞는다. 툴바나 폼 하나에는 한 크기만 쓰고, `Table density="sm"`은 sm 컨트롤과 함께 쓴다. 따로 밀도 설정은 없다.
 
 ## 하지 않는 것
@@ -75,6 +82,7 @@
 - px 간격(`padding: 12`, `p-[13px]`)을 쓰지 않는다. `var(--space-*)`를 쓴다.
 - 프리미티브 토큰(`--gray-12`, `--yellow-6`)을 쓰지 않는다. 시맨틱 토큰만 쓴다.
 - 컴포넌트를 감싸서 모습을 바꾸는 앱 전용 래퍼를 만들지 않는다.
+- 웹 `PageHeader`에서 페이지 액션(새로고침·추가 버튼 등)을 제목(`h1`) 위 별도 줄에 띄우거나, iOS 네비게이션 바 구조를 `AppShell.Bar` 아래에 중복 배치하지 않는다.
 - 화면에 설명 텍스트("Z 키로 되돌릴 수 있습니다" 같은 사용법 안내), 행마다 아이콘 박스, 가운뎃점으로 이어 붙인 메타 텍스트, em dash를 넣지 않는다. 문구는 짧은 동사와 명사로 쓴다.
 - 린트를 `eslint-disable`로 끄지 않는다. 꼭 꺼야 하면 `-- 사유`를 적고 왜 컴포넌트로 안 되는지 알린다.
 

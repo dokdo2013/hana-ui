@@ -851,7 +851,7 @@
         "ios": "native",
         "macos": "native"
       },
-      "notes": "Back button, title, subtitle and trailing actions; matches the native navigation bar on mobile."
+      "notes": "Content header keeping title and trailing actions inline on the same row across Web and native; never stacks an iOS-style top action row above the title inside AppShell (use mobile-only HLargeHeader for standalone collapsing nav bars)."
     },
     {
       "slug": "popover",

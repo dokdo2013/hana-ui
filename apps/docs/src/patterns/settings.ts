@@ -99,7 +99,7 @@ const doc: PatternDoc = {
     },
   ],
   structure: [
-    ['PageHeader', { en: 'Screen title. On phones the large variant; on the web the title of the content column.', ko: '화면 제목. 휴대폰은 large, 웹은 본문 열의 제목.' }],
+    ['PageHeader', { en: 'Screen content title. Keeps title and page actions inline on the same row instead of stacking an iOS-style action row above the title.', ko: '화면 본문 제목. iOS식 상단 버튼 줄을 쌓지 않고 제목과 페이지 액션을 같은 가로 행에 둡니다.' }],
     ['SectionTitle', { en: 'One per group, as="h2". Directly above its Card.', ko: '그룹마다 하나, as="h2". 자기 Card 바로 위.' }],
     ['Card padding="none"', { en: 'One per group. Holds the rows edge to edge.', ko: '그룹마다 하나. 행을 가장자리까지 담습니다.' }],
     ['ListRow + Divider inset', { en: 'One setting per row. Switch, value text or chevron in trailing.', ko: '행마다 설정 하나. trailing에 Switch, 값 텍스트, chevron.' }],

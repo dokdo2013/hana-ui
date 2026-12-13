@@ -85,7 +85,7 @@
       "symbols": [
         "HLargeHeader"
       ],
-      "notes": "Collapsing large navigation title header following platform scroll-collapse conventions."
+      "notes": "Collapsing large navigation title header for standalone mobile stacks without an outer AppShell bar; never replicated as a stacked action-above-title bar on Web."
     },
     {
       "slug": "date-picker",
