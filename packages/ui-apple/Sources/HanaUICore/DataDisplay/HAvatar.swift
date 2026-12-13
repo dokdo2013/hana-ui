@@ -80,7 +80,9 @@ public struct HAvatar: View {
         if parts.count == 1 {
             return String(parts[0].prefix(2)).uppercased()
         }
-        return String((parts.first?.first.map(String.init) ?? "") + (parts.last?.first.map(String.init) ?? "")).uppercased()
+        let firstChar = parts.first?.first.map { String($0) } ?? ""
+        let lastChar = parts.last?.first.map { String($0) } ?? ""
+        return (firstChar + lastChar).uppercased()
     }
 
     private var textStyle: HanaTextStyle {
