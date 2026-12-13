@@ -53,8 +53,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -129,9 +131,34 @@ fun HSwipeActions(
         }
     }
 
+    val accessibilityActions = buildList {
+        leadingAction?.let { action ->
+            add(
+                CustomAccessibilityAction(label = action.label) {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    currentLeading?.onAction?.invoke()
+                    true
+                },
+            )
+        }
+        trailingAction?.let { action ->
+            add(
+                CustomAccessibilityAction(label = action.label) {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    currentTrailing?.onAction?.invoke()
+                    true
+                },
+            )
+        }
+    }
+
     SwipeToDismissBox(
         state = dismissState,
-        modifier = modifier,
+        modifier = modifier.semantics {
+            if (accessibilityActions.isNotEmpty()) {
+                customActions = accessibilityActions
+            }
+        },
         enableDismissFromStartToEnd = leadingAction != null,
         enableDismissFromEndToStart = trailingAction != null,
         gesturesEnabled = gesturesEnabled,
@@ -435,6 +462,7 @@ fun HCarousel(
     val pagerState = state ?: rememberPagerState(
         initialPage = clampCarouselIndex(initialPage, itemCount),
     ) { itemCount }
+    val effectiveCount = pagerState.pageCount
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -450,13 +478,14 @@ fun HCarousel(
             itemContent(page)
         }
 
-        if (showIndicator && itemCount > 1) {
+        if (showIndicator && effectiveCount > 1) {
+            val activePage = clampCarouselIndex(pagerState.currentPage, effectiveCount)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(space.s2),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                repeat(itemCount) { index ->
-                    val isSelected = pagerState.currentPage == index
+                repeat(effectiveCount) { index ->
+                    val isSelected = activePage == index
                     val dotWidth by animateDpAsState(
                         targetValue = if (isSelected) space.s6 else space.s3,
                         animationSpec = tween(durationMillis = motion.fastMs),

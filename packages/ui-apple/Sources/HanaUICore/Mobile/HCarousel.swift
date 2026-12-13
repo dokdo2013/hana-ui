@@ -1,7 +1,7 @@
 import SwiftUI
 import HanaUITokens
 
-/// Horizontal paging carousel backed by iOS 17+ / macOS 14+ `scrollTargetBehavior(.paging)` and Hana page indicator dots.
+/// Horizontal paging carousel backed by iOS 17+ / macOS 14+ `scrollTargetBehavior` (`.paging` when `spacing == 0`, `.viewAligned` when `spacing > 0`) and Hana page indicator dots.
 public struct HCarousel<Data: RandomAccessCollection, ItemContent: View>: View where Data.Element: Identifiable, Data.Index == Int {
     @Environment(\.hanaTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -37,7 +37,7 @@ public struct HCarousel<Data: RandomAccessCollection, ItemContent: View>: View w
                 }
                 .scrollTargetLayout()
             }
-            .scrollTargetBehavior(.paging)
+            .modifier(HCarouselScrollTargetBehaviorModifier(spacing: spacing))
             .scrollPosition(id: $activeId)
             .onAppear {
                 if activeId == nil {
@@ -72,5 +72,18 @@ public struct HCarousel<Data: RandomAccessCollection, ItemContent: View>: View w
             }
         }
         .accessibilityElement(children: .contain)
+    }
+}
+
+private struct HCarouselScrollTargetBehaviorModifier: ViewModifier {
+    let spacing: CGFloat
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if spacing == 0 {
+            content.scrollTargetBehavior(.paging)
+        } else {
+            content.scrollTargetBehavior(.viewAligned)
+        }
     }
 }

@@ -217,39 +217,22 @@ public enum HActionSheetPresentationStyle: String, CaseIterable, Sendable, Hasha
     case nativeConfirmationDialog
 }
 
-/// Action list preset rendered inside an `HBottomSheet` or native SwiftUI `confirmationDialog`.
-public struct HActionSheet: View {
+private struct HanaActionSheetModifier: ViewModifier {
     @Environment(\.hanaTheme) private var theme
     @Environment(\.hanaStrings) private var strings
 
-    @Binding private var isOpen: Bool
-    private let title: String?
-    private let message: String?
-    private let items: [HActionSheetItem]
-    private let cancelLabel: String?
-    private let style: HActionSheetPresentationStyle
-
-    public init(
-        isOpen: Binding<Bool>,
-        title: String? = nil,
-        message: String? = nil,
-        items: [HActionSheetItem],
-        cancelLabel: String? = nil,
-        style: HActionSheetPresentationStyle = .sheet
-    ) {
-        self._isOpen = isOpen
-        self.title = title
-        self.message = message
-        self.items = items
-        self.cancelLabel = cancelLabel
-        self.style = style
-    }
+    @Binding var isOpen: Bool
+    let title: String?
+    let message: String?
+    let items: [HActionSheetItem]
+    let cancelLabel: String?
+    let style: HActionSheetPresentationStyle
 
     @ViewBuilder
-    public var body: some View {
+    func body(content: Content) -> some View {
         switch style {
         case .sheet:
-            HBottomSheet(isOpen: $isOpen, title: title, detents: [.medium]) {
+            content.hanaBottomSheet(isOpen: $isOpen, title: title, detents: [.medium]) {
                 VStack(alignment: .leading, spacing: theme.space.s4) {
                     if let message {
                         Text(message)
@@ -287,28 +270,88 @@ public struct HActionSheet: View {
             }
 
         case .nativeConfirmationDialog:
-            Color.clear
-                .frame(width: 0, height: 0)
-                .confirmationDialog(
-                    title ?? "",
-                    isPresented: $isOpen,
-                    titleVisibility: title == nil ? .hidden : .visible
-                ) {
-                    ForEach(items) { item in
-                        Button(item.title, role: item.destructive ? .destructive : nil) {
-                            isOpen = false
-                            item.action()
-                        }
-                        .disabled(item.disabled)
-                    }
-                    Button(cancelLabel ?? strings.cancel, role: .cancel) {
+            content.confirmationDialog(
+                title ?? "",
+                isPresented: $isOpen,
+                titleVisibility: title == nil ? .hidden : .visible
+            ) {
+                ForEach(items) { item in
+                    Button(item.title, role: item.destructive ? .destructive : nil) {
                         isOpen = false
+                        item.action()
                     }
-                } message: {
-                    if let message {
-                        Text(message)
-                    }
+                    .disabled(item.disabled)
                 }
+                Button(cancelLabel ?? strings.cancel, role: .cancel) {
+                    isOpen = false
+                }
+            } message: {
+                if let message {
+                    Text(message)
+                }
+            }
         }
+    }
+}
+
+public extension View {
+    /// Presents a Hana action sheet either as a bottom sheet or a native confirmation dialog anchored to this view.
+    func hanaActionSheet(
+        isOpen: Binding<Bool>,
+        title: String? = nil,
+        message: String? = nil,
+        items: [HActionSheetItem],
+        cancelLabel: String? = nil,
+        style: HActionSheetPresentationStyle = .nativeConfirmationDialog
+    ) -> some View {
+        modifier(
+            HanaActionSheetModifier(
+                isOpen: isOpen,
+                title: title,
+                message: message,
+                items: items,
+                cancelLabel: cancelLabel,
+                style: style
+            )
+        )
+    }
+}
+
+/// Action list preset rendered inside an `HBottomSheet` or native SwiftUI `confirmationDialog`.
+public struct HActionSheet: View {
+    @Binding private var isOpen: Bool
+    private let title: String?
+    private let message: String?
+    private let items: [HActionSheetItem]
+    private let cancelLabel: String?
+    private let style: HActionSheetPresentationStyle
+
+    public init(
+        isOpen: Binding<Bool>,
+        title: String? = nil,
+        message: String? = nil,
+        items: [HActionSheetItem],
+        cancelLabel: String? = nil,
+        style: HActionSheetPresentationStyle = .sheet
+    ) {
+        self._isOpen = isOpen
+        self.title = title
+        self.message = message
+        self.items = items
+        self.cancelLabel = cancelLabel
+        self.style = style
+    }
+
+    public var body: some View {
+        Color.clear
+            .frame(width: 0, height: 0)
+            .hanaActionSheet(
+                isOpen: $isOpen,
+                title: title,
+                message: message,
+                items: items,
+                cancelLabel: cancelLabel,
+                style: style
+            )
     }
 }

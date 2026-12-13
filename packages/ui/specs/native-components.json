@@ -127,7 +127,7 @@
       "symbols": [
         "HOTPInput"
       ],
-      "notes": "Segmented one-time-code input with native SMS autofill and paste handling."
+      "notes": "Segmented one-time-code input with paste handling; SMS autofill uses .oneTimeCode on iOS and SmsOtpCode on Android, while macOS provides clean single-field digit entry."
     },
     {
       "slug": "keyboard-accessory-bar",

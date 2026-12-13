@@ -47,7 +47,7 @@ public struct HCommandPalette: View {
     private let emptyText: String
 
     @State private var query = ""
-    @State private var selectedIndex = 0
+    @State private var selectedIndex: Int? = nil
     @FocusState private var isSearchFocused: Bool
 
     public init(
@@ -102,6 +102,32 @@ public struct HCommandPalette: View {
         orderedDisplayedItems(items: items, query: query).flatMap(\.items)
     }
 
+    public static func firstSelectableIndex(in items: [HCommandItem]) -> Int? {
+        items.firstIndex(where: { !$0.disabled })
+    }
+
+    public static func nextSelectableIndex(in items: [HCommandItem], from current: Int, delta: Int) -> Int? {
+        guard !items.isEmpty else { return nil }
+        let count = items.count
+        if delta == 0 {
+            if items.indices.contains(current) && !items[current].disabled {
+                return current
+            }
+            return firstSelectableIndex(in: items)
+        }
+        guard items.indices.contains(current) else {
+            return delta > 0 ? firstSelectableIndex(in: items) : items.lastIndex(where: { !$0.disabled })
+        }
+        let step = delta > 0 ? 1 : -1
+        for offset in 0..<count {
+            let candidate = ((current + delta + offset * step) % count + count) % count
+            if !items[candidate].disabled {
+                return candidate
+            }
+        }
+        return nil
+    }
+
     private var groupedItems: [(group: String, items: [HCommandItem])] {
         Self.orderedDisplayedItems(items: items, query: query)
     }
@@ -153,66 +179,74 @@ public struct HCommandPalette: View {
 
                         HDivider()
 
-                        ScrollView {
-                            VStack(alignment: .leading, spacing: theme.space.s4) {
-                                if displayedItems.isEmpty {
-                                    Text(emptyText)
-                                        .hanaText(theme.typography.callout)
-                                        .foregroundStyle(theme.color.textTertiary)
-                                        .frame(maxWidth: .infinity)
-                                        .padding(theme.space.s8)
-                                } else {
-                                    ForEach(groupedItems, id: \.group) { section in
-                                        VStack(alignment: .leading, spacing: theme.space.s1) {
-                                            Text(section.group)
-                                                .hanaText(theme.typography.caption2)
-                                                .fontWeight(.semibold)
-                                                .foregroundStyle(theme.color.textTertiary)
-                                                .padding(.horizontal, theme.space.s4)
-                                                .padding(.top, theme.space.s2)
+                        ScrollViewReader { proxy in
+                            ScrollView {
+                                VStack(alignment: .leading, spacing: theme.space.s4) {
+                                    if displayedItems.isEmpty {
+                                        Text(emptyText)
+                                            .hanaText(theme.typography.callout)
+                                            .foregroundStyle(theme.color.textTertiary)
+                                            .frame(maxWidth: .infinity)
+                                            .padding(theme.space.s8)
+                                    } else {
+                                        ForEach(groupedItems, id: \.group) { section in
+                                            VStack(alignment: .leading, spacing: theme.space.s1) {
+                                                Text(section.group)
+                                                    .hanaText(theme.typography.caption2)
+                                                    .fontWeight(.semibold)
+                                                    .foregroundStyle(theme.color.textTertiary)
+                                                    .padding(.horizontal, theme.space.s4)
+                                                    .padding(.top, theme.space.s2)
 
-                                            ForEach(section.items) { item in
-                                                let flatIndex = displayedItems.firstIndex(where: { $0.id == item.id }) ?? -1
-                                                let isSelected = flatIndex == selectedIndex
-                                                Button {
-                                                    run(item)
-                                                } label: {
-                                                    HStack(spacing: theme.space.s3) {
-                                                        if let icon = item.icon {
-                                                            HIcon(icon, size: .sm, color: isSelected ? theme.color.accentSubtleText : theme.color.iconSecondary)
-                                                        }
-                                                        VStack(alignment: .leading, spacing: 2) {
-                                                            HHighlight(text: item.title, query: query)
-                                                            if let sub = item.subtitle {
-                                                                Text(sub)
-                                                                    .hanaText(theme.typography.caption)
-                                                                    .foregroundStyle(theme.color.textSecondary)
+                                                ForEach(section.items) { item in
+                                                    let flatIndex = displayedItems.firstIndex(where: { $0.id == item.id }) ?? -1
+                                                    let isSelected = flatIndex == selectedIndex
+                                                    Button {
+                                                        run(item)
+                                                    } label: {
+                                                        HStack(spacing: theme.space.s3) {
+                                                            if let icon = item.icon {
+                                                                HIcon(icon, size: .sm, color: isSelected ? theme.color.accentSubtleText : theme.color.iconSecondary)
+                                                            }
+                                                            VStack(alignment: .leading, spacing: 2) {
+                                                                HHighlight(text: item.title, query: query)
+                                                                if let sub = item.subtitle {
+                                                                    Text(sub)
+                                                                        .hanaText(theme.typography.caption)
+                                                                        .foregroundStyle(theme.color.textSecondary)
+                                                                }
+                                                            }
+                                                            Spacer()
+                                                            if let shortcut = item.shortcut {
+                                                                HKbd(shortcut)
                                                             }
                                                         }
-                                                        Spacer()
-                                                        if let shortcut = item.shortcut {
-                                                            HKbd(shortcut)
-                                                        }
+                                                        .padding(.horizontal, theme.space.s4)
+                                                        .padding(.vertical, theme.space.s3)
+                                                        .background(
+                                                            isSelected ? theme.color.accentSubtle : .clear,
+                                                            in: RoundedRectangle(cornerRadius: theme.radius.sm, style: .continuous)
+                                                        )
+                                                        .contentShape(Rectangle())
                                                     }
-                                                    .padding(.horizontal, theme.space.s4)
-                                                    .padding(.vertical, theme.space.s3)
-                                                    .background(
-                                                        isSelected ? theme.color.accentSubtle : .clear,
-                                                        in: RoundedRectangle(cornerRadius: theme.radius.sm, style: .continuous)
-                                                    )
-                                                    .contentShape(Rectangle())
+                                                    .id(item.id)
+                                                    .buttonStyle(.plain)
+                                                    .disabled(item.disabled)
+                                                    .opacity(item.disabled ? 0.45 : 1)
                                                 }
-                                                .buttonStyle(.plain)
-                                                .disabled(item.disabled)
-                                                .opacity(item.disabled ? 0.45 : 1)
                                             }
                                         }
                                     }
                                 }
+                                .padding(theme.space.s3)
                             }
-                            .padding(theme.space.s3)
+                            .frame(maxHeight: 360)
+                            .onChange(of: selectedIndex) { _, newIndex in
+                                let items = displayedItems
+                                guard let newIndex, items.indices.contains(newIndex) else { return }
+                                proxy.scrollTo(items[newIndex].id, anchor: .center)
+                            }
                         }
-                        .frame(maxHeight: 360)
                     }
                     .frame(maxWidth: 560)
                     .background(theme.color.surfaceOverlay, in: shape)
@@ -220,24 +254,31 @@ public struct HCommandPalette: View {
                     .hanaShadow(.lg)
                     .padding(theme.space.s6)
                     .onAppear {
+                        selectedIndex = Self.firstSelectableIndex(in: displayedItems)
                         isSearchFocused = true
                     }
                     .onChange(of: query) { _, _ in
-                        selectedIndex = 0
+                        selectedIndex = Self.firstSelectableIndex(in: displayedItems)
                     }
                     .onKeyPress(.escape) {
                         isOpen = false
                         return .handled
                     }
                     .onKeyPress(.downArrow) {
-                        if !displayedItems.isEmpty {
-                            selectedIndex = (selectedIndex + 1) % displayedItems.count
+                        let items = displayedItems
+                        if let current = selectedIndex {
+                            selectedIndex = Self.nextSelectableIndex(in: items, from: current, delta: 1)
+                        } else {
+                            selectedIndex = Self.firstSelectableIndex(in: items)
                         }
                         return .handled
                     }
                     .onKeyPress(.upArrow) {
-                        if !displayedItems.isEmpty {
-                            selectedIndex = (selectedIndex - 1 + displayedItems.count) % displayedItems.count
+                        let items = displayedItems
+                        if let current = selectedIndex {
+                            selectedIndex = Self.nextSelectableIndex(in: items, from: current, delta: -1)
+                        } else {
+                            selectedIndex = items.lastIndex(where: { !$0.disabled })
                         }
                         return .handled
                     }
@@ -248,19 +289,26 @@ public struct HCommandPalette: View {
         }
         .onChange(of: isOpen) { _, open in
             if open {
-                selectedIndex = 0
+                selectedIndex = Self.firstSelectableIndex(in: displayedItems)
                 isSearchFocused = true
             } else {
                 isSearchFocused = false
                 query = ""
-                selectedIndex = 0
+                selectedIndex = nil
             }
         }
     }
 
     private func executeSelected() {
-        guard displayedItems.indices.contains(selectedIndex) else { return }
-        run(displayedItems[selectedIndex])
+        let items = displayedItems
+        let targetIndex: Int?
+        if let selectedIndex, items.indices.contains(selectedIndex), !items[selectedIndex].disabled {
+            targetIndex = selectedIndex
+        } else {
+            targetIndex = Self.firstSelectableIndex(in: items)
+        }
+        guard let targetIndex, items.indices.contains(targetIndex) else { return }
+        run(items[targetIndex])
     }
 
     private func run(_ item: HCommandItem) {
@@ -268,7 +316,7 @@ public struct HCommandPalette: View {
         HanaHaptics.selection()
         isOpen = false
         query = ""
-        selectedIndex = 0
+        selectedIndex = nil
         item.action()
     }
 }

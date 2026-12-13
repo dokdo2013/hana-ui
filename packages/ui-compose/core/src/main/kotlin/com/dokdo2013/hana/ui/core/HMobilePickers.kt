@@ -30,6 +30,7 @@ import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -196,6 +197,16 @@ fun normalizeOtpInput(raw: String, length: Int): String {
 }
 
 /**
+ * Pure helper returning `true` when [nextCode] has reached [length] and has not already
+ * triggered completion for [lastCompleted].
+ */
+fun shouldFireOtpComplete(
+    nextCode: String,
+    length: Int,
+    lastCompleted: String?,
+): Boolean = length > 0 && nextCode.length == length && nextCode != lastCompleted
+
+/**
  * One-time passcode input backed by a single real [BasicTextField] so SMS autofill,
  * full-code paste, and TalkBack semantics work natively while rendering individual slot boxes.
  */
@@ -216,11 +227,18 @@ fun HOTPInput(
     val border = HanaTheme.border
     val focusManager = LocalFocusManager.current
     var isFocused by remember { mutableStateOf(false) }
+    var lastCompleted by remember { mutableStateOf<String?>(null) }
 
     val safeLength = length.coerceAtLeast(1)
     val sanitized = normalizeOtpInput(value, safeLength)
     val isError = !error.isNullOrBlank()
     val slotShape = RoundedCornerShape(radius.md)
+
+    LaunchedEffect(sanitized, safeLength) {
+        if (sanitized.length < safeLength) {
+            lastCompleted = null
+        }
+    }
 
     Column(
         modifier = modifier.alpha(if (enabled) 1f else 0.45f),
@@ -231,8 +249,12 @@ fun HOTPInput(
             onValueChange = { raw ->
                 val next = normalizeOtpInput(raw, safeLength)
                 if (next != sanitized) {
+                    if (next.length < safeLength) {
+                        lastCompleted = null
+                    }
                     onValueChange(next)
-                    if (next.length == safeLength) {
+                    if (shouldFireOtpComplete(next, safeLength, lastCompleted)) {
+                        lastCompleted = next
                         onComplete?.invoke(next)
                     }
                 }
@@ -245,7 +267,8 @@ fun HOTPInput(
             ),
             keyboardActions = KeyboardActions(
                 onDone = {
-                    if (sanitized.length == safeLength) {
+                    if (shouldFireOtpComplete(sanitized, safeLength, lastCompleted)) {
+                        lastCompleted = sanitized
                         onComplete?.invoke(sanitized)
                     }
                     focusManager.clearFocus()
@@ -259,52 +282,61 @@ fun HOTPInput(
                     contentType = ContentType.SmsOtpCode
                     stateDescription = "${sanitized.length} / $safeLength"
                 },
-            decorationBox = {
+            decorationBox = { innerTextField ->
                 val activeIndex = sanitized.length.coerceAtMost(safeLength - 1)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(space.s3),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    repeat(safeLength) { index ->
-                        val isActiveSlot = isFocused && enabled && index == activeIndex
-                        val slotBorderColor = when {
-                            isError -> colors.danger
-                            isActiveSlot -> colors.focusRing
-                            index < sanitized.length -> colors.borderStrong
-                            else -> colors.border
-                        }
-                        val slotBorderWidth = if (isError || isActiveSlot) {
-                            border.focusRing
-                        } else {
-                            border.thin
-                        }
-                        val slotBg = if (enabled) colors.surface else colors.surfaceSecondary
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .alpha(0.01f),
+                    ) {
+                        innerTextField()
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(space.s3),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        repeat(safeLength) { index ->
+                            val isActiveSlot = isFocused && enabled && index == activeIndex
+                            val slotBorderColor = when {
+                                isError -> colors.danger
+                                isActiveSlot -> colors.focusRing
+                                index < sanitized.length -> colors.borderStrong
+                                else -> colors.border
+                            }
+                            val slotBorderWidth = if (isError || isActiveSlot) {
+                                border.focusRing
+                            } else {
+                                border.thin
+                            }
+                            val slotBg = if (enabled) colors.surface else colors.surfaceSecondary
 
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .widthIn(min = HanaTheme.size.controlMd)
-                                .height(HanaTheme.size.controlLg)
-                                .clip(slotShape)
-                                .background(slotBg)
-                                .border(slotBorderWidth, slotBorderColor, slotShape),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            if (index < sanitized.length) {
-                                HText(
-                                    text = if (masked) "•" else sanitized[index].toString(),
-                                    variant = HTextVariant.Title3,
-                                    color = colors.textPrimary,
-                                    fontWeight = FontWeight.SemiBold,
-                                )
-                            } else if (isActiveSlot) {
-                                Box(
-                                    modifier = Modifier
-                                        .width(border.focusRing)
-                                        .height(space.s6)
-                                        .background(colors.focusRing),
-                                )
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .widthIn(min = HanaTheme.size.controlMd)
+                                    .height(HanaTheme.size.controlLg)
+                                    .clip(slotShape)
+                                    .background(slotBg)
+                                    .border(slotBorderWidth, slotBorderColor, slotShape),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (index < sanitized.length) {
+                                    HText(
+                                        text = if (masked) "•" else sanitized[index].toString(),
+                                        variant = HTextVariant.Title3,
+                                        color = colors.textPrimary,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                } else if (isActiveSlot) {
+                                    Box(
+                                        modifier = Modifier
+                                            .width(border.focusRing)
+                                            .height(space.s6)
+                                            .background(colors.focusRing),
+                                    )
+                                }
                             }
                         }
                     }

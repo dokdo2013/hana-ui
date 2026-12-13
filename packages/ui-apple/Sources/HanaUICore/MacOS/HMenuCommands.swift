@@ -17,13 +17,13 @@ public struct HMenuShortcut: Sendable, Hashable {
         self.modifiers = modifiers
     }
 
-    /// Human-readable shortcut badge string such as `"⌘N"` or `"⌘⇧P"`.
+    /// Human-readable shortcut badge string such as `"⌘N"` or `"⇧⌘P"`.
     public var display: String {
         var result = ""
         if modifiers.contains(.control) { result += "⌃" }
         if modifiers.contains(.option) { result += "⌥" }
-        if modifiers.contains(.command) { result += "⌘" }
         if modifiers.contains(.shift) { result += "⇧" }
+        if modifiers.contains(.command) { result += "⌘" }
         result += String(key).uppercased()
         return result
     }

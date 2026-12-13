@@ -22,6 +22,22 @@ class HanaMobileTest {
     }
 
     @Test
+    fun shouldFireOtpCompleteDeduplicatesAndResetsOnBackspace() {
+        // Incomplete code does not fire
+        assertFalse(shouldFireOtpComplete("12345", length = 6, lastCompleted = null))
+        // Reaching length fires once
+        assertTrue(shouldFireOtpComplete("123456", length = 6, lastCompleted = null))
+        // Pressing Done or re-emitting the same completed code does not re-fire
+        assertFalse(shouldFireOtpComplete("123456", length = 6, lastCompleted = "123456"))
+        // After backspace (lastCompleted reset to null) and re-entry, it fires again
+        assertTrue(shouldFireOtpComplete("123456", length = 6, lastCompleted = null))
+        // Entering a different complete code also fires
+        assertTrue(shouldFireOtpComplete("654321", length = 6, lastCompleted = "123456"))
+        // Non-positive length never fires
+        assertFalse(shouldFireOtpComplete("", length = 0, lastCompleted = null))
+    }
+
+    @Test
     fun swipeActionConfigPreservesToneAndDismissBehavior() {
         var triggered = false
         val deleteAction = HSwipeAction(
@@ -85,5 +101,10 @@ class HanaMobileTest {
         assertEquals(1f, carouselPageFraction(4, 0f, itemCount = 5), 0.0001f)
         assertEquals(0.625f, carouselPageFraction(2, 0.5f, itemCount = 5), 0.0001f)
         assertEquals(1f, carouselPageFraction(4, 0.5f, itemCount = 5), 0.0001f)
+
+        // External PagerState pageCount smaller than itemCount clamps safely within effectiveCount
+        val externalEffectiveCount = 3
+        assertEquals(2, clampCarouselIndex(index = 4, itemCount = externalEffectiveCount))
+        assertEquals(0, clampCarouselIndex(index = 1, itemCount = 0))
     }
 }

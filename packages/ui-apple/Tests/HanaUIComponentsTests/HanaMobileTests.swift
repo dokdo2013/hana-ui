@@ -156,6 +156,11 @@ final class HanaMobileTests: XCTestCase {
             Text(slide.title)
         }
         XCTAssertNotNil(noDots)
+
+        let spaced = HCarousel(slides, spacing: 12, showIndicators: true) { slide in
+            Text(slide.title)
+        }
+        XCTAssertNotNil(spaced)
     }
 
     func testPermissionPromptInstantiates() {
@@ -172,6 +177,59 @@ final class HanaMobileTests: XCTestCase {
             )
             XCTAssertNotNil(prompt)
         }
+    }
+
+    func testPermissionPromptDeniedDoesNotInvokeRequest() {
+        XCTAssertEqual(
+            HPermissionPrompt.resolvePrimaryAction(
+                status: .denied,
+                hasCustomOpenSettings: true,
+                supportsSystemSettingsURL: false
+            ),
+            .openCustomSettings
+        )
+        XCTAssertEqual(
+            HPermissionPrompt.resolvePrimaryAction(
+                status: .denied,
+                hasCustomOpenSettings: false,
+                supportsSystemSettingsURL: true
+            ),
+            .openSystemSettings
+        )
+        XCTAssertEqual(
+            HPermissionPrompt.resolvePrimaryAction(
+                status: .denied,
+                hasCustomOpenSettings: false,
+                supportsSystemSettingsURL: false
+            ),
+            .none
+        )
+
+        var requestCount = 0
+        var settingsCount = 0
+        HPermissionPrompt.performPrimaryAction(
+            status: .denied,
+            onRequest: { requestCount += 1 },
+            onOpenSettings: nil,
+            openSystemSettings: nil
+        )
+        XCTAssertEqual(requestCount, 0)
+
+        HPermissionPrompt.performPrimaryAction(
+            status: .denied,
+            onRequest: { requestCount += 1 },
+            onOpenSettings: { settingsCount += 1 },
+            openSystemSettings: nil
+        )
+        XCTAssertEqual(requestCount, 0)
+        XCTAssertEqual(settingsCount, 1)
+
+        HPermissionPrompt.performPrimaryAction(
+            status: .notDetermined,
+            onRequest: { requestCount += 1 },
+            onOpenSettings: nil
+        )
+        XCTAssertEqual(requestCount, 1)
     }
 
     func testShareActionInstantiates() {
@@ -216,5 +274,15 @@ final class HanaMobileTests: XCTestCase {
             style: .nativeConfirmationDialog
         )
         XCTAssertNotNil(dialogMode)
+
+        let anchoredModifier = Button("Actions") {}
+            .hanaActionSheet(
+                isOpen: .constant(false),
+                title: "Confirm",
+                message: "Anchored to trigger",
+                items: items,
+                cancelLabel: "Keep"
+            )
+        XCTAssertNotNil(anchoredModifier)
     }
 }
