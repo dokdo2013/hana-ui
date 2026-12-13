@@ -1,7 +1,8 @@
 import * as React from 'react';
-import { BrandIcon, Icon, SegmentedControl, Text, brandIconNames, iconNames, type IconWeight } from '@dokdo2013/hana-ui-react';
-import { CodeBlock, DataTable, DocPage, H2, H3, InlineCode, P, Callout } from '../kit';
-import { useL, useT, type Localized } from '../i18n';
+import { BrandIcon, Icon, SegmentedControl, Text, brandIconNames, copyText, iconNames, type IconWeight } from '@dokdo2013/hana-ui-react';
+import { DataTable, DocPage, H2, H3, InlineCode, P, Callout, PlatformCode } from '../kit';
+import { S, useL, useT, type Localized } from '../i18n';
+import { brandCodeSnippet, formatToken, iconCodeSnippet, usePlatform } from '../platform';
 import { readToken, resolveColor, flatten, contrast, useOverrides, SEMANTIC_COLORS } from '../theme';
 
 /* ── Color ── */
@@ -68,6 +69,7 @@ const USAGE: Record<string, Localized> = {
 
 function SemanticTable() {
   const t = useT();
+  const [platform] = usePlatform();
   const rows = useResolved(() =>
     SEMANTIC_COLORS.map((n) => {
       const l = resolveColor(n, 'light');
@@ -81,7 +83,7 @@ function SemanticTable() {
       {v}
     </span>
   );
-  return <DataTable head={['Token', 'Light', 'Dark', 'Usage']} mono={[0, 1, 2]} rows={rows.map(({ n, l, d }) => [n, cell(l, 'light', n), cell(d, 'dark', n), t(USAGE[n] ?? '')])} />;
+  return <DataTable head={['Token', 'Light', 'Dark', 'Usage']} mono={[0, 1, 2]} rows={rows.map(({ n, l, d }) => [formatToken(n, platform), cell(l, 'light', n), cell(d, 'dark', n), t(USAGE[n] ?? '')])} />;
 }
 
 function ContrastTable() {
@@ -128,10 +130,33 @@ export function ColorPage() {
       eyebrow={t(EYEBROW)}
       title={L('Color', '색상')}
       description={L(
-        'Warm grays carry the interface, with one accent color (Butter #f2c230) and four status colors. Screens use semantic tokens only.',
-        '웜 그레이 중심의 무채색 위에 액센트 색상(Butter #f2c230) 하나와 상태 색상 4개를 씁니다. 화면에서는 시맨틱 토큰만 씁니다.',
+        'Warm grays carry the interface, with one accent color (Butter #f2c230) and four status colors. Screens use semantic tokens only across Web, Android, and Apple.',
+        '웜 그레이 중심의 무채색 위에 액센트 색상(Butter #f2c230) 하나와 상태 색상 4개를 씁니다. Web·Android·Apple 모두 시맨틱 토큰만 씁니다.',
       )}
     >
+      <H2>{{ en: 'Usage', ko: '사용법' }}</H2>
+      <PlatformCode
+        webLang="css"
+        composeLang="kotlin"
+        swiftuiLang="swift"
+        web={`.card {
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+}`}
+        compose={`Box(
+    modifier = Modifier
+        .background(HanaTheme.color.surface)
+        .border(HanaTheme.border.thin, HanaTheme.color.border),
+) {
+    HText("Title", color = HanaTheme.color.textPrimary)
+}`}
+        swiftui={`@Environment(\\.hanaTheme) private var theme
+
+Text("Title")
+    .foregroundStyle(theme.color.textPrimary)
+    .background(theme.color.surface)`}
+      />
       <H2>{{ en: 'Semantic Tokens', ko: '시맨틱 토큰' }}</H2>
       <SemanticTable />
       <H2>{{ en: 'Contrast', ko: '대비' }}</H2>
@@ -167,12 +192,13 @@ const TYPE: [string, string, Localized][] = [
   ['label', 'Label', { en: 'Save changes', ko: '저장하기' }],
   ['callout', 'Callout', { en: 'Changed yesterday at 22:10', ko: '어제 22:10에 변경' }],
   ['caption', 'Caption', { en: 'Checked 3 min ago', ko: '3분 전 확인' }],
-  ['caption-2', 'Caption 2', { en: 'BETA 0.2.0', ko: 'BETA 0.2.0' }],
+  ['caption-2', 'Caption 2', { en: 'BETA 0.4.0', ko: 'BETA 0.4.0' }],
 ];
 
 export function TypographyPage() {
   const t = useT();
   const L = useL();
+  const [platform] = usePlatform();
   const vals = useResolved(() =>
     TYPE.map(([k]) => ({
       size: readToken(`--text-${k}-size`).replace(/var\(--font-size-(\d+)\)/, '$1px'),
@@ -186,17 +212,18 @@ export function TypographyPage() {
       eyebrow={t(EYEBROW)}
       title={L('Typography', '타이포그래피')}
       description={L(
-        'Geist draws Latin letters and numerals; Pretendard draws Hangul. Body text is 14px and the type scale has 11 steps.',
-        '라틴 문자와 숫자는 Geist, 한글은 Pretendard로 렌더링합니다. 본문 기본 크기는 14px이고 타입 스케일은 11단계입니다.',
+        'Geist draws Latin letters and numerals; Pretendard draws Hangul. Body text is 14px/sp/pt and the type scale has 11 steps. Variable TTF fonts ship inside Android and Apple packages.',
+        '라틴·숫자는 Geist, 한글은 Pretendard로 렌더링합니다. 본문 기본 크기는 14px/sp/pt이고 타입 스케일은 11단계입니다. Android·Apple 패키지에도 Variable TTF가 함께 번들됩니다.',
       )}
     >
       <H2>{{ en: 'Font Family', ko: '폰트 패밀리' }}</H2>
       <DataTable
-        head={['Token', 'Stack', { en: 'Usage', ko: '사용법' }]}
-        mono={[0, 1]}
+        head={[{ en: 'Platform', ko: '플랫폼' }, 'Sans', 'Mono', { en: 'Scaling', ko: '동적 크기' }]}
+        mono={[1, 2]}
         rows={[
-          ['--font-sans', "'Geist', 'Pretendard', system-ui", L('All UI', 'UI 전체')],
-          ['--font-mono', "'Geist Mono', ui-monospace", L('Code, IDs, hashes', '코드, ID, 해시')],
+          ['Web', "'Geist', 'Pretendard', system-ui", "'Geist Mono', ui-monospace", 'px / browser zoom'],
+          ['Android (Compose)', 'Pretendard Variable TTF (HanaFonts.sans)', 'Geist Mono Variable TTF (HanaFonts.mono)', 'sp (Android fontScale)'],
+          ['Apple (SwiftUI)', 'Geist Variable + CoreText cascade Pretendard Variable', 'Geist Mono Variable TTF', 'iOS Dynamic Type (@ScaledMetric) / macOS exact pt'],
         ]}
       />
       <div className="docs-specimen">
@@ -225,31 +252,21 @@ export function TypographyPage() {
         ))}
       </div>
       <DataTable
-        head={[{ en: 'Style', ko: '스타일' }, { en: 'Token prefix', ko: '토큰 접두사' }, { en: 'Size', ko: '크기' }, { en: 'Line height', ko: '줄 높이' }, { en: 'Letter spacing', ko: '자간' }, { en: 'Weight', ko: '굵기' }]}
+        head={[{ en: 'Style', ko: '스타일' }, 'Token', { en: 'Size', ko: '크기' }, { en: 'Line height', ko: '줄 높이' }, { en: 'Letter spacing', ko: '자간' }, { en: 'Weight', ko: '굵기' }]}
         mono={[1, 2, 3, 4, 5]}
-        rows={TYPE.map(([k, label], i) => [label, `--text-${k}-*`, vals[i]?.size, vals[i]?.lh, vals[i]?.ls, vals[i]?.w])}
+        rows={TYPE.map(([k, label], i) => [label, formatToken(`--text-${k}-*`, platform), vals[i]?.size, vals[i]?.lh, vals[i]?.ls, vals[i]?.w])}
       />
-      <H2>{{ en: 'Font Weight', ko: '폰트 굵기' }}</H2>
-      <DataTable
-        head={['Token', { en: 'Value', ko: '값' }, { en: 'Usage', ko: '사용법' }]}
-        mono={[0, 1]}
-        rows={[
-          ['--font-weight-regular', '400', L('Body text', '본문')],
-          ['--font-weight-medium', '500', L('Labels, low-emphasis buttons', '레이블, 강조가 약한 버튼')],
-          ['--font-weight-semibold', '600', L('Headings, Button', '제목, Button')],
-        ]}
+      <H2>{{ en: 'Numbers & Usage', ko: '숫자 및 사용법' }}</H2>
+      <PlatformCode
+        web={`<Text variant="title-3" tabular>1,284.00</Text>
+<Text variant="body" color="secondary">Next sync tomorrow at 06:00.</Text>`}
+        compose={`HText("1,284.00", style = HTextVariant.Title3, tabular = true)
+HText("Next sync tomorrow at 06:00.", style = HTextVariant.Body, tone = HTextTone.Secondary)`}
+        swiftui={`HText("1,284.00", style: .title3, tabular: true)
+HText("Next sync tomorrow at 06:00.", style: .body, tone: .secondary)
+// Or apply to any SwiftUI Text:
+Text("1,284.00").hanaText(HanaTheme.typography.title3, tabular: true)`}
       />
-      <H2>{{ en: 'Numbers', ko: '숫자' }}</H2>
-      <P>
-        {L(
-          <>
-            Numbers use <InlineCode>font-variant-numeric: tabular-nums</InlineCode> so digits line up. It applies automatically with <InlineCode>{'<Text tabular>'}</InlineCode> and in Stat and numeric Table columns.
-          </>,
-          <>
-            숫자는 <InlineCode>font-variant-numeric: tabular-nums</InlineCode>로 자릿수 폭을 맞춥니다. <InlineCode>{'<Text tabular>'}</InlineCode> 또는 Stat, Table의 숫자 열에 자동 적용됩니다.
-          </>,
-        )}
-      </P>
       <div className="docs-specimen">
         <Text tabular variant="title-3" as="div">
           1,111.11
@@ -261,12 +278,8 @@ export function TypographyPage() {
       <H2>{{ en: 'Line Breaking', ko: '줄바꿈' }}</H2>
       <P>
         {L(
-          <>
-            Korean text uses <InlineCode>word-break: keep-all</InlineCode> so lines never break in the middle of a word.
-          </>,
-          <>
-            한글은 단어 중간에서 줄이 바뀌지 않도록 <InlineCode>word-break: keep-all</InlineCode>을 씁니다.
-          </>,
+          'Web sets word-break: keep-all for Hangul. Android uses LineBreak.Paragraph and Apple uses native CoreText Korean word wrapping.',
+          'Web은 word-break: keep-all을 쓰고, Android는 LineBreak.Paragraph, Apple은 CoreText 한글 단어 줄바꿈을 따릅니다.',
         )}
       </P>
     </DocPage>
@@ -279,29 +292,38 @@ const MULT = [0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16];
 export function SpacingPage() {
   const t = useT();
   const L = useL();
+  const [platform] = usePlatform();
   const unit = useResolved(() => parseFloat(readToken('--space-unit')) || 4);
+  const unitLabel = platform === 'compose' ? 'dp' : platform === 'swiftui' ? 'pt' : 'px';
   return (
-    <DocPage eyebrow={t(EYEBROW)} title={L('Spacing', '간격')} description={L('Every space is a multiple of the 4px base unit.', '모든 간격은 4px 기본 단위의 배수입니다.')}>
+    <DocPage
+      eyebrow={t(EYEBROW)}
+      title={L('Spacing', '간격')}
+      description={L('Every space is a multiple of the 4px/dp/pt base unit across Web, Android, and Apple.', '모든 간격은 Web·Android·Apple 공통으로 4px/dp/pt 기본 단위의 배수입니다.')}
+    >
       <H2>{{ en: 'Scale', ko: '스케일' }}</H2>
       <div className="docs-space-scale">
         {SPACE.map((s, i) => (
           <div key={s} className="docs-space-row">
-            <code>--space-{s}</code>
-            <span>{Math.round(MULT[i] * unit * 10) / 10}px</span>
+            <code>{formatToken(`--space-${s}`, platform)}</code>
+            <span>
+              {Math.round(MULT[i] * unit * 10) / 10}
+              {unitLabel}
+            </span>
             <div className="docs-space-bar" style={{ width: `var(--space-${s})` }} />
           </div>
         ))}
       </div>
-      <H2>{{ en: 'Sizing', ko: '크기' }}</H2>
+      <H2>{{ en: 'Sizing & Control Density', ko: '크기 및 컨트롤 밀도' }}</H2>
       <DataTable
         head={['Token', { en: 'Value', ko: '값' }, { en: 'Usage', ko: '사용법' }]}
         mono={[0, 1]}
         rows={[
-          ['--size-control-sm', '32px', 'Small button, compact control'],
-          ['--size-control-md', '40px', 'Button, Icon Button, Search Field'],
-          ['--size-control-lg', '52px', 'Text Field, Select, Large button'],
-          ['--size-touch-target', '44px', L('Minimum touch target', '최소 터치 영역')],
-          ['--size-icon-sm / md / lg', '16 / 20 / 24px', ''],
+          [formatToken('--size-control-sm', platform), `32${unitLabel}`, L('Dense desktop / macOS default / admin tables', '조밀한 데스크톱, macOS 기본, 관리자 표')],
+          [formatToken('--size-control-md', platform), `40${unitLabel}`, L('Web, Android, iOS default control height', 'Web·Android·iOS 기본 컨트롤 높이')],
+          [formatToken('--size-control-lg', platform), `52${unitLabel}`, L('Primary mobile CTA, large touch fields', '모바일 주요 CTA, 큰 터치 입력칸')],
+          [formatToken('--size-touch-target', platform), `44${unitLabel}`, L('Minimum touch target on touch devices', '터치 기기 최소 터치 영역')],
+          [formatToken('--size-icon-sm', platform) + ' / md / lg', `16 / 20 / 24${unitLabel}`, ''],
         ]}
       />
     </DocPage>
@@ -312,7 +334,9 @@ export function SpacingPage() {
 export function RadiusPage() {
   const t = useT();
   const L = useL();
+  const [platform] = usePlatform();
   const scale = useResolved(() => parseFloat(readToken('--radius-scale')) || 1);
+  const unitLabel = platform === 'compose' ? 'dp' : platform === 'swiftui' ? 'pt' : 'px';
   const r: [string, number, string][] = [
     ['xs', 6, 'Tag, Tooltip'],
     ['sm', 10, 'Small button, Menu item'],
@@ -322,25 +346,44 @@ export function RadiusPage() {
     ['2xl', 28, 'Dialog, Bottom Sheet'],
   ];
   return (
-    <DocPage eyebrow={t(EYEBROW)} title={L('Radius', '곡률')} description={L('Generous radii by default. One value, --radius-scale, adjusts them all together.', '큰 곡률을 기본으로 합니다. --radius-scale 하나로 전체 곡률을 함께 조정합니다.')}>
+    <DocPage
+      eyebrow={t(EYEBROW)}
+      title={L('Radius', '곡률')}
+      description={L('Generous radii by default. Scale all radii together with --radius-scale on Web or radiusScale on Compose and SwiftUI.', '큰 곡률을 기본으로 합니다. Web의 --radius-scale, Compose·SwiftUI의 radiusScale 하나로 전체 곡률을 함께 조정합니다.')}
+    >
       <div className="docs-radius-grid">
         {r.map(([n, v, use]) => (
           <div key={n}>
             <div className="docs-radius-box" style={{ borderRadius: `var(--radius-${n})` }} />
-            <code>--radius-{n}</code>
+            <code>{formatToken(`--radius-${n}`, platform)}</code>
             <div className="docs-radius-val">
-              {Math.round(v * scale)}px <span>{use}</span>
+              {Math.round(v * scale)}
+              {unitLabel} <span>{use}</span>
             </div>
           </div>
         ))}
         <div>
           <div className="docs-radius-box" style={{ borderRadius: 'var(--radius-full)' }} />
-          <code>--radius-full</code>
+          <code>{formatToken('--radius-full', platform)}</code>
           <div className="docs-radius-val">
-            999px <span>Pill, Avatar, Switch</span>
+            999{unitLabel} <span>Pill, Avatar, Switch</span>
           </div>
         </div>
       </div>
+      <H2>{{ en: 'Usage', ko: '사용법' }}</H2>
+      <PlatformCode
+        webLang="css"
+        composeLang="kotlin"
+        swiftuiLang="swift"
+        web={`.card { border-radius: var(--radius-xl); }
+.compact { --radius-scale: 0.8; }`}
+        compose={`Modifier.clip(RoundedCornerShape(HanaTheme.radius.xl))
+// Scale globally:
+HanaTheme(radiusScale = 0.8f) { App() }`}
+        swiftui={`.clipShape(RoundedRectangle(cornerRadius: HanaTheme.radius.xl, style: .continuous))
+// Scale globally:
+HanaThemeProvider(radiusScale: 0.8) { ContentView() }`}
+      />
     </DocPage>
   );
 }
@@ -349,6 +392,7 @@ export function RadiusPage() {
 export function ElevationPage() {
   const t = useT();
   const L = useL();
+  const [platform] = usePlatform();
   const levels = [
     ['--color-background', 'Level 0', 'Page'],
     ['--color-surface', 'Level 1', 'Card'],
@@ -359,8 +403,8 @@ export function ElevationPage() {
     <div data-theme={theme} className="docs-theme-pane">
       <div className="docs-theme-pane-label">{theme === 'light' ? 'Light' : 'Dark'}</div>
       <div className="docs-elev-row">
-        {levels.map(([t, l, u], i) => (
-          <div key={t} className="docs-elev" style={{ background: `var(${t})`, boxShadow: i === 3 ? 'var(--shadow-lg), inset 0 0 0 1px var(--color-border-overlay)' : i === 0 ? 'inset 0 0 0 1px var(--color-border)' : 'none' }}>
+        {levels.map(([tok, l, u], i) => (
+          <div key={tok} className="docs-elev" style={{ background: `var(${tok})`, boxShadow: i === 3 ? 'var(--shadow-lg), inset 0 0 0 1px var(--color-border-overlay)' : i === 0 ? 'inset 0 0 0 1px var(--color-border)' : 'none' }}>
             <b>{l}</b>
             <span>{u}</span>
           </div>
@@ -373,8 +417,8 @@ export function ElevationPage() {
       eyebrow={t(EYEBROW)}
       title={L('Elevation', '엘리베이션')}
       description={L(
-        'Light shows layers as white surfaces on the background; Dark shows them as lighter surfaces the closer they are. Shadows are for overlays only.',
-        '라이트 테마는 배경 위 흰 서피스로, 다크 테마는 앞에 있을수록 밝은 서피스로 계층을 표현합니다. 그림자는 오버레이에만 씁니다.',
+        'Light shows layers as white surfaces on the background; Dark shows them as lighter surfaces the closer they are. Multi-layer shadows are for overlays only.',
+        '라이트 테마는 배경 위 흰 서피스로, 다크 테마는 앞에 있을수록 밝은 서피스로 계층을 표현합니다. 다중 그림자는 오버레이에만 씁니다.',
       )}
     >
       <H2>{{ en: 'Surface Levels', ko: '서피스 단계' }}</H2>
@@ -386,11 +430,31 @@ export function ElevationPage() {
       <div className="docs-elev-row">
         {['sm', 'md', 'lg'].map((s) => (
           <div key={s} className="docs-elev" style={{ background: 'var(--color-surface-overlay)', boxShadow: `var(--shadow-${s}), inset 0 0 0 1px var(--color-border-overlay)` }}>
-            <b>--shadow-{s}</b>
+            <b>{formatToken(`--shadow-${s}`, platform)}</b>
             <span>{s === 'sm' ? 'Segmented thumb' : s === 'md' ? L('Reserved', '예약') : L('All overlays', '오버레이 전체')}</span>
           </div>
         ))}
       </div>
+      <H2>{{ en: 'Usage', ko: '사용법' }}</H2>
+      <PlatformCode
+        webLang="css"
+        composeLang="kotlin"
+        swiftuiLang="swift"
+        web={`.popover {
+  background: var(--color-surface-overlay);
+  border: 1px solid var(--color-border-overlay);
+  box-shadow: var(--shadow-lg);
+}`}
+        compose={`Box(
+    modifier = Modifier
+        .hanaShadow(HanaTheme.shadow.lg, cornerRadius = HanaTheme.radius.lg)
+        .background(HanaTheme.color.surfaceOverlay, RoundedCornerShape(HanaTheme.radius.lg)),
+)`}
+        swiftui={`popoverContent
+    .background(theme.color.surfaceOverlay)
+    .clipShape(RoundedRectangle(cornerRadius: theme.radius.lg, style: .continuous))
+    .hanaShadow(.lg)`}
+      />
     </DocPage>
   );
 }
@@ -400,69 +464,103 @@ const WEIGHTS: IconWeight[] = ['regular', 'bold', 'fill'];
 export function IconographyPage() {
   const t = useT();
   const L = useL();
+  const [platform] = usePlatform();
   const [weight, setWeight] = React.useState<IconWeight>('regular');
   const [size, setSize] = React.useState('24');
   const [brandVariant, setBrandVariant] = React.useState<'mono' | 'color'>('color');
+  const [copiedKey, setCopiedKey] = React.useState<string | null>(null);
+
+  const copyTile = async (key: string, snippet: string) => {
+    if (!(await copyText(snippet))) return;
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey((cur) => (cur === key ? null : cur)), 1100);
+  };
+
   return (
     <DocPage
       eyebrow={t(EYEBROW)}
       title={L('Iconography', '아이콘')}
       description={L(
-        'Hana UI ships its own icon set (drawn from Phosphor, MIT) and brand marks. Use regular by default and fill for selected states. Sizes are 16, 20 and 24px.',
-        'Hana UI는 자체 아이콘 세트(원본 Phosphor, MIT)와 브랜드 로고를 가집니다. 기본 굵기는 regular, 선택된 상태는 fill입니다. 크기는 16, 20, 24px 세 가지만 씁니다.',
+        'Hana UI ships 204 UI icons (Phosphor MIT, 3 weights) and 600 brand marks compiled from the same SVG source for Web, Android VectorDrawable, and Apple xcassets.',
+        'Hana UI는 같은 SVG 원본에서 Web·Android VectorDrawable·Apple xcassets로 생성한 UI 아이콘 204종(3 굵기)과 브랜드 로고 600종을 제공합니다.',
       )}
     >
       <H2>{{ en: 'Usage', ko: '사용법' }}</H2>
-      <CodeBlock
-        code={`import { Icon, BrandIcon } from '@dokdo2013/hana-ui-react';
+      <PlatformCode
+        web={`import { Icon, BrandIcon } from '@dokdo2013/hana-ui-react';
 
 <Icon name="home" size="lg" />
 <Icon name="home" size="lg" weight="fill" />  // selected
 <BrandIcon name="github" variant="color" />`}
+        compose={`import com.dokdo2013.hana.ui.icons.*
+import com.dokdo2013.hana.ui.icons.brand.*
+
+HIcon(HIconName.Home, size = HIconSize.Lg)
+HIcon(HIconName.Home, size = HIconSize.Lg, weight = HIconWeight.Fill)
+HBrandIcon(HBrandIconName.Github, color = true)`}
+        swiftui={`import HanaUIIcons
+import HanaUIBrandIcons
+
+HIcon(.home, size: .lg)
+HIcon(.home, size: .lg, weight: .fill)
+HBrandIcon(.github, color: true)`}
       />
-      <P>
-        {L(
-          <>
-            Icons are also generated for Android (VectorDrawable) and iOS (asset catalog) under the same names. Import from <InlineCode>@dokdo2013/hana-ui-react</InlineCode>, not from an icon library.
-          </>,
-          <>
-            Android(VectorDrawable)와 iOS(asset catalog)에도 같은 이름으로 생성됩니다. 아이콘 라이브러리가 아니라 <InlineCode>@dokdo2013/hana-ui-react</InlineCode>에서 가져옵니다.
-          </>,
-        )}
-      </P>
+      <P>{t(S.clickToCopy)}</P>
       <H2>{{ en: 'Library', ko: '라이브러리' }}</H2>
       <div className="docs-icon-controls">
         <SegmentedControl aria-label="Weight" value={weight} onValueChange={(v) => setWeight(v as IconWeight)} items={WEIGHTS.map((w) => ({ value: w, label: w }))} />
         <SegmentedControl aria-label="Size" value={size} onValueChange={setSize} items={['16', '20', '24'].map((s) => ({ value: s, label: `${s}px` }))} />
       </div>
       <div className="docs-icon-grid">
-        {iconNames.map((n) => (
-          <div key={n} className="docs-icon-cell">
-            <Icon name={n} size={Number(size)} weight={weight} />
-            <span>{n}</span>
-          </div>
-        ))}
+        {iconNames.map((n) => {
+          const k = `ui:${n}`;
+          const snippet = iconCodeSnippet(n, weight, size, platform);
+          return (
+            <button
+              key={n}
+              type="button"
+              className="docs-icon-cell"
+              data-copied={copiedKey === k || undefined}
+              title={snippet}
+              onClick={() => copyTile(k, snippet)}
+            >
+              <Icon name={n} size={Number(size)} weight={weight} />
+              <span>{copiedKey === k ? t(S.copied) : n}</span>
+            </button>
+          );
+        })}
       </div>
       <H2>{{ en: 'Brand Marks', ko: '브랜드 로고' }}</H2>
       <div className="docs-icon-controls">
         <SegmentedControl aria-label="Variant" value={brandVariant} onValueChange={(v) => setBrandVariant(v as 'mono' | 'color')} items={[{ value: 'color', label: 'color' }, { value: 'mono', label: 'mono' }]} />
       </div>
       <div className="docs-brand-grid">
-        {brandIconNames.map((n) => (
-          <div key={n} className="docs-brand-tile">
-            <BrandIcon name={n} size={76} variant={brandVariant} />
-            <span>{n}</span>
-          </div>
-        ))}
+        {brandIconNames.map((n) => {
+          const k = `brand:${n}`;
+          const snippet = brandCodeSnippet(n, brandVariant, platform);
+          return (
+            <button
+              key={n}
+              type="button"
+              className="docs-brand-tile"
+              data-copied={copiedKey === k || undefined}
+              title={snippet}
+              onClick={() => copyTile(k, snippet)}
+            >
+              <BrandIcon name={n} size={76} variant={brandVariant} />
+              <span>{copiedKey === k ? t(S.copied) : n}</span>
+            </button>
+          );
+        })}
       </div>
       <H2>{{ en: 'Sizes', ko: '크기' }}</H2>
       <DataTable
         head={['Token', { en: 'Value', ko: '값' }, { en: 'Usage', ko: '사용법' }]}
         mono={[0, 1]}
         rows={[
-          ['--size-icon-sm', '16px', L('Small buttons, inline', 'Small button, inline')],
-          ['--size-icon-md', '20px', 'Button, Icon Button, Banner'],
-          ['--size-icon-lg', '24px', 'Tab Bar, List Row leading'],
+          [formatToken('--size-icon-sm', platform), '16px / dp / pt', L('Small buttons, inline', 'Small button, inline')],
+          [formatToken('--size-icon-md', platform), '20px / dp / pt', 'Button, Icon Button, Banner'],
+          [formatToken('--size-icon-lg', platform), '24px / dp / pt', 'Tab Bar, List Row leading'],
         ]}
       />
     </DocPage>
@@ -481,21 +579,22 @@ function MotionDemo({ duration, easing }: { duration: string; easing: string }) 
 export function MotionPage() {
   const t = useT();
   const L = useL();
+  const [platform] = usePlatform();
   const durs = useResolved(() => ['instant', 'fast', 'base', 'slow'].map((d) => readToken(`--duration-${d}`)));
   return (
     <DocPage
       eyebrow={t(EYEBROW)}
       title={L('Motion', '모션')}
       description={L(
-        'Motion is short and decelerating. Click a track to play it. With prefers-reduced-motion on, every transition becomes effectively instant.',
-        '짧고 감속하는 움직임을 씁니다. 트랙을 누르면 재생됩니다. prefers-reduced-motion이 켜져 있으면 모든 트랜지션이 사실상 0이 됩니다.',
+        'Motion is short and decelerating. Reduced motion settings (prefers-reduced-motion, Android animator duration scale, iOS/macOS accessibilityReduceMotion) stop continuous loops and disable non-essential transitions.',
+        '짧고 감속하는 움직임을 씁니다. 움직임 줄이기 설정(prefers-reduced-motion, Android 애니메이션 배율, Apple accessibilityReduceMotion)이 켜지면 반복 모션이 멈추고 전환이 즉시 적용됩니다.',
       )}
     >
       <H2>{{ en: 'Duration', ko: '지속 시간' }}</H2>
       <div className="docs-motion-list">
         {['instant', 'fast', 'base', 'slow'].map((d, i) => (
           <div key={d} className="docs-motion-row">
-            <code>--duration-{d}</code>
+            <code>{formatToken(`--duration-${d}`, platform)}</code>
             <span>{durs[i]}</span>
             <MotionDemo duration={`--duration-${d}`} easing="--easing-out" />
           </div>
@@ -510,20 +609,48 @@ export function MotionPage() {
           ['sheet', 'cubic-bezier(0.32, 0.72, 0, 1)', 'Bottom Sheet'],
         ].map(([e, v, u]) => (
           <div key={e} className="docs-motion-row">
-            <code>--easing-{e}</code>
+            <code>{formatToken(`--easing-${e}`, platform)}</code>
             <span title={v}>{u}</span>
             <MotionDemo duration="--duration-slow" easing={`--easing-${e}`} />
           </div>
         ))}
       </div>
+      <H2>{{ en: 'Usage & Reduced Motion', ko: '사용법 및 움직임 줄이기' }}</H2>
+      <PlatformCode
+        webLang="css"
+        composeLang="kotlin"
+        swiftuiLang="swift"
+        web={`.panel {
+  transition: transform var(--duration-base) var(--easing-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel { transition: none; }
+}`}
+        compose={`val scale by animateFloatAsState(
+    targetValue = if (pressed) HanaTheme.motion.scalePressed else 1f,
+    animationSpec = tween(
+        durationMillis = HanaTheme.motion.fastMs,
+        easing = HanaTheme.motion.easingOut,
+    ),
+)`}
+        swiftui={`@Environment(\\.accessibilityReduceMotion) private var reduceMotion
+
+content
+    .scaleEffect(isPressed ? HanaTheme.motion.scalePressed : 1)
+    .hanaAnimation(
+        HanaTheme.motion.easingOut.animation(duration: HanaTheme.motion.fast),
+        value: isPressed,
+        reduceMotion: reduceMotion
+    )`}
+      />
       <H2>{{ en: 'Press Feedback', ko: '터치 피드백' }}</H2>
       <P>
         {L(
           <>
-            Buttons and interactive Cards shrink to <InlineCode>--scale-pressed</InlineCode> (0.97) while pressed.
+            Buttons and interactive Cards shrink to <InlineCode>{formatToken('--scale-pressed', platform)}</InlineCode> (0.97) while pressed. On touch platforms, long press also triggers haptic feedback.
           </>,
           <>
-            Button과 인터랙티브 Card는 터치하는 동안 <InlineCode>--scale-pressed</InlineCode>(0.97)로 줄어듭니다.
+            Button과 인터랙티브 Card는 누르는 동안 <InlineCode>{formatToken('--scale-pressed', platform)}</InlineCode>(0.97)로 줄어듭니다. 터치 기기에서는 길게 누를 때 햅틱 피드백이 함께 동작합니다.
           </>,
         )}
       </P>
@@ -535,26 +662,56 @@ export function MotionPage() {
 export function LayoutPage() {
   const t = useT();
   const L = useL();
+  const [platform] = usePlatform();
+  const unitLabel = platform === 'compose' ? 'dp' : platform === 'swiftui' ? 'pt' : 'px';
   return (
-    <DocPage eyebrow={t(EYEBROW)} title={L('Layout', '레이아웃')} description={L('Window size classes follow the width of the screen.', '화면 너비에 따라 window size class를 씁니다.')}>
+    <DocPage
+      eyebrow={t(EYEBROW)}
+      title={L('Layout', '레이아웃')}
+      description={L(
+        'Window size classes unify responsive layouts across Web, Android phones/foldables/tablets, iPhone/iPad, and macOS windows.',
+        '화면 너비 기반 window size class로 Web, Android 폰·폴더블·태블릿, iPhone·iPad, macOS 창의 반응형 레이아웃을 통일합니다.',
+      )}
+    >
       <H2>{{ en: 'Breakpoints', ko: 'Breakpoint' }}</H2>
       <DataTable
         head={['Size class', { en: 'Width', ko: '너비' }, { en: 'Navigation', ko: '내비게이션' }, 'Token']}
         mono={[1, 3]}
         rows={[
-          ['Compact', '< 600px', 'Tab Bar', ''],
-          ['Medium', '600 – 839px', 'Tab Bar', '--breakpoint-compact'],
-          ['Expanded', '≥ 840px', 'Sidebar', '--breakpoint-medium'],
-          ['Large', '≥ 1200px', L('Sidebar, fixed max content width', 'Sidebar, 본문 최대 폭 고정'), '--breakpoint-expanded'],
+          ['Compact', `< 600${unitLabel}`, 'Tab Bar (Phone / folded Fold)', ''],
+          ['Medium', `600 - 839${unitLabel}`, 'Sidebar Rail / Tab Bar (unfolded Fold / iPad split)', formatToken('--breakpoint-compact', platform)],
+          ['Expanded', `>= 840${unitLabel}`, 'Sidebar (Tablet / iPad / macOS)', formatToken('--breakpoint-medium', platform)],
+          ['Large', `>= 1200${unitLabel}`, L('Sidebar, fixed max content width', 'Sidebar, 본문 최대 폭 고정'), formatToken('--breakpoint-expanded', platform)],
         ]}
+      />
+      <H2>{{ en: 'Responsive Shell', ko: '반응형 셸' }}</H2>
+      <PlatformCode
+        web={`<AppShell sidebar={<Sidebar items={nav} />} bottomBar={<TabBar items={tabs} />}>
+  <MainContent />
+</AppShell>`}
+        compose={`val windowClass = HanaWindowClass.fromWidth(maxWidth)
+HAppShell(
+    windowClass = windowClass,
+    sidebar = { HSidebar(items = nav, selected = active, onSelect = ::select) },
+    bottomBar = { HTabBar(items = tabs, selected = active, onSelect = ::select) },
+) {
+    MainContent()
+}`}
+        swiftui={`// Adapts automatically: TabBar on iPhone, Sidebar on iPad & macOS NavigationSplitView
+HAppShell(
+    items: navItems,
+    selection: $selectedTab
+) { tab in
+    MainContent(tab: tab)
+}`}
       />
       <H2>{{ en: 'Containers', ko: '컨테이너' }}</H2>
       <DataTable
         head={['Token', { en: 'Value', ko: '값' }, { en: 'Usage', ko: '사용법' }]}
         mono={[0, 1]}
         rows={[
-          ['--container-narrow', '720px', L('Reading, chat', '읽기 화면, 대화')],
-          ['--container-wide', '1120px', L('Dashboards, lists', '대시보드, 목록')],
+          [formatToken('--container-narrow', platform), `720${unitLabel}`, L('Reading, chat', '읽기 화면, 대화')],
+          [formatToken('--container-wide', platform), `1120${unitLabel}`, L('Dashboards, lists', '대시보드, 목록')],
         ]}
       />
       <H2>Z-index</H2>
@@ -562,17 +719,17 @@ export function LayoutPage() {
         head={['Token', { en: 'Value', ko: '값' }]}
         mono={[0, 1]}
         rows={[
-          ['--z-index-base', '0'],
-          ['--z-index-sticky', '10'],
-          ['--z-index-nav', '20'],
-          ['--z-index-overlay', '40'],
-          ['--z-index-modal', '50'],
-          ['--z-index-popover', '60'],
-          ['--z-index-toast', '70'],
-          ['--z-index-tooltip', '80'],
+          [formatToken('--z-index-base', platform), '0'],
+          [formatToken('--z-index-sticky', platform), '10'],
+          [formatToken('--z-index-nav', platform), '20'],
+          [formatToken('--z-index-overlay', platform), '40'],
+          [formatToken('--z-index-modal', platform), '50'],
+          [formatToken('--z-index-popover', platform), '60'],
+          [formatToken('--z-index-toast', platform), '70'],
+          [formatToken('--z-index-tooltip', platform), '80'],
         ]}
       />
-      <Callout>{L("Media queries can't read CSS custom properties, so write breakpoint values to match this table.", '미디어 쿼리에서는 CSS 사용자 지정 속성을 읽을 수 없으므로 브레이크포인트 값은 이 표에 맞춰 씁니다.')}</Callout>
+      <Callout>{L("CSS media queries can't read custom properties, so match the numeric thresholds above. Compose and SwiftUI read HanaTheme.layout directly.", 'CSS 미디어 쿼리는 사용자 지정 속성을 읽지 못하므로 위 숫자 기준을 맞춰 씁니다. Compose와 SwiftUI는 HanaTheme.layout을 직접 참조합니다.')}</Callout>
     </DocPage>
   );
 }

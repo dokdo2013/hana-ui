@@ -9,6 +9,7 @@ import { GUIDES, GuidePage, guideTitle } from './pages/guides';
 import { PATTERNS, PatternPage } from './pages/patterns';
 import { useOverrides } from './theme';
 import { CATEGORY_LABEL, LANGS, S, setLang, useLang, useT, type Lang, type Localized } from './i18n';
+import { PLATFORMS, usePlatform, type Platform } from './platform';
 import { scrollToAnchor } from './kit';
 
 type NavItem = { path: string; title: Localized; render: () => React.ReactNode };
@@ -57,6 +58,7 @@ export function App() {
   const route = useRoute();
   const lang = useLang();
   const t = useT();
+  const [platform, setPlatform] = usePlatform();
   const [appearance, setAppearance] = useAppearance();
   const [navOpen, setNavOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
@@ -232,6 +234,14 @@ export function App() {
                 </a>
               )}
               <SegmentedControl
+                className="site-platform"
+                size="sm"
+                aria-label={t(S.platform)}
+                value={platform}
+                onValueChange={(v) => setPlatform(v as Platform)}
+                items={PLATFORMS.map((p) => ({ value: p.value, label: p.label }))}
+              />
+              <SegmentedControl
                 className="site-lang"
                 size="sm"
                 aria-label={t(S.language)}
@@ -261,6 +271,15 @@ export function App() {
           {section !== 'themes' && (
             <>
               <aside className="site-sidebar" aria-label={t(S.menu)}>
+                <div className="site-sidebar-platform">
+                  <SegmentedControl
+                    size="sm"
+                    aria-label={t(S.platform)}
+                    value={platform}
+                    onValueChange={(v) => setPlatform(v as Platform)}
+                    items={PLATFORMS.map((p) => ({ value: p.value, label: p.label }))}
+                  />
+                </div>
                 {groups.map((g, gi) => (
                   <div key={g.id} className="site-sidebar-group">
                     {gi === firstComponentGroup && (

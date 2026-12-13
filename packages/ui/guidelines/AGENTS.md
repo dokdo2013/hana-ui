@@ -73,8 +73,9 @@
 
 ## 끝내기 전에 확인
 
-- `pnpm eslint .`이 `@hana/*` 위반 없이 통과한다.
-- `pnpm hana-ui-audit src`의 위반 수가 늘지 않았다.
+- **Web**: `pnpm eslint .` 통과 및 `pnpm hana-ui-audit src` 위반 수 증가 없음.
+- **Android (Compose)**: `HanaTheme.color/space/radius/typography` 토큰과 `H*` 컴포넌트만 사용, `androidx.compose.material3.*`·`Color(0x...)`·숫자 `.dp`/`.sp` 직접 사용 없음, `./gradlew lint detekt` 통과.
+- **Apple (iOS · macOS SwiftUI)**: `@Environment(\.hanaTheme)` 토큰과 `H*` 컴포넌트만 사용, `Color(red:/hex:)`·시스템 색(`.blue`, `.red`)·`.font(.system(size:))`·원시 컨트롤(`Toggle`, `Picker`, `Slider`, `TextEditor`) 직접 사용 없음, `hana-swift-audit` 위반 수 증가 없음.
 - 라이트 테마와 다크 테마 둘 다에서 토큰 색으로 보인다(하드코딩 색이 없으면 자동으로 맞다).
 
 ## 기준 문서

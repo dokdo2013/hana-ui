@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Icon, IconButton, copyText } from '@dokdo2013/hana-ui-react';
 import { Live } from './live';
 import { en, S, useT, type Localized } from './i18n';
+import { PLATFORMS, usePlatform, type Platform } from './platform';
 import type { PropRow } from './components/types';
 
 export type { PropRow };
@@ -86,17 +87,17 @@ export function Callout({ children, tone = 'info' }: { children: React.ReactNode
 }
 
 /* ── Code ── */
-const KW = /\b(import|from|export|default|function|return|const|let|var|if|else|for|of|in|new|typeof|true|false|null|undefined|await|async|type|interface)\b/;
+const KW = /\b(import|from|export|default|function|return|const|let|var|if|else|for|of|in|new|typeof|true|false|null|undefined|await|async|type|interface|fun|val|object|enum|data|class|when|override|package|sealed|companion|struct|func|some|public|private|internal|case|switch|guard|nil|self|Self|init|throws|try|catch|mutating|static|protocol|extension)\b/;
 function highlight(code: string): React.ReactNode[] {
   const out: React.ReactNode[] = [];
-  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`)|(<\/?[A-Za-z][\w.]*)|(\b[a-zA-Z_][\w-]*(?==))|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*\b)|(--[a-z0-9-]+)/g;
+  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`)|(@[A-Za-z_]\w*)|(<\/?[A-Za-z][\w.]*)|(\b[a-zA-Z_][\w-]*(?==))|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*\b)|(--[a-z0-9-]+)/g;
   let last = 0;
   let m: RegExpExecArray | null;
   let i = 0;
   while ((m = re.exec(code))) {
     if (m.index > last) out.push(code.slice(last, m.index));
     const [t] = m;
-    const cls = m[1] ? 'c' : m[2] ? 's' : m[3] ? 't' : m[4] ? 'a' : m[5] ? 'n' : m[7] ? 'v' : KW.test(t) && m[6] ? 'k' : /^[A-Z]/.test(t) ? 'cmp' : '';
+    const cls = m[1] ? 'c' : m[2] ? 's' : m[3] ? 'k' : m[4] ? 't' : m[5] ? 'a' : m[6] ? 'n' : m[8] ? 'v' : KW.test(t) && m[7] ? 'k' : /^[A-Z]/.test(t) ? 'cmp' : '';
     out.push(cls ? (
       <span key={i++} className={`tok-${cls}`}>
         {t}
@@ -123,7 +124,7 @@ export function CodeBlock({ code, language = 'tsx', title }: { code: Localized; 
         </div>
       )}
       <pre tabIndex={0}>
-        <code>{language === 'bash' || language === 'css' || language === 'text' ? text : highlight(text)}</code>
+        <code>{language === 'bash' || language === 'css' || language === 'text' || language === 'yaml' ? text : highlight(text)}</code>
       </pre>
       <IconButton
         className="docs-code-copy"
@@ -141,10 +142,70 @@ export function CodeBlock({ code, language = 'tsx', title }: { code: Localized; 
   );
 }
 
-/* ── Preview / Code tabs ── */
-export function ComponentPreview({ code, align = 'center', minHeight }: { code: Localized; align?: 'center' | 'start' | 'stretch'; minHeight?: number }) {
+/* ── Platform tabbed code block (synced with global platform) ── */
+export function PlatformCode({
+  web,
+  compose,
+  swiftui,
+  webLang = 'tsx',
+  composeLang = 'kotlin',
+  swiftuiLang = 'swift',
+}: {
+  web: Localized;
+  compose: Localized;
+  swiftui: Localized;
+  webLang?: string;
+  composeLang?: string;
+  swiftuiLang?: string;
+}) {
+  const [platform, setPlatform] = usePlatform();
+  const code = platform === 'web' ? web : platform === 'compose' ? compose : swiftui;
+  const lang = platform === 'web' ? webLang : platform === 'compose' ? composeLang : swiftuiLang;
+  return (
+    <div className="docs-platform-code">
+      <div className="docs-preview-tabs" role="tablist">
+        {PLATFORMS.map((p) => (
+          <button key={p.value} role="tab" aria-selected={platform === p.value} onClick={() => setPlatform(p.value)}>
+            {p.label}
+          </button>
+        ))}
+      </div>
+      <CodeBlock code={code} language={lang} />
+    </div>
+  );
+}
+
+/* ── Preview / Code tabs (with multi-platform code switching) ── */
+export function ComponentPreview({
+  code,
+  compose,
+  swiftui,
+  align = 'center',
+  minHeight,
+}: {
+  code: Localized;
+  compose?: Localized;
+  swiftui?: Localized;
+  align?: 'center' | 'start' | 'stretch';
+  minHeight?: number;
+}) {
   const t = useT();
+  const [platform, setPlatform] = usePlatform();
+  const hasNative = !!(compose || swiftui);
   const [tab, setTab] = React.useState<'preview' | 'code'>('preview');
+  const activeCode =
+    platform === 'compose' && compose
+      ? compose
+      : platform === 'swiftui' && swiftui
+        ? swiftui
+        : code;
+  const activeLang =
+    platform === 'compose' && compose
+      ? 'kotlin'
+      : platform === 'swiftui' && swiftui
+        ? 'swift'
+        : 'tsx';
+
   return (
     <div className="docs-preview">
       <div className="docs-preview-tabs" role="tablist">
@@ -153,13 +214,30 @@ export function ComponentPreview({ code, align = 'center', minHeight }: { code: 
             {t(k === 'preview' ? S.preview : S.code)}
           </button>
         ))}
+        {hasNative && (
+          <div className="docs-preview-platforms">
+            {PLATFORMS.filter((p) => p.value === 'web' || (p.value === 'compose' && compose) || (p.value === 'swiftui' && swiftui)).map((p) => (
+              <button
+                key={p.value}
+                type="button"
+                aria-pressed={platform === p.value}
+                onClick={() => {
+                  setPlatform(p.value);
+                  if (p.value !== 'web') setTab('code');
+                }}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       {tab === 'preview' ? (
         <div className="docs-preview-stage" data-align={align} style={{ minHeight }}>
           <Live code={t(code)} />
         </div>
       ) : (
-        <CodeBlock code={code} />
+        <CodeBlock code={activeCode} language={activeLang} />
       )}
     </div>
   );
@@ -194,11 +272,11 @@ export function DataTable({ head, rows, mono = [0] }: { head: Localized[]; rows:
   );
 }
 
-export function PropsTable({ rows }: { rows: PropRow[] }) {
+export function PropsTable({ rows, headLabel }: { rows: PropRow[]; headLabel?: Localized }) {
   const t = useT();
   return (
     <DataTable
-      head={[S.prop, S.type, S.default, S.description]}
+      head={[headLabel ?? S.prop, S.type, S.default, S.description]}
       mono={[0, 1, 2]}
       rows={rows.map(([n, ty, d, desc]) => [<span className="docs-prop-name">{n}</span>, <span className="docs-prop-type">{ty}</span>, d || '-', t(desc)])}
     />

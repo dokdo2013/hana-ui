@@ -100,6 +100,9 @@ export const S = {
   light: { en: 'Light', ko: '라이트' },
   dark: { en: 'Dark', ko: '다크' },
   language: { en: 'Language', ko: '언어' },
+  platform: { en: 'Platform', ko: '플랫폼' },
+  platformNotes: { en: 'Platform Notes', ko: '플랫폼 노트' },
+  clickToCopy: { en: 'Click any tile to copy code for the selected platform.', ko: '타일을 누르면 선택한 플랫폼용 코드가 복사됩니다.' },
   onThisPage: { en: 'On This Page', ko: '이 페이지' },
   previous: { en: 'Previous', ko: '이전' },
   next: { en: 'Next', ko: '다음' },
@@ -122,6 +125,7 @@ export const S = {
   designTokens: { en: 'Design Tokens', ko: '디자인 토큰' },
   // table heads
   prop: { en: 'Prop', ko: 'Prop' },
+  parameter: { en: 'Parameter', ko: '파라미터' },
   type: { en: 'Type', ko: '타입' },
   default: { en: 'Default', ko: '기본값' },
   description: { en: 'Description', ko: '설명' },

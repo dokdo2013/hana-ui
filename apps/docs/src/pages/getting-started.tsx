@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { CodeBlock, DataTable, DocPage, H2, H3, InlineCode, P, Callout } from '../kit';
+import { CodeBlock, DataTable, DocPage, H2, H3, InlineCode, P, Callout, PlatformCode } from '../kit';
 import { Live } from '../live';
 import { COMPONENTS } from '../components';
 import { PatternShowcase } from './patterns';
@@ -15,46 +15,96 @@ export function Introduction() {
       eyebrow={t(EYEBROW)}
       title={L('Introduction', '소개')}
       description={L(
-        'Hana UI is a design system built on Base UI. Platform-neutral tokens and icons ship in @dokdo2013/hana-ui, and React components in @dokdo2013/hana-ui-react.',
-        'Hana UI는 Base UI 위에 만든 디자인 시스템입니다. 플랫폼 공통 토큰과 아이콘은 @dokdo2013/hana-ui, React 컴포넌트는 @dokdo2013/hana-ui-react로 제공합니다.',
+        'Hana UI is a multi-platform design system for Web (React), Android (Jetpack Compose), and Apple (iOS, iPadOS, macOS SwiftUI). One DTCG token source and one component contract drive all three platforms.',
+        'Hana UI는 Web(React), Android(Jetpack Compose), Apple(iOS·iPadOS·macOS SwiftUI)을 하나의 DTCG 토큰 원본과 컴포넌트 계약으로 묶은 멀티 플랫폼 디자인 시스템입니다.',
       )}
     >
       <PatternShowcase />
 
       <H2>{{ en: "What's Included", ko: '구성' }}</H2>
       <DataTable
-        head={[{ en: 'Layer', ko: '계층' }, { en: 'Contents', ko: '내용' }]}
+        head={[{ en: 'Layer', ko: '층' }, { en: 'Contents', ko: '내용' }]}
         mono={[]}
         rows={[
           [<a href="#/foundations/color">Foundations</a>, 'Color, Typography, Spacing, Radius, Elevation, Iconography, Motion, Layout'],
-          [<a href="#/docs/design-tokens">Design Tokens</a>, L('Primitive → semantic → component tokens, as CSS custom properties, Kotlin and Swift', 'Primitive → Semantic → Component token, CSS custom property, Kotlin, Swift')],
-          [<a href="#/docs/theming">Theming</a>, L('Light and Dark themes, a per-product accent color', '라이트·다크 테마, 서비스별 액센트 색상')],
-          [<a href="#/components">Components</a>, L(`${COMPONENTS.length} components in Actions, Forms, Navigation, Layout, Data Display, Media, Feedback, Overlays and Chat`, `${COMPONENTS.length}개. Actions, Forms, Navigation, Layout, Data Display, Media, Feedback, Overlays, Chat`)],
+          [
+            <a href="#/docs/design-tokens">Design Tokens</a>,
+            L(
+              'DTCG 2025.10 source compiled to CSS custom properties, Kotlin (HanaTheme), and Swift (HanaTheme)',
+              'DTCG 2025.10 원본에서 CSS, Kotlin(HanaTheme), Swift(HanaTheme)를 함께 생성',
+            ),
+          ],
+          [
+            <a href="#/docs/theming">Theming</a>,
+            L(
+              'Light and Dark themes, automatic contrast custom accent, radius scaling, and scoped themes on all 3 platforms',
+              '라이트·다크 테마, 대비 자동 계산 액센트, 곡률 배율, 부분 테마(Scoped Theme)를 3플랫폼 동일하게 지원',
+            ),
+          ],
+          [
+            <a href="#/components">Components</a>,
+            L(
+              `${COMPONENTS.length} components across Actions, Forms, Navigation, Layout, Data Display, Media, Feedback, Overlays and Chat on Web, Compose, and SwiftUI`,
+              `Web·Compose·SwiftUI 전 플랫폼에 ${COMPONENTS.length}개 컴포넌트(Actions, Forms, Navigation, Layout, Data Display, Media, Feedback, Overlays, Chat)`,
+            ),
+          ],
+          [
+            <a href="#/guides/lint-rules">Lint & Audit</a>,
+            L(
+              '@dokdo2013/hana-ui-eslint (Web), hana-ui-lint & detekt (Android), SwiftLint & hana-swift-audit (Apple)',
+              '@dokdo2013/hana-ui-eslint(Web), hana-ui-lint·detekt(Android), SwiftLint·hana-swift-audit(Apple)',
+            ),
+          ],
           [<a href="#/themes">Themes</a>, L('A theme customizer that edits token values live and exports CSS or JSON', '토큰 값을 화면에서 바꾸고 CSS·JSON으로 내보내는 테마 커스터마이저')],
+        ]}
+      />
+
+      <H2>{{ en: 'Platform Packages', ko: '플랫폼 패키지 구성' }}</H2>
+      <DataTable
+        head={[{ en: 'Platform', ko: '플랫폼' }, { en: 'Packages / Modules', ko: '패키지 · 모듈' }, { en: 'Targets', ko: '지원 대상' }]}
+        mono={[1]}
+        rows={[
+          ['Web (React)', '@dokdo2013/hana-ui, @dokdo2013/hana-ui-react, @dokdo2013/hana-ui-eslint', 'React 19+, Base UI 1.9, CSS Custom Properties'],
+          [
+            'Android (Compose)',
+            'hana-ui-tokens, hana-ui-icons, hana-ui-brand-icons, hana-ui-core, hana-ui-chat, hana-ui-media, hana-ui-charts, hana-ui-lint',
+            'Kotlin 2.1+, Jetpack Compose, minSdk 26, Phone · Foldable · Tablet',
+          ],
+          [
+            'Apple (SwiftUI)',
+            'HanaUI (umbrella), HanaUITokens, HanaUIIcons, HanaUIBrandIcons, HanaUICore, HanaUIChat, HanaUIMedia, HanaUICharts',
+            'Swift 6.0, Native Multiplatform SwiftUI (iOS 17+, iPadOS 17+, macOS 14+)',
+          ],
         ]}
       />
 
       <H2>{{ en: 'Stack', ko: '기술 스택' }}</H2>
       <ul className="docs-list">
         <li>
-          <b>Base UI 1.9</b>: {L('headless components that handle accessibility and behavior (focus, keyboard, positioning)', '접근성과 동작(포커스, 키보드, 위치 계산)을 맡는 헤드리스 컴포넌트')}
+          <b>DTCG 2025.10 Tokens</b>: {L('single source of truth compiled to CSS, Kotlin, and Swift with drift verification in CI', '단일 JSON 원본에서 CSS, Kotlin, Swift를 생성하고 CI에서 드리프트를 검사')}
         </li>
         <li>
-          <b>CSS custom properties</b>: {L('every style value comes from a token.', '모든 스타일 값은 토큰으로만 참조합니다.')}
+          <b>Web: Base UI 1.9 + React 19</b>: {L('accessible headless primitives styled strictly with semantic CSS tokens', '접근성과 키보드·포커스 동작을 맡는 headless 컴포넌트 위에 시맨틱 토큰으로 스타일링')}
         </li>
         <li>
-          <b>Hana Icons</b>: {L('UI icons (from Phosphor, MIT) and brand marks, in mono and color', 'UI 아이콘(원본 Phosphor, MIT)과 브랜드 로고(단색·컬러)')}
+          <b>Android: Jetpack Compose Foundation</b>: {L('pure Compose components reading LocalHanaTheme, bundled variable TTF fonts, and Android Lint guards', 'LocalHanaTheme 기반 순수 Compose 컴포넌트, 번들 Variable TTF, 커스텀 Android Lint 가드')}
         </li>
         <li>
-          <b>Geist + Pretendard</b>: {L('Geist for Latin and numerals, Pretendard for Hangul', '라틴·숫자는 Geist, 한글은 Pretendard')}
+          <b>Apple: Native Multiplatform SwiftUI</b>: {L('single Swift Package supporting iOS 17+ and macOS 14+ (not Mac Catalyst) with Environment HanaTheme, Dynamic Type, haptics, hover, and focus rings', 'Mac Catalyst가 아닌 순수 멀티플랫폼 Swift Package(iOS 17+·macOS 14+). Environment HanaTheme, Dynamic Type, 햅틱, 호버·포커스 링 내장')}
+        </li>
+        <li>
+          <b>Hana Icons</b>: {L('204 UI icons (Phosphor MIT, 3 weights) and 600 brand marks compiled to SVG data, Android VectorDrawable, and Apple xcassets', 'UI 아이콘 204종(3 굵기)과 브랜드 로고 600종을 웹 SVG, Android VectorDrawable, Apple xcassets로 자동 생성')}
+        </li>
+        <li>
+          <b>Geist + Pretendard Variable Fonts</b>: {L('bundled as WOFF2 for web and variable TTF for Android and Apple (CoreText cascade Geist -> Pretendard)', '웹은 WOFF2, Android·Apple은 동일 원본 Variable TTF 번들(Apple은 CoreText 캐스케이드로 Geist → Pretendard 연결)')}
         </li>
       </ul>
 
-      <H2>{{ en: 'Platforms', ko: '플랫폼' }}</H2>
+      <H2>{{ en: 'Platform Adaptation', ko: '플랫폼 적응 원칙' }}</H2>
       <P>
         {L(
-          'The web uses the React components in @dokdo2013/hana-ui-react, which are the reference. Android (Jetpack Compose) and iOS (SwiftUI) share the same token values, component names and state definitions, and build the UI natively.',
-          '웹은 React 컴포넌트(@dokdo2013/hana-ui-react)를 쓰고, 이것이 기준입니다. Android(Jetpack Compose)와 iOS(SwiftUI)는 같은 토큰 값, 컴포넌트 이름, 상태 정의를 공유하고 UI는 각 플랫폼으로 구현합니다.',
+          'Tokens, semantic colors, icon names, component names (H prefix on native), variants, tones, sizes, and slots are identical across all three platforms. Platform chrome (navigation shell, bottom sheets vs macOS sheets, haptics vs hover/focus rings, Dynamic Type) adapts natively to each OS. Switch the platform selector in the header at any time to browse every page in Web, Compose, or SwiftUI.',
+          '토큰, 시맨틱 색상, 아이콘 이름, 컴포넌트 이름(네이티브 H 접두사), variant·tone·size·slot은 세 플랫폼에서 완전히 같습니다. 내비게이션 셸, 바텀 시트와 macOS 시트, 햅틱과 호버·포커스 링, Dynamic Type은 각 OS 관용에 맞춰 자연스럽게 동작합니다. 헤더의 플랫폼 스위처로 모든 문서를 Web·Compose·SwiftUI 기준으로 전환해 볼 수 있습니다.',
         )}{' '}
         <a href="#/guides/multi-platform">{L('Multi-platform guide', '멀티 플랫폼 가이드')}</a>
       </P>
@@ -66,19 +116,69 @@ export function Installation() {
   const t = useT();
   const L = useL();
   return (
-    <DocPage eyebrow={t(EYEBROW)} title={L('Installation', '설치')} description={L('Install the packages, import the stylesheets, and wrap your app in the providers.', '패키지를 설치하고 스타일시트를 가져온 뒤 프로바이더로 앱을 감쌉니다.')}>
-      <H2>{{ en: 'Install', ko: '설치' }}</H2>
-      <CodeBlock language="bash" code="pnpm add @dokdo2013/hana-ui @dokdo2013/hana-ui-react" />
-      <H2>{{ en: 'Import Styles', ko: '스타일 가져오기' }}</H2>
-      <P>{L('Import the tokens and component styles once, at your app entry. The font files (Geist, Geist Mono, Pretendard) come with them.', '앱 진입점에서 토큰과 컴포넌트 스타일을 한 번 가져옵니다. 폰트 파일(Geist, Geist Mono, Pretendard)이 함께 들어 있습니다.')}</P>
-      <CodeBlock
-        code={`import '@dokdo2013/hana-ui/tokens.css';
-import '@dokdo2013/hana-ui-react/styles.css';`}
+    <DocPage
+      eyebrow={t(EYEBROW)}
+      title={L('Installation', '설치')}
+      description={L(
+        'Install Hana UI for Web (npm), Android (Gradle), or Apple (Swift Package Manager), wrap your root with the theme provider, and start using components.',
+        'Web(npm), Android(Gradle), Apple(Swift Package Manager)에 패키지를 설치하고 루트 테마 Provider로 감싼 뒤 컴포넌트를 씁니다.',
+      )}
+    >
+      <H2>{{ en: 'Install Packages', ko: '패키지 설치' }}</H2>
+      <PlatformCode
+        webLang="bash"
+        composeLang="kotlin"
+        swiftuiLang="swift"
+        web={`pnpm add @dokdo2013/hana-ui @dokdo2013/hana-ui-react
+pnpm add -D @dokdo2013/hana-ui-eslint`}
+        compose={`// build.gradle.kts (app module)
+// Include via composite build or GitHub Packages Maven (group: com.dokdo2013.hana)
+dependencies {
+    implementation("com.dokdo2013.hana:hana-ui-tokens:0.4.0")
+    implementation("com.dokdo2013.hana:hana-ui-icons:0.4.0")
+    implementation("com.dokdo2013.hana:hana-ui-core:0.4.0")
+
+    // Optional domain modules (add only what your app needs)
+    implementation("com.dokdo2013.hana:hana-ui-brand-icons:0.4.0")
+    implementation("com.dokdo2013.hana:hana-ui-chat:0.4.0")
+    implementation("com.dokdo2013.hana:hana-ui-media:0.4.0")
+    implementation("com.dokdo2013.hana:hana-ui-charts:0.4.0")
+}
+// Note: hana-ui-core automatically ships hana-ui-lint checks via lintPublish.`}
+        swiftui={`// Package.swift (iOS 17+ / iPadOS 17+ / macOS 14+)
+dependencies: [
+    .package(url: "https://github.com/dokdo2013/hana-ui.git", from: "0.4.0"),
+],
+targets: [
+    .target(
+        name: "MyApp",
+        dependencies: [
+            // Import the umbrella module, or pick only the modules you need:
+            .product(name: "HanaUI", package: "hana-ui"),
+            // Granular alternatives:
+            // .product(name: "HanaUITokens", package: "hana-ui"),
+            // .product(name: "HanaUIIcons", package: "hana-ui"),
+            // .product(name: "HanaUIBrandIcons", package: "hana-ui"),
+            // .product(name: "HanaUICore", package: "hana-ui"),
+            // .product(name: "HanaUIChat", package: "hana-ui"),
+            // .product(name: "HanaUIMedia", package: "hana-ui"),
+            // .product(name: "HanaUICharts", package: "hana-ui"),
+        ]
+    ),
+]`}
       />
-      <H2>{{ en: 'Providers', ko: '프로바이더' }}</H2>
-      <P>{L('Toast and Tooltip need a provider at the root of your app.', 'Toast와 Tooltip을 쓰려면 앱 최상위에 프로바이더를 둡니다.')}</P>
-      <CodeBlock
-        code={`import { ToastProvider, TooltipProvider } from '@dokdo2013/hana-ui-react';
+
+      <H2>{{ en: 'Root Setup & Providers', ko: '루트 설정 및 Provider' }}</H2>
+      <P>
+        {L(
+          'Web imports stylesheets once at the entry point and wraps with ToastProvider and TooltipProvider. Android wraps the root composable in HanaTheme (variable TTF fonts load automatically). Apple wraps the root Scene in HanaThemeProvider (bundled Geist, Geist Mono, and Pretendard variable fonts register automatically via CoreText).',
+          'Web은 진입점에서 스타일시트를 불러오고 ToastProvider·TooltipProvider로 감쌉니다. Android는 루트를 HanaTheme으로 감싸고(Variable TTF 자동 포함), Apple은 루트 Scene을 HanaThemeProvider로 감쌉니다(Geist·Geist Mono·Pretendard Variable 폰트가 CoreText로 자동 등록됩니다).',
+        )}
+      </P>
+      <PlatformCode
+        web={`import '@dokdo2013/hana-ui/tokens.css';
+import '@dokdo2013/hana-ui-react/styles.css';
+import { ToastProvider, TooltipProvider } from '@dokdo2013/hana-ui-react';
 
 export function Root() {
   return (
@@ -89,41 +189,123 @@ export function Root() {
     </TooltipProvider>
   );
 }`}
+        compose={`import com.dokdo2013.hana.ui.tokens.HanaAppearance
+import com.dokdo2013.hana.ui.tokens.HanaTheme
+import com.dokdo2013.hana.ui.core.HToastHost
+import com.dokdo2013.hana.ui.core.rememberHToastState
+
+@Composable
+fun Root() {
+    val toastState = rememberHToastState()
+    HanaTheme(appearance = HanaAppearance.System) {
+        HToastHost(state = toastState) {
+            App(toastState = toastState)
+        }
+    }
+}`}
+        swiftui={`import SwiftUI
+import HanaUI
+
+@main
+struct MyApp: App {
+    @State private var toastManager = HToastManager()
+
+    var body: some Scene {
+        WindowGroup {
+            HanaThemeProvider(appearance: .system) {
+                ContentView()
+                    .hanaToastHost(toastManager)
+            }
+        }
+    }
+}`}
       />
-      <H2>{{ en: 'Set the Theme', ko: '테마 지정' }}</H2>
-      <P>
-        {L(
-          <>
-            Set <InlineCode>{'<html data-theme="light">'}</InlineCode> or <InlineCode>"dark"</InlineCode>. Do it in an inline script that runs before the first render so the page doesn't flash. See <a href="#/docs/dark-mode">Dark Mode</a>.
-          </>,
-          <>
-            <InlineCode>{'<html data-theme="light">'}</InlineCode> 또는 <InlineCode>"dark"</InlineCode>를 지정합니다. 첫 화면이 깜빡이지 않도록 렌더링 전에 실행되는 인라인 스크립트로 설정합니다. 자세한 내용은 <a href="#/docs/dark-mode">다크 모드</a>를 보세요.
-          </>,
-        )}
-      </P>
+
       <H2>{{ en: 'Use a Component', ko: '컴포넌트 쓰기' }}</H2>
-      <CodeBlock
-        code={{
-          en: `import { Button } from '@dokdo2013/hana-ui-react';
+      <PlatformCode
+        web={{
+          en: `import { Button, Icon } from '@dokdo2013/hana-ui-react';
 
-export function Save() {
-  return <Button onClick={save}>Save</Button>;
+export function SaveBar({ onSave }: { onSave: () => void }) {
+  return (
+    <Button icon={<Icon name="check" weight="bold" />} onClick={onSave}>
+      Save
+    </Button>
+  );
 }`,
-          ko: `import { Button } from '@dokdo2013/hana-ui-react';
+          ko: `import { Button, Icon } from '@dokdo2013/hana-ui-react';
 
-export function Save() {
-  return <Button onClick={save}>저장</Button>;
+export function SaveBar({ onSave }: { onSave: () => void }) {
+  return (
+    <Button icon={<Icon name="check" weight="bold" />} onClick={onSave}>
+      저장
+    </Button>
+  );
+}`,
+        }}
+        compose={{
+          en: `import com.dokdo2013.hana.ui.core.HButton
+import com.dokdo2013.hana.ui.icons.HIcon
+import com.dokdo2013.hana.ui.icons.HIconName
+import com.dokdo2013.hana.ui.icons.HIconWeight
+
+@Composable
+fun SaveBar(onSave: () -> Unit) {
+    HButton(
+        onClick = onSave,
+        icon = { HIcon(HIconName.Check, weight = HIconWeight.Bold) },
+    ) {
+        HText("Save")
+    }
+}`,
+          ko: `import com.dokdo2013.hana.ui.core.HButton
+import com.dokdo2013.hana.ui.core.HText
+import com.dokdo2013.hana.ui.icons.HIcon
+import com.dokdo2013.hana.ui.icons.HIconName
+import com.dokdo2013.hana.ui.icons.HIconWeight
+
+@Composable
+fun SaveBar(onSave: () -> Unit) {
+    HButton(
+        onClick = onSave,
+        icon = { HIcon(HIconName.Check, weight = HIconWeight.Bold) },
+    ) {
+        HText("저장")
+    }
+}`,
+        }}
+        swiftui={{
+          en: `import SwiftUI
+import HanaUI
+
+struct SaveBar: View {
+    let onSave: () -> Void
+
+    var body: some View {
+        HButton("Save", icon: .check, action: onSave)
+    }
+}`,
+          ko: `import SwiftUI
+import HanaUI
+
+struct SaveBar: View {
+    let onSave: () -> Void
+
+    var body: some View {
+        HButton("저장", icon: .check, action: onSave)
+    }
 }`,
         }}
       />
+
       <H2>{{ en: 'Rules for Apps and AI', ko: '앱과 AI 규칙' }}</H2>
       <P>
         {L(
           <>
-            Read <a href="#/guides/adoption">Adoption</a> to add the lint rules and CI checks to your app. AI coding agents can read every rule in one file: <a href="./llms.txt" target="_blank" rel="noreferrer">llms.txt</a>.
+            Read <a href="#/guides/adoption">Adoption</a> and <a href="#/guides/lint-rules">Lint Rules</a> to enable automated guards on Web (ESLint), Android (Android Lint + detekt), and Apple (SwiftLint + hana-swift-audit). AI agents can read every rule in one file: <a href="./llms.txt" target="_blank" rel="noreferrer">llms.txt</a>.
           </>,
           <>
-            앱에 린트 규칙과 CI 검사를 넣으려면 <a href="#/guides/adoption">앱에 적용하기</a>를 읽습니다. AI 코딩 에이전트는 모든 규칙을 한 파일로 읽을 수 있습니다: <a href="./llms.ko.txt" target="_blank" rel="noreferrer">llms.ko.txt</a>(영어 <a href="./llms.txt" target="_blank" rel="noreferrer">llms.txt</a>).
+            Web(ESLint), Android(Android Lint·detekt), Apple(SwiftLint·hana-swift-audit) 자동 가드 설정은 <a href="#/guides/adoption">앱에 적용하기</a>와 <a href="#/guides/lint-rules">린트 규칙</a>을 보세요. AI 에이전트용 통합 문서는 <a href="./llms.ko.txt" target="_blank" rel="noreferrer">llms.ko.txt</a>(영어 <a href="./llms.txt" target="_blank" rel="noreferrer">llms.txt</a>)입니다.
           </>,
         )}
       </P>
@@ -139,70 +321,134 @@ export function Theming() {
       eyebrow={t(EYEBROW)}
       title={L('Theming', '테마 설정')}
       description={L(
-        'A theme decides which primitive value each semantic token points to. Hana UI ships Light and Dark themes, and each product changes only the accent color.',
-        '테마는 시맨틱 토큰에 어떤 프리미티브 값을 연결할지 정한 것입니다. Hana UI는 라이트와 다크 두 테마를 제공하고, 서비스마다 액센트 색상만 바꿔 씁니다.',
+        'A theme maps semantic tokens to primitive values. All three platforms ship identical Light and Dark themes, support per-product custom accents with automatic contrast calculation, radius scaling, and nested scoped themes.',
+        '테마는 시맨틱 토큰에 프리미티브 값을 연결합니다. 세 플랫폼 모두 동일한 라이트·다크 테마, 대비 자동 계산 커스텀 액센트, 곡률 배율, 부분 테마(Scoped Theme)를 지원합니다.',
       )}
     >
-      <H2>{{ en: 'Token Layers', ko: '토큰 계층' }}</H2>
+      <H2>{{ en: 'Token Layers', ko: '토큰 층' }}</H2>
       <DataTable
-        head={[{ en: 'Layer', ko: '계층' }, { en: 'Example', ko: '예시' }, { en: 'Used by', ko: '사용처' }]}
-        mono={[1]}
+        head={[{ en: 'Layer', ko: '층' }, 'Web (CSS)', 'Android (Compose)', 'Apple (SwiftUI)', { en: 'Used by', ko: '쓰는 곳' }]}
+        mono={[1, 2, 3]}
         rows={[
-          ['Primitive tokens', '--gray-12, --yellow-6, --font-size-14', L('Theme definitions only', '테마 정의에서만')],
-          ['Semantic tokens', '--color-text-primary, --color-accent, --color-surface', L('Components and product code', '컴포넌트, 제품 코드')],
-          ['Component tokens', '--switch-track-off', L('That component', '해당 컴포넌트')],
+          ['Primitive', '--gray-12, --yellow-6', 'HanaPrimitives.gray12', 'HanaPrimitives.gray12', L('Theme definitions only', '테마 정의에서만')],
+          ['Semantic', '--color-text-primary, --color-accent', 'HanaTheme.color.textPrimary', 'theme.color.textPrimary', L('Components and product code', '컴포넌트, 제품 코드')],
+          ['Scale', '--space-6, --radius-md', 'HanaTheme.space.s6, HanaTheme.radius.md', 'HanaTheme.space.s6, HanaTheme.radius.md', L('Layout and shape', '배치, 모서리')],
         ]}
       />
       <Callout>
         {L(
-          "Product code never uses primitive tokens directly. Use semantic tokens only, so screens follow when the theme changes.",
+          'Product code never uses primitive tokens directly. Use semantic tokens only, so screens follow automatically when the theme changes.',
           '제품 코드에서는 프리미티브 토큰을 직접 쓰지 않습니다. 테마가 바뀌어도 화면이 함께 바뀌려면 시맨틱 토큰만 써야 합니다.',
         )}
       </Callout>
 
-      <H2>{{ en: 'Customizing Accent Color', ko: '액센트 색상 바꾸기' }}</H2>
+      <H2>{{ en: 'Customizing Accent Color & Radius', ko: '액센트 색상 및 곡률 커스터마이징' }}</H2>
       <P>
         {L(
-          <>
-            When you change the accent color, the hover, pressed, text and subtle values are recalculated to meet the contrast target (WCAG 4.5:1). Try it in <a href="#/themes">Themes</a>.
-          </>,
-          <>
-            액센트 색상을 바꾸면 hover, pressed, text, subtle 값이 대비 기준(WCAG 4.5:1)에 맞게 함께 계산됩니다. <a href="#/themes">테마</a>에서 직접 바꿔 볼 수 있습니다.
-          </>,
+          'Pass a single brand accent color and Hana UI recalculates hover, pressed, subtle background, and accessible foreground contrast automatically across Light and Dark themes.',
+          '서비스 브랜드 액센트 색상 하나만 넘기면 hover, pressed, subtle 배경, 접근성 대비 글자색이 라이트·다크 테마에 맞춰 자동 계산됩니다.',
         )}
       </P>
-      <CodeBlock
-        language="css"
-        code={`:root, [data-theme='light'] {
+      <PlatformCode
+        webLang="css"
+        composeLang="kotlin"
+        swiftuiLang="swift"
+        web={`:root, [data-theme='light'] {
   --color-accent: #3182f6;
   --color-text-on-accent: #ffffff;
+  --radius-scale: 1.2;
 }
 [data-theme='dark'] {
   --color-accent: #3182f6;
 }`}
-      />
+        compose={`import androidx.compose.ui.graphics.Color
+import com.dokdo2013.hana.ui.tokens.HanaAccent
+import com.dokdo2013.hana.ui.tokens.HanaTheme
 
-      <H2>{{ en: 'Overriding a Token', ko: '토큰 덮어쓰기' }}</H2>
-      <P>{L('Tokens are CSS custom properties, so you can redefine them in a narrower scope.', '토큰은 CSS 사용자 지정 속성이므로 범위(scope)를 좁혀 다시 정의할 수 있습니다.')}</P>
-      <CodeBlock
-        language="css"
-        code={`.marketing {
-  --radius-scale: 1.4;
-  --color-accent: var(--brand-gold-2);
+HanaTheme(
+    accent = HanaAccent(Color(0xFF3182F6)),
+    radiusScale = 1.2f,
+) {
+    App()
+}`}
+        swiftui={`import SwiftUI
+import HanaUI
+
+HanaThemeProvider(
+    accent: HanaAccent(hex: 0x3182F6),
+    radiusScale: 1.2
+) {
+    ContentView()
 }`}
       />
-      <H3>{{ en: 'Scoped Theme', ko: '부분 테마' }}</H3>
+
+      <H2>{{ en: 'Reading Tokens in Custom Layouts', ko: '레이아웃에서 토큰 읽기' }}</H2>
+      <PlatformCode
+        webLang="css"
+        composeLang="kotlin"
+        swiftuiLang="swift"
+        web={`.panel {
+  background: var(--color-surface);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  color: var(--color-text-primary);
+}`}
+        compose={`@Composable
+fun Panel(content: @Composable () -> Unit) {
+    Box(
+        modifier = Modifier
+            .background(HanaTheme.color.surface, RoundedCornerShape(HanaTheme.radius.xl))
+            .border(HanaTheme.border.thin, HanaTheme.color.border, RoundedCornerShape(HanaTheme.radius.xl))
+            .padding(HanaTheme.space.s6),
+    ) {
+        content()
+    }
+}`}
+        swiftui={`struct Panel<Content: View>: View {
+    @Environment(\\.hanaTheme) private var theme
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        content()
+            .padding(theme.space.s6)
+            .background(theme.color.surface)
+            .clipShape(RoundedRectangle(cornerRadius: theme.radius.xl, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: theme.radius.xl, style: .continuous)
+                    .stroke(theme.color.border, lineWidth: theme.border.thin)
+            )
+    }
+}`}
+      />
+
+      <H2>{{ en: 'Scoped Theme', ko: '부분 테마 (Scoped Theme)' }}</H2>
       <P>
         {L(
-          <>
-            Add <InlineCode>data-theme</InlineCode> to an element to render only its contents in another theme.
-          </>,
-          <>
-            요소 하나에 <InlineCode>data-theme</InlineCode>를 붙이면 그 안만 다른 테마로 렌더링됩니다.
-          </>,
+          'Wrap a subtree to render only that region in another theme or accent without changing the rest of the screen.',
+          '화면의 특정 영역만 다른 테마나 액센트로 그리려면 하위 트리만 감싸면 됩니다.',
         )}
       </P>
-      <CodeBlock code={`<section data-theme="dark">…</section>`} />
+      <PlatformCode
+        web={`<section data-theme="dark">
+  <Card title="Preview">…</Card>
+</section>`}
+        compose={`HanaTheme(appearance = HanaAppearance.Dark) {
+    HCard(title = "Preview") { /* ... */ }
+}`}
+        swiftui={`HCard(title: "Preview") {
+    // ...
+}
+.hanaTheme(appearance: .dark)`}
+      />
+
+      <H2>{{ en: 'Platform Default Control Density', ko: '플랫폼 기본 컨트롤 밀도' }}</H2>
+      <P>
+        {L(
+          'Hana UI controls share four heights (xs 28, sm 32, md 40, lg 52). By default, Web, Android, and iOS use md (40), while macOS defaults to sm (32) to match native desktop density. You can override defaultControlSize at the theme provider level.',
+          'Hana UI 컨트롤은 4가지 높이(xs 28, sm 32, md 40, lg 52)를 공유합니다. 기본값은 Web·Android·iOS에서 md(40), macOS에서는 데스크톱 밀도에 맞춰 sm(32)입니다. 테마 Provider의 defaultControlSize로 전체 기본값을 바꿀 수 있습니다.',
+        )}
+      </P>
     </DocPage>
   );
 }
@@ -236,7 +482,7 @@ export function DarkMode() {
       title={L('Dark Mode', '다크 모드')}
       description={L(
         'The Dark theme is designed on its own, not as an inverted Light theme. It avoids pure black (#000) and lowers body contrast to about 10:1 to reduce glare.',
-        '다크 테마는 라이트 테마의 반전이 아니라 따로 설계한 테마입니다. 순수 검정(#000)을 쓰지 않고, 본문 대비를 약 10:1로 낮춰 눈부심을 줄입니다.',
+        '다크 테마는 라이트의 반전이 아니라 따로 설계한 테마입니다. 순수 검정(#000)을 쓰지 않고, 본문 대비를 약 10:1로 낮춰 눈부심을 줄입니다.',
       )}
     >
       <div className="docs-theme-compare">
@@ -245,7 +491,7 @@ export function DarkMode() {
       </div>
       <H2>{{ en: 'Design Decisions', ko: '설계 결정' }}</H2>
       <DataTable
-        head={[{ en: 'Decision', ko: '결정' }, { en: 'Value', ko: '값' }]}
+        head={[{ en: 'Decision', ko: '항목' }, { en: 'Value', ko: '값' }]}
         mono={[]}
         rows={[
           [L('Background', '배경'), <><code className="docs-inline-code">--gray-dark-1</code> #2e2b29{L(', no pure black', ', 순수 검정 없음')}</>],
@@ -260,20 +506,35 @@ export function DarkMode() {
       <H2>{{ en: 'Mode Switching', ko: '모드 전환' }}</H2>
       <P>
         {L(
-          <>
-            By default the theme follows the system setting (<InlineCode>prefers-color-scheme</InlineCode>), and people can pin Light or Dark. Set <InlineCode>data-theme</InlineCode> in an inline script before the first render to avoid a flash of the wrong theme.
-          </>,
-          <>
-            기본은 시스템 설정(<InlineCode>prefers-color-scheme</InlineCode>)을 따르고, 사용자가 라이트 또는 다크로 고정할 수 있습니다. 첫 렌더링 전에 인라인 스크립트로 <InlineCode>data-theme</InlineCode>를 설정해 화면 깜빡임(FOUC)을 막습니다.
-          </>,
+          'By default all three platforms follow the OS setting (prefers-color-scheme, isSystemInDarkTheme(), colorScheme) and allow pinning Light or Dark.',
+          '기본은 OS 설정(prefers-color-scheme, isSystemInDarkTheme(), colorScheme)을 따르고, 사용자가 라이트 또는 다크로 고정할 수 있습니다.',
         )}
       </P>
-      <CodeBlock
-        code={`<script>
-  const saved = localStorage.getItem('hana-theme'); // 'light' | 'dark' | null(system)
+      <PlatformCode
+        webLang="tsx"
+        composeLang="kotlin"
+        swiftuiLang="swift"
+        web={`<!-- Put in <head> before first paint to prevent FOUC -->
+<script>
+  const saved = localStorage.getItem('hana-theme'); // 'light' | 'dark' | null
   const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 </script>`}
+        compose={`var appearance by rememberSaveable { mutableStateOf(HanaAppearance.System) }
+
+HanaTheme(appearance = appearance) {
+    // Switch via appearance = HanaAppearance.Light / .Dark / .System
+    App(onChangeAppearance = { appearance = it })
+}`}
+        swiftui={`@AppStorage("hanaAppearance") private var appearance: HanaAppearance = .system
+
+var body: some Scene {
+    WindowGroup {
+        HanaThemeProvider(appearance: appearance) {
+            ContentView(appearance: $appearance)
+        }
+    }
+}`}
       />
     </DocPage>
   );
@@ -287,58 +548,51 @@ export function DesignTokens() {
       eyebrow={t(EYEBROW)}
       title={L('Design Tokens', '디자인 토큰')}
       description={L(
-        'Design tokens store design decisions as named values. The web reads them as CSS custom properties; Android and iOS read the same values as Kotlin and Swift constants.',
-        '디자인 결정을 이름이 붙은 값으로 저장한 것이 디자인 토큰입니다. 웹은 CSS 사용자 지정 속성, Android와 iOS는 Kotlin·Swift 상수로 같은 값을 씁니다.',
+        'Design tokens store every design decision in W3C DTCG 2025.10 JSON (packages/ui/tokens/*.json). One build compiles them into CSS custom properties, Kotlin (HanaTheme), and Swift (HanaTheme) with zero drift.',
+        '모든 디자인 결정은 W3C DTCG 2025.10 JSON(packages/ui/tokens/*.json) 한 곳에 저장합니다. 빌드 한 번으로 CSS 사용자 지정 속성, Kotlin(HanaTheme), Swift(HanaTheme)가 오차 없이 생성됩니다.',
       )}
     >
-      <H2>{{ en: 'Naming Convention', ko: '이름 규칙' }}</H2>
-      <CodeBlock
-        language="text"
-        code={`--{category}-{property}-{variant}-{state}
-
---color-text-secondary
---color-accent-hover
---color-danger-subtle
---size-control-md
---text-title-1-size`}
-      />
+      <H2>{{ en: 'Cross-Platform Naming', ko: '3플랫폼 토큰 매핑' }}</H2>
       <DataTable
-        head={[{ en: 'Category', ko: '분류' }, { en: 'Prefix', ko: '접두사' }, { en: 'Example', ko: '예시' }]}
-        mono={[1, 2]}
+        head={[{ en: 'Category', ko: '분류' }, 'Web (CSS)', 'Android (Compose)', 'Apple (SwiftUI)']}
+        mono={[1, 2, 3]}
         rows={[
-          ['Color', '--color-', '--color-surface-overlay'],
-          ['Typography', '--font-, --text-', '--font-size-14, --text-body-lh'],
-          ['Spacing', '--space-', '--space-6'],
-          ['Radius', '--radius-', '--radius-xl'],
-          ['Elevation', '--shadow-', '--shadow-lg'],
-          ['Sizing', '--size-', '--size-touch-target'],
-          ['Motion', '--duration-, --easing-', '--duration-base, --easing-out'],
-          ['Z-index', '--z-index-', '--z-index-modal'],
-          ['Border', '--border-width-, --focus-ring-width', '--border-width-thin'],
+          ['Color', '--color-surface-overlay', 'HanaTheme.color.surfaceOverlay', 'theme.color.surfaceOverlay'],
+          ['Typography', '--text-title-1-*', 'HanaTheme.typography.title1', 'HanaTheme.typography.title1'],
+          ['Spacing', '--space-6', 'HanaTheme.space.s6', 'HanaTheme.space.s6'],
+          ['Radius', '--radius-xl', 'HanaTheme.radius.xl', 'HanaTheme.radius.xl'],
+          ['Elevation', '--shadow-lg', 'HanaTheme.shadow.lg', 'theme.shadow.lg'],
+          ['Sizing', '--size-control-md', 'HanaTheme.size.controlMd', 'HanaTheme.size.controlMd'],
+          ['Motion duration', '--duration-base', 'HanaTheme.motion.baseMs', 'HanaTheme.motion.base'],
+          ['Motion easing', '--easing-out', 'HanaTheme.motion.easingOut', 'HanaTheme.motion.easingOut'],
+          ['Z-index', '--z-index-modal', 'HanaTheme.zIndex.modal', 'HanaTheme.zIndex.modal'],
+          ['Border', '--border-width-thin', 'HanaTheme.border.thin', 'HanaTheme.border.thin'],
+          ['Breakpoint', '--breakpoint-medium', 'HanaTheme.layout.medium', 'HanaTheme.layout.medium'],
         ]}
       />
       <H2>{{ en: 'Semantic Color Roles', ko: '시맨틱 색상 역할' }}</H2>
       <DataTable
-        head={[{ en: 'Role', ko: '역할' }, { en: 'Tokens', ko: '토큰' }]}
-        mono={[1]}
+        head={[{ en: 'Role', ko: '역할' }, 'CSS', 'Compose / SwiftUI']}
+        mono={[1, 2]}
         rows={[
-          ['Background', '--color-background'],
-          ['Surface', '--color-surface, -secondary, -tertiary, -overlay, -inverse'],
-          ['Text', '--color-text-primary, -secondary, -tertiary, -disabled, -inverse, -on-accent'],
-          ['Border', '--color-border, -strong, -overlay'],
-          ['Accent', '--color-accent, -hover, -pressed, -text, -subtle, -subtle-text'],
-          ['Status', '--color-{success|warning|danger|info}, -text, -subtle'],
-          ['State', '--color-state-hover, --color-state-pressed, --color-focus-ring'],
+          ['Background', '--color-background', '.background'],
+          ['Surface', '--color-surface, -secondary, -tertiary, -overlay, -inverse', '.surface, .surfaceSecondary, .surfaceTertiary, .surfaceOverlay, .surfaceInverse'],
+          ['Text', '--color-text-primary, -secondary, -tertiary, -disabled, -inverse, -on-accent', '.textPrimary, .textSecondary, .textTertiary, .textDisabled, .textInverse, .textOnAccent'],
+          ['Border', '--color-border, -strong, -control, -selection, -overlay', '.border, .borderStrong, .borderControl, .borderSelection, .borderOverlay'],
+          ['Accent', '--color-accent, -hover, -pressed, -text, -subtle, -subtle-text', '.accent, .accentHover, .accentPressed, .accentText, .accentSubtle, .accentSubtleText'],
+          ['Status', '--color-{success|warning|danger|info|violet}, -text, -subtle', '.success / .warning / .danger / .info / .violet (+ Text / Subtle)'],
+          ['On Media', '--color-surface-on-media, -text-on-media, -border-on-media, -media-scrim', '.surfaceOnMedia, .textOnMedia, .borderOnMedia, .mediaScrim'],
+          ['Data Viz', '--color-data-1 .. --color-data-8, --color-data-muted', '.data1 .. .data8, .dataMuted'],
         ]}
       />
       <H2>{{ en: 'Export', ko: '내보내기' }}</H2>
       <P>
         {L(
           <>
-            In <a href="#/themes">Themes</a> you can export the current values as CSS or as W3C Design Tokens (DTCG) JSON.
+            In <a href="#/themes">Themes</a> you can edit values live and export CSS or DTCG JSON. Native token files live in <InlineCode>packages/ui-compose/tokens</InlineCode> and <InlineCode>packages/ui-apple/Sources/HanaUITokens</InlineCode>.
           </>,
           <>
-            <a href="#/themes">테마</a>에서 현재 값을 CSS나 W3C Design Tokens(DTCG) 형식의 JSON으로 내보낼 수 있습니다.
+            <a href="#/themes">테마</a>에서 값을 실시간으로 바꾸고 CSS나 DTCG JSON으로 내보낼 수 있습니다. 네이티브 토큰 코드는 <InlineCode>packages/ui-compose/tokens</InlineCode>와 <InlineCode>packages/ui-apple/Sources/HanaUITokens</InlineCode>에 자동 생성됩니다.
           </>,
         )}
       </P>
@@ -351,6 +605,39 @@ export function Changelog() {
   const L = useL();
   return (
     <DocPage eyebrow={t(EYEBROW)} title={L('Changelog', '변경 기록')}>
+      <H2 id="0-4-0">0.4.0</H2>
+      <ul className="docs-list">
+        <li>
+          {L(
+            'Full Android Jetpack Compose suite (8 Gradle modules: tokens, icons, brand-icons, core, chat, media, charts, lint) covering all 84 Hana UI components',
+            'Android Jetpack Compose 전체 패키지(8개 Gradle 모듈: tokens, icons, brand-icons, core, chat, media, charts, lint) 및 84개 컴포넌트 완성',
+          )}
+        </li>
+        <li>
+          {L(
+            'Full Apple Multiplatform SwiftUI package (iOS 17+, iPadOS 17+, macOS 14+ native SwiftPM, 8 modules + umbrella HanaUI) covering all 84 components',
+            'Apple 멀티플랫폼 SwiftUI 패키지(iOS 17+·iPadOS 17+·macOS 14+ 네이티브 SwiftPM, 8모듈 + HanaUI) 및 84개 컴포넌트 완성',
+          )}
+        </li>
+        <li>
+          {L(
+            'Bundled Geist, Geist Mono, and Pretendard variable TTF fonts for Android and Apple (CoreText cascade + iOS Dynamic Type)',
+            'Android·Apple용 Geist·Geist Mono·Pretendard Variable TTF 번들(Apple CoreText 캐스케이드 + iOS Dynamic Type 지원)',
+          )}
+        </li>
+        <li>
+          {L(
+            'Native lint & audit tooling: custom Android Lint detectors + detekt config, SwiftLint custom rules + hana-swift-audit baseline CLI',
+            '네이티브 린트·감사 도구: 커스텀 Android Lint Detector·detekt 설정, SwiftLint 규칙·hana-swift-audit 베이스라인 CLI',
+          )}
+        </li>
+        <li>
+          {L(
+            'Documentation upgraded with a global Web / Compose / SwiftUI platform switcher and full parity docs across Getting Started, Foundations, Guides, Patterns, and all 84 Components',
+            '문서 사이트 전역 Web / Compose / SwiftUI 플랫폼 스위처 도입 및 시작하기·파운데이션·가이드·패턴·84개 컴포넌트 전 페이지 3플랫폼 동급화',
+          )}
+        </li>
+      </ul>
       <H2 id="0-3-0">0.3.0</H2>
       <ul className="docs-list">
         <li>{L('First public release on npm: @dokdo2013/hana-ui, @dokdo2013/hana-ui-react, @dokdo2013/hana-ui-eslint', 'npm 첫 공개 배포: @dokdo2013/hana-ui, @dokdo2013/hana-ui-react, @dokdo2013/hana-ui-eslint')}</li>

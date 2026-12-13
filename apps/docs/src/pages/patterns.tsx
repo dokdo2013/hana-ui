@@ -5,6 +5,7 @@ import { Live } from '../live';
 import { COMPONENTS } from '../components';
 import { S, useT, type Localized } from '../i18n';
 import { DENSITY, PATTERNS, type PatternDoc } from '../patterns';
+import { PATTERN_NATIVE } from '../patterns/_native';
 import { SHOWCASE } from '../patterns/_showcase';
 import '../patterns/patterns.css';
 
@@ -21,13 +22,16 @@ export function PatternPage({ doc }: { doc: PatternDoc }) {
   return (
     <DocPage eyebrow={t(S.patterns)} title={t(doc.title)} description={t(doc.description)}>
       <H2>{{ en: 'Example', ko: '예시' }}</H2>
-      {doc.examples.map((ex, i) => (
-        <React.Fragment key={i}>
-          {doc.examples.length > 1 && <H3>{ex.title}</H3>}
-          {ex.description && <P>{t(ex.description)}</P>}
-          <ComponentPreview code={ex.code} align={ex.align ?? 'stretch'} />
-        </React.Fragment>
-      ))}
+      {doc.examples.map((ex, i) => {
+        const native = i === 0 ? PATTERN_NATIVE[doc.slug] : undefined;
+        return (
+          <React.Fragment key={i}>
+            {doc.examples.length > 1 && <H3>{ex.title}</H3>}
+            {ex.description && <P>{t(ex.description)}</P>}
+            <ComponentPreview code={ex.code} compose={native?.compose} swiftui={native?.swiftui} align={ex.align ?? 'stretch'} />
+          </React.Fragment>
+        );
+      })}
 
       <H2>{{ en: 'Structure', ko: '구조' }}</H2>
       <Anatomy parts={doc.structure} />
