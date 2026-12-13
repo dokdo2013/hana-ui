@@ -5,10 +5,15 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -40,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -52,6 +58,7 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.dokdo2013.hana.ui.icons.HIcon
 import com.dokdo2013.hana.ui.icons.HIconName
 import com.dokdo2013.hana.ui.tokens.HanaControlSize
@@ -386,8 +393,13 @@ fun snapSliderValue(
     if (!raw.isFinite()) return minValue
     val clamped = raw.coerceIn(minValue, maxValue)
     if (step <= 0f || !step.isFinite()) return clamped
+    val span = maxValue - minValue
+    if (span <= 0f) return minValue
+    val f = (clamped - minValue) / span
+    if (f >= 0.999f) return maxValue
     val steps = round((clamped - minValue) / step)
-    return (minValue + steps * step).coerceIn(minValue, maxValue)
+    val snapped = (minValue + steps * step).coerceIn(minValue, maxValue)
+    return if (abs(clamped - maxValue) < abs(clamped - snapped)) maxValue else snapped
 }
 
 /** Normalizes [value] into `[0f, 1f]` within [range]. */
@@ -605,6 +617,8 @@ fun HSlider(
 ) {
     val colors = HanaTheme.color
     val space = HanaTheme.space
+    val strings = LocalHanaStrings.current
+    val baseLabel = if (label.isNullOrBlank()) "Range" else label
     val span = (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.0001f)
     val startF = sliderFraction(values.start, valueRange)
     val endF = sliderFraction(values.endInclusive, valueRange)
@@ -650,96 +664,157 @@ fun HSlider(
                 }
             }
         }
-        Canvas(
+        BoxWithConstraints(
+            contentAlignment = Alignment.CenterStart,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = HanaMinTouchTargetSize)
-                .semantics {
-                    if (!label.isNullOrBlank()) {
-                        contentDescription = label
-                    }
-                    stateDescription = formattedRange
-                    progressBarRangeInfo = ProgressBarRangeInfo(
-                        current = values.start.coerceIn(safeRange.start, safeRange.endInclusive),
-                        range = safeRange,
-                        steps = stepsCount,
-                    )
-                    if (!enabled) {
-                        disabled()
-                    }
-                    setProgress { target ->
-                        if (!enabled) return@setProgress false
-                        val thumb = pickActiveSliderThumb(target, currentValues)
-                        val updated = updateSliderRange(thumb, target, currentValues, currentValueRange, currentStep)
-                        if (updated == currentValues) {
-                            false
+                .pointerInput(enabled) {
+                    if (!enabled) return@pointerInput
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        val widthPx = size.width.toFloat().coerceAtLeast(1f)
+                        val downRaw = sliderValueFromX(
+                            down.position.x,
+                            widthPx,
+                            currentThumbRadiusPx,
+                            currentValueRange,
+                            step = 0f,
+                        )
+                        val activeThumb = pickActiveSliderThumb(downRaw, currentValues)
+                        val drag = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ ->
+                            change.consume()
+                        }
+                        if (drag != null) {
+                            val startTarget = sliderValueFromX(
+                                drag.position.x,
+                                size.width.toFloat().coerceAtLeast(1f),
+                                currentThumbRadiusPx,
+                                currentValueRange,
+                                currentStep,
+                            )
+                            currentOnValuesChange(
+                                updateSliderRange(activeThumb, startTarget, currentValues, currentValueRange, currentStep),
+                            )
+                            horizontalDrag(drag.id) { change ->
+                                change.consume()
+                                val dragTarget = sliderValueFromX(
+                                    change.position.x,
+                                    size.width.toFloat().coerceAtLeast(1f),
+                                    currentThumbRadiusPx,
+                                    currentValueRange,
+                                    currentStep,
+                                )
+                                currentOnValuesChange(
+                                    updateSliderRange(activeThumb, dragTarget, currentValues, currentValueRange, currentStep),
+                                )
+                            }
                         } else {
-                            currentOnValuesChange(updated)
-                            true
+                            val up = currentEvent.changes.firstOrNull { it.id == down.id }
+                            if (up != null && up.changedToUp()) {
+                                up.consume()
+                                val tapTarget = sliderValueFromX(
+                                    up.position.x,
+                                    size.width.toFloat().coerceAtLeast(1f),
+                                    currentThumbRadiusPx,
+                                    currentValueRange,
+                                    currentStep,
+                                )
+                                currentOnValuesChange(
+                                    updateSliderRange(activeThumb, tapTarget, currentValues, currentValueRange, currentStep),
+                                )
+                            }
                         }
                     }
-                }
-                .pointerInput(enabled) {
-                    if (!enabled) return@pointerInput
-                    detectTapGestures { offset ->
-                        val widthPx = size.width.toFloat().coerceAtLeast(1f)
-                        val target = sliderValueFromX(offset.x, widthPx, currentThumbRadiusPx, currentValueRange, currentStep)
-                        val thumb = pickActiveSliderThumb(target, currentValues)
-                        currentOnValuesChange(
-                            updateSliderRange(thumb, target, currentValues, currentValueRange, currentStep),
-                        )
-                    }
-                }
-                .pointerInput(enabled) {
-                    if (!enabled) return@pointerInput
-                    var activeThumb: HSliderThumb? = null
-                    detectHorizontalDragGestures(
-                        onDragStart = { offset ->
-                            val widthPx = size.width.toFloat().coerceAtLeast(1f)
-                            val target = sliderValueFromX(offset.x, widthPx, currentThumbRadiusPx, currentValueRange, currentStep)
-                            val thumb = pickActiveSliderThumb(target, currentValues)
-                            activeThumb = thumb
-                            currentOnValuesChange(
-                                updateSliderRange(thumb, target, currentValues, currentValueRange, currentStep),
-                            )
-                        },
-                        onDragEnd = { activeThumb = null },
-                        onDragCancel = { activeThumb = null },
-                        onHorizontalDrag = { change, _ ->
-                            change.consume()
-                            val thumb = activeThumb ?: return@detectHorizontalDragGestures
-                            val widthPx = size.width.toFloat().coerceAtLeast(1f)
-                            val target = sliderValueFromX(change.position.x, widthPx, currentThumbRadiusPx, currentValueRange, currentStep)
-                            currentOnValuesChange(
-                                updateSliderRange(thumb, target, currentValues, currentValueRange, currentStep),
-                            )
-                        },
-                    )
                 },
         ) {
-            val centerY = size.height / 2f
-            val trackH = space.s2.toPx()
-            val thumbR = space.s4.toPx()
-            val startX = startF * (size.width - thumbR * 2) + thumbR
-            val endX = endF * (size.width - thumbR * 2) + thumbR
-            drawLine(
-                color = colors.surfaceTertiary,
-                start = Offset(thumbR, centerY),
-                end = Offset(size.width - thumbR, centerY),
-                strokeWidth = trackH,
-                cap = StrokeCap.Round,
+            val thumbRadius = space.s4
+            val usableWidth = (maxWidth - thumbRadius * 2).coerceAtLeast(0.dp)
+            val maxOffset = (maxWidth - HanaMinTouchTargetSize).coerceAtLeast(0.dp)
+            val startOffset = (thumbRadius + usableWidth * startF - HanaMinTouchTargetSize / 2).coerceIn(0.dp, maxOffset)
+            val endOffset = (thumbRadius + usableWidth * endF - HanaMinTouchTargetSize / 2).coerceIn(0.dp, maxOffset)
+
+            Canvas(modifier = Modifier.matchParentSize()) {
+                val centerY = size.height / 2f
+                val trackH = space.s2.toPx()
+                val thumbR = space.s4.toPx()
+                val startX = startF * (size.width - thumbR * 2) + thumbR
+                val endX = endF * (size.width - thumbR * 2) + thumbR
+                drawLine(
+                    color = colors.surfaceTertiary,
+                    start = Offset(thumbR, centerY),
+                    end = Offset(size.width - thumbR, centerY),
+                    strokeWidth = trackH,
+                    cap = StrokeCap.Round,
+                )
+                drawLine(
+                    color = colors.accent,
+                    start = Offset(startX, centerY),
+                    end = Offset(endX, centerY),
+                    strokeWidth = trackH,
+                    cap = StrokeCap.Round,
+                )
+                drawCircle(color = colors.accent, radius = thumbR, center = Offset(startX, centerY))
+                drawCircle(color = colors.surface, radius = thumbR * 0.5f, center = Offset(startX, centerY))
+                drawCircle(color = colors.accent, radius = thumbR, center = Offset(endX, centerY))
+                drawCircle(color = colors.surface, radius = thumbR * 0.5f, center = Offset(endX, centerY))
+            }
+
+            Box(
+                modifier = Modifier
+                    .offset(x = startOffset)
+                    .size(HanaMinTouchTargetSize)
+                    .semantics {
+                        contentDescription = "$baseLabel ${strings.minimum}"
+                        stateDescription = formatSliderValue(values.start, step)
+                        progressBarRangeInfo = ProgressBarRangeInfo(
+                            current = values.start.coerceIn(safeRange.start, safeRange.endInclusive),
+                            range = safeRange,
+                            steps = stepsCount,
+                        )
+                        if (!enabled) {
+                            disabled()
+                        }
+                        setProgress { target ->
+                            if (!enabled) return@setProgress false
+                            val updated = updateSliderRange(HSliderThumb.Start, target, currentValues, currentValueRange, currentStep)
+                            if (updated == currentValues) {
+                                false
+                            } else {
+                                currentOnValuesChange(updated)
+                                true
+                            }
+                        }
+                    },
             )
-            drawLine(
-                color = colors.accent,
-                start = Offset(startX, centerY),
-                end = Offset(endX, centerY),
-                strokeWidth = trackH,
-                cap = StrokeCap.Round,
+
+            Box(
+                modifier = Modifier
+                    .offset(x = endOffset)
+                    .size(HanaMinTouchTargetSize)
+                    .semantics {
+                        contentDescription = "$baseLabel ${strings.maximum}"
+                        stateDescription = formatSliderValue(values.endInclusive, step)
+                        progressBarRangeInfo = ProgressBarRangeInfo(
+                            current = values.endInclusive.coerceIn(safeRange.start, safeRange.endInclusive),
+                            range = safeRange,
+                            steps = stepsCount,
+                        )
+                        if (!enabled) {
+                            disabled()
+                        }
+                        setProgress { target ->
+                            if (!enabled) return@setProgress false
+                            val updated = updateSliderRange(HSliderThumb.End, target, currentValues, currentValueRange, currentStep)
+                            if (updated == currentValues) {
+                                false
+                            } else {
+                                currentOnValuesChange(updated)
+                                true
+                            }
+                        }
+                    },
             )
-            drawCircle(color = colors.accent, radius = thumbR, center = Offset(startX, centerY))
-            drawCircle(color = colors.surface, radius = thumbR * 0.5f, center = Offset(startX, centerY))
-            drawCircle(color = colors.accent, radius = thumbR, center = Offset(endX, centerY))
-            drawCircle(color = colors.surface, radius = thumbR * 0.5f, center = Offset(endX, centerY))
         }
     }
 }
