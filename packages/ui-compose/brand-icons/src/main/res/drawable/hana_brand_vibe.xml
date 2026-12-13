@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 생성 파일: packages/ui/scripts/build-icons.mjs -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="63.041" android:viewportHeight="63.041">
+    <group android:translateX="2.521" android:translateY="2.521">
+        <path android:pathData="M14.05 30.991H9.171a.41.41 0 0 1-.41-.41V18.44a.41.41 0 0 1 .41-.41h4.877a.41.41 0 0 1 .411.41v12.14a.41.41 0 0 1-.41.41m8.679 7.045h-4.877a.41.41 0 0 1-.411-.41V13.23a.41.41 0 0 1 .41-.41h4.878a.41.41 0 0 1 .41.41v24.394a.41.41 0 0 1-.41.411m8.679 7.967H26.53a.41.41 0 0 1-.41-.411V22.265a.41.41 0 0 1 .41-.41h4.878a.41.41 0 0 1 .41.41v23.326a.41.41 0 0 1-.41.41m8.678-7.966h-4.878a.41.41 0 0 1-.41-.41V13.23a.41.41 0 0 1 .41-.41h4.878a.41.41 0 0 1 .41.41v24.394a.41.41 0 0 1-.41.411m8.679-7.044h-4.878a.41.41 0 0 1-.41-.41V18.44a.41.41 0 0 1 .41-.41h4.878a.41.41 0 0 1 .41.41v12.14a.41.41 0 0 1-.41.41" android:fillColor="#FF000000" android:fillType="evenOdd"/>
+    </group>
+</vector>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 생성 파일: packages/ui/scripts/build-icons.mjs -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="1239.085" android:viewportHeight="1239.085">
+    <group android:translateX="49.542" android:translateY="294.543">
+        <path android:pathData="M125,36h242a89,89 0 0 1 89,89v400a89,89 0 0 1 -89,89h-242a89,89 0 0 1 -89,-89v-400a89,89 0 0 1 89,-89z" android:strokeColor="#FF5AA8F5" android:strokeWidth="72"/>
+        <path android:pathData="M72,272h277v106h-277z" android:fillColor="#FF5AA8F5"/>
+        <path android:pathData="M684 213 L684 125 A89 89 0 0 1 773 36 L1015 36 A89 89 0 0 1 1104 125 L1104 525 A89 89 0 0 1 1015 614 L773 614 A89 89 0 0 1 684 525 L684 436" android:strokeColor="#FF22D3EE" android:strokeWidth="72"/>
+        <path android:pathData="M420,272h394v106h-394z" android:fillColor="#FF8CC2F7"/>
+        <path android:pathData="M833 220 L970 325 L833 430 Z" android:fillColor="#FF8CC2F7" android:strokeColor="#FF8CC2F7" android:strokeWidth="38" android:strokeLineJoin="round"/>
+    </group>
+</vector>

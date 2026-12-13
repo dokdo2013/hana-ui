@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { evalColor, evalCalc } from './lib/css-eval.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
+const REPO = join(ROOT, '..', '..');
 const SRC = join(ROOT, 'tokens');
 const EXT = 'com.haenu.hana';
 
@@ -397,4 +398,366 @@ extension Color {
 `;
 writeFileSync(join(ROOT, 'dist', 'swiftui', 'HanaTokens.swift'), swift);
 
-console.log(`tokens: ${base.length} base, ${THEMES.map((th) => `${themes[th].length} ${th}`).join(', ')} → css/tokens.css, dist/tokens.json, dist/compose/HanaTokens.kt, dist/swiftui/HanaTokens.swift`);
+/* ── 정식 네이티브 패키지 생성물 (커밋 대상, CI 드리프트 검사) ── */
+const spaceTokens = byGroup('space').filter((t) => t.path[1] !== 'unit');
+const spaceUnit = byGroup('space').find((t) => t.path[1] === 'unit');
+const radiusTokens = byGroup('radius').filter((t) => t.type === 'dimension');
+const borderWidthTokens = byGroup('border-width');
+const focusRingWidth = base.find((t) => t.name === 'focus-ring-width');
+const sizeTokens = byGroup('size');
+const durationTokens = byGroup('duration');
+const easingTokens = byGroup('easing');
+const zIndexTokens = byGroup('z-index');
+const breakpointTokens = byGroup('breakpoint');
+const containerTokens = byGroup('container');
+const scalePressedToken = base.find((t) => t.name === 'scale-pressed');
+
+const radiusProp = (key) => (key === '2xl' ? 'xxl' : camel(key));
+const swiftTextStyleRel = (s) =>
+  ({
+    display: 'largeTitle',
+    'title-1': 'title',
+    'title-2': 'title2',
+    'title-3': 'title3',
+    headline: 'headline',
+    'body-lg': 'body',
+    body: 'callout',
+    label: 'subheadline',
+    callout: 'footnote',
+    caption: 'caption',
+    'caption-2': 'caption2',
+  })[s] ?? 'body';
+
+/* ── Compose 정식 패키지: packages/ui-compose/tokens ────────── */
+const composeTokensDir = join(REPO, 'packages', 'ui-compose', 'tokens', 'src', 'main', 'kotlin', 'com', 'dokdo2013', 'hana', 'ui', 'tokens');
+mkdirSync(composeTokensDir, { recursive: true });
+const ktPkg = `// ${header('').trim()}
+@file:Suppress("unused", "MemberVisibilityCanBePrivate")
+
+package com.dokdo2013.hana.ui.tokens
+
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+
+/** 원색(primitive). 제품 코드는 HanaTheme.color(semantic)만 사용한다. */
+object HanaPrimitives {
+${PRIMITIVE_COLOR.map((t) => `    val ${camel(t.name)} = ${ktColor(resolve(t, baseMap))}`).join('\n')}
+}
+
+/** 그림자 한 겹 (CSS box-shadow 한 겹과 동일). */
+@Immutable
+data class HanaShadowLayer(
+    val offsetX: Dp,
+    val offsetY: Dp,
+    val blur: Dp,
+    val spread: Dp,
+    val color: Color,
+)
+
+@Immutable
+data class HanaShadowScheme(
+    val sm: List<HanaShadowLayer>,
+    val md: List<HanaShadowLayer>,
+    val lg: List<HanaShadowLayer>,
+)
+
+/** Semantic 색상 집합. data class이므로 copy()로 accent·부분 테마를 재정의할 수 있다. */
+@Immutable
+data class HanaColorScheme(
+${semanticNames.map((n) => `    val ${camel(n.replace(/^color-/, ''))}: Color,`).join('\n')}
+    val isDark: Boolean,
+)
+
+${THEMES.map((th) => `val Hana${pascal(th)}ColorScheme = HanaColorScheme(
+${colorTokens(th).map((t) => `    ${camel(t.name.replace(/^color-/, ''))} = ${ktColor(resolve(t, themeMaps[th]))},`).join('\n')}
+    isDark = ${th === 'dark'},
+)`).join('\n\n')}
+
+${THEMES.map((th) => `val Hana${pascal(th)}ShadowScheme = HanaShadowScheme(
+${shadowTokens(th).map((t) => `    ${camel(t.path[1])} = ${ktShadow(t, th)},`).join('\n')}
+)`).join('\n\n')}
+
+@Immutable
+data class HanaSpace(
+    val unit: Dp = ${ktNum(px(spaceUnit, baseMap))}.dp,
+${spaceTokens.map((t) => `    val s${t.path[1]}: Dp = ${ktNum(px(t, baseMap))}.dp,`).join('\n')}
+)
+
+@Immutable
+data class HanaRadius(
+${radiusTokens.map((t) => `    val ${radiusProp(t.path[1])}: Dp = ${ktNum(px(t, baseMap))}.dp,`).join('\n')}
+) {
+    fun scaled(scale: Float): HanaRadius = copy(
+${radiusTokens.filter((t) => t.path[1] !== 'full').map((t) => `        ${radiusProp(t.path[1])} = ${radiusProp(t.path[1])} * scale,`).join('\n')}
+    )
+}
+
+@Immutable
+data class HanaBorder(
+${borderWidthTokens.map((t) => `    val ${camel(t.path[1])}: Dp = ${ktNum(px(t, baseMap))}.dp,`).join('\n')}
+    val focusRing: Dp = ${ktNum(px(focusRingWidth, baseMap))}.dp,
+)
+
+@Immutable
+data class HanaSize(
+    val controlXs: Dp = 28.dp,
+${sizeTokens.map((t) => `    val ${camel(t.path[1])}: Dp = ${ktNum(px(t, baseMap))}.dp,`).join('\n')}
+)
+
+@Immutable
+data class HanaTypography(
+${textStyles.map((s) => `    val ${camel(s)}: TextStyle,`).join('\n')}
+    val code: TextStyle,
+) {
+    companion object {
+        fun default(
+            sans: FontFamily = FontFamily.Default,
+            mono: FontFamily = FontFamily.Monospace,
+        ): HanaTypography = HanaTypography(
+${textStyles.map((s) => { const x = textStyle(s); return `            ${camel(s)} = TextStyle(fontFamily = sans, fontSize = ${ktNum(x.size)}.sp, lineHeight = ${ktNum(+(x.size * x.lh).toFixed(2))}.sp, letterSpacing = ${x.ls < 0 ? `(${num(x.ls)})` : num(x.ls)}.em, fontWeight = FontWeight(${x.weight})),`; }).join('\n')}
+            code = TextStyle(fontFamily = mono, fontSize = 13.sp, lineHeight = 20.sp, letterSpacing = 0.em, fontWeight = FontWeight(400)),
+        )
+    }
+}
+
+@Immutable
+data class HanaMotion(
+${durationTokens.map((t) => `    val ${camel(t.path[1])}Ms: Int = ${resolve(t, baseMap).unit === 's' ? resolve(t, baseMap).value * 1000 : resolve(t, baseMap).value},`).join('\n')}
+${easingTokens.map((t) => `    val easing${pascal(t.path[1])}: CubicBezierEasing = CubicBezierEasing(${resolve(t, baseMap).map(ktF).join(', ')}),`).join('\n')}
+    val scalePressed: Float = ${ktF(resolve(scalePressedToken, baseMap))},
+)
+
+@Immutable
+data class HanaZIndex(
+${zIndexTokens.map((t) => `    val ${camel(t.path[1])}: Float = ${ktF(resolve(t, baseMap))},`).join('\n')}
+)
+
+@Immutable
+data class HanaLayout(
+${breakpointTokens.map((t) => `    val ${camel(t.path[1])}: Dp = ${ktNum(px(t, baseMap))}.dp,`).join('\n')}
+${containerTokens.map((t) => `    val container${pascal(t.path[1])}: Dp = ${ktNum(px(t, baseMap))}.dp,`).join('\n')}
+)
+`;
+writeFileSync(join(composeTokensDir, 'HanaTokensGenerated.kt'), ktPkg);
+
+/* ── Apple 정식 패키지: packages/ui-apple/Sources/HanaUITokens ─ */
+const appleTokensDir = join(REPO, 'packages', 'ui-apple', 'Sources', 'HanaUITokens', 'Generated');
+mkdirSync(appleTokensDir, { recursive: true });
+const swiftPkg = `${header('//')}
+import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
+
+/// 원색(primitive). 제품 코드는 theme.color(semantic)만 사용한다.
+public enum HanaPrimitives {
+${PRIMITIVE_COLOR.map((t) => `    public static let ${camel(t.name)} = ${swColor(resolve(t, baseMap))}`).join('\n')}
+}
+
+/// 그림자 한 겹 (CSS box-shadow 한 겹과 동일).
+public struct HanaShadowLayer: Sendable, Equatable {
+    public let x: CGFloat
+    public let y: CGFloat
+    public let blur: CGFloat
+    public let spread: CGFloat
+    public let color: Color
+
+    public init(x: CGFloat, y: CGFloat, blur: CGFloat, spread: CGFloat = 0, color: Color) {
+        self.x = x
+        self.y = y
+        self.blur = blur
+        self.spread = spread
+        self.color = color
+    }
+}
+
+public struct HanaShadowScheme: Sendable, Equatable {
+    public let sm: [HanaShadowLayer]
+    public let md: [HanaShadowLayer]
+    public let lg: [HanaShadowLayer]
+
+    public init(sm: [HanaShadowLayer], md: [HanaShadowLayer], lg: [HanaShadowLayer]) {
+        self.sm = sm
+        self.md = md
+        self.lg = lg
+    }
+
+${THEMES.map((th) => `    public static let ${th} = HanaShadowScheme(
+${shadowTokens(th).map((t) => `        ${camel(t.path[1])}: ${swShadow(t, th)}`).join(',\n')}
+    )`).join('\n\n')}
+}
+
+/// Semantic 색상 집합. Light·Dark 및 커스텀 accent·부분 테마를 지원한다.
+public struct HanaColorScheme: Sendable, Equatable {
+${semanticNames.map((n) => `    public var ${camel(n.replace(/^color-/, ''))}: Color`).join('\n')}
+    public var isDark: Bool
+
+    public init(
+${semanticNames.map((n) => `        ${camel(n.replace(/^color-/, ''))}: Color,`).join('\n')}
+        isDark: Bool
+    ) {
+${semanticNames.map((n) => `        self.${camel(n.replace(/^color-/, ''))} = ${camel(n.replace(/^color-/, ''))}`).join('\n')}
+        self.isDark = isDark
+    }
+
+${THEMES.map((th) => `    public static let ${th} = HanaColorScheme(
+${colorTokens(th).map((t) => `        ${camel(t.name.replace(/^color-/, ''))}: ${swColor(resolve(t, themeMaps[th]))},`).join('\n')}
+        isDark: ${th === 'dark'}
+    )`).join('\n\n')}
+}
+
+public struct HanaSpace: Sendable, Equatable {
+    public var unit: CGFloat = ${swNum(px(spaceUnit, baseMap))}
+${spaceTokens.map((t) => `    public var s${t.path[1]}: CGFloat = ${swNum(px(t, baseMap))}`).join('\n')}
+    public static let standard = HanaSpace()
+    public init() {}
+}
+
+public struct HanaRadius: Sendable, Equatable {
+${radiusTokens.map((t) => `    public var ${radiusProp(t.path[1])}: CGFloat = ${swNum(px(t, baseMap))}`).join('\n')}
+    public static let standard = HanaRadius()
+    public init() {}
+
+    public func scaled(_ scale: CGFloat) -> HanaRadius {
+        var copy = self
+${radiusTokens.filter((t) => t.path[1] !== 'full').map((t) => `        copy.${radiusProp(t.path[1])} *= scale`).join('\n')}
+        return copy
+    }
+}
+
+public struct HanaBorder: Sendable, Equatable {
+${borderWidthTokens.map((t) => `    public var ${camel(t.path[1])}: CGFloat = ${swNum(px(t, baseMap))}`).join('\n')}
+    public var focusRing: CGFloat = ${swNum(px(focusRingWidth, baseMap))}
+    public static let standard = HanaBorder()
+    public init() {}
+}
+
+public struct HanaSize: Sendable, Equatable {
+    public var controlXs: CGFloat = 28
+${sizeTokens.map((t) => `    public var ${camel(t.path[1])}: CGFloat = ${swNum(px(t, baseMap))}`).join('\n')}
+    public static let standard = HanaSize()
+    public init() {}
+}
+
+public struct HanaTextStyle: Sendable, Equatable {
+    public let size: CGFloat
+    public let lineHeight: CGFloat
+    public let tracking: CGFloat
+    public let weight: Font.Weight
+    public let numericWeight: Double
+    public let relativeTo: Font.TextStyle
+    public let isMonospace: Bool
+
+    public init(
+        size: CGFloat,
+        lineHeight: CGFloat,
+        tracking: CGFloat,
+        weight: Font.Weight,
+        numericWeight: Double,
+        relativeTo: Font.TextStyle,
+        isMonospace: Bool = false
+    ) {
+        self.size = size
+        self.lineHeight = lineHeight
+        self.tracking = tracking
+        self.weight = weight
+        self.numericWeight = numericWeight
+        self.relativeTo = relativeTo
+        self.isMonospace = isMonospace
+    }
+
+    public var lineSpacing: CGFloat { max(0, lineHeight - size) }
+}
+
+public struct HanaTypography: Sendable, Equatable {
+${textStyles.map((s) => `    public let ${camel(s)}: HanaTextStyle`).join('\n')}
+    public let code: HanaTextStyle
+
+    public static let standard = HanaTypography(
+${textStyles.map((s) => { const x = textStyle(s); return `        ${camel(s)}: HanaTextStyle(size: ${swNum(x.size)}, lineHeight: ${swNum(+(x.size * x.lh).toFixed(2))}, tracking: ${swNum(+(x.size * x.ls).toFixed(3))}, weight: .${weightName(x.weight)}, numericWeight: ${x.weight}, relativeTo: .${swiftTextStyleRel(s)}),`; }).join('\n')}
+        code: HanaTextStyle(size: 13, lineHeight: 20, tracking: 0, weight: .regular, numericWeight: 400, relativeTo: .footnote, isMonospace: true)
+    )
+}
+
+public struct HanaCubicBezier: Sendable, Equatable {
+    public let x1: Double, y1: Double, x2: Double, y2: Double
+    public init(x1: Double, y1: Double, x2: Double, y2: Double) {
+        self.x1 = x1; self.y1 = y1; self.x2 = x2; self.y2 = y2
+    }
+    public func animation(duration: TimeInterval) -> Animation {
+        .timingCurve(x1, y1, x2, y2, duration: duration)
+    }
+}
+
+public struct HanaMotion: Sendable, Equatable {
+${durationTokens.map((t) => { const d = resolve(t, baseMap); return `    public var ${camel(t.path[1])}: TimeInterval = ${swNum(d.unit === 'ms' ? d.value / 1000 : d.value)}`; }).join('\n')}
+${easingTokens.map((t) => `    public var easing${pascal(t.path[1])} = HanaCubicBezier(${resolve(t, baseMap).map((v, i) => `${['x1', 'y1', 'x2', 'y2'][i]}: ${swNum(v)}`).join(', ')})`).join('\n')}
+    public var scalePressed: CGFloat = ${swNum(resolve(scalePressedToken, baseMap))}
+    public static let standard = HanaMotion()
+    public init() {}
+}
+
+public struct HanaZIndex: Sendable, Equatable {
+${zIndexTokens.map((t) => `    public var ${camel(t.path[1])}: Double = ${swNum(resolve(t, baseMap))}`).join('\n')}
+    public static let standard = HanaZIndex()
+    public init() {}
+}
+
+public struct HanaLayout: Sendable, Equatable {
+${breakpointTokens.map((t) => `    public var ${camel(t.path[1])}: CGFloat = ${swNum(px(t, baseMap))}`).join('\n')}
+${containerTokens.map((t) => `    public var container${pascal(t.path[1])}: CGFloat = ${swNum(px(t, baseMap))}`).join('\n')}
+    public static let standard = HanaLayout()
+    public init() {}
+}
+
+/// 편의: 시스템 모양을 따르는 동적 Semantic Color (Scoped Theme가 필요하면 @Environment(\\.hanaTheme)을 사용한다).
+public extension Color {
+${colorTokens('light').map((t) => {
+  const l = resolve(t, themeMaps.light);
+  const d = resolve(themes.dark.find((x) => x.name === t.name), themeMaps.dark);
+  return `    static let ${camel('hana-' + t.name.replace(/^color-/, ''))} = Color.hanaDynamic(light: ${swRGB(l)}, lightAlpha: ${swNum(l.alpha ?? 1)}, dark: ${swRGB(d)}, darkAlpha: ${swNum(d.alpha ?? 1)})`;
+}).join('\n')}
+}
+
+public extension Color {
+    init(hanaRGB rgb: UInt32, alpha: Double = 1) {
+        self.init(.sRGB, red: Double((rgb >> 16) & 0xFF) / 255, green: Double((rgb >> 8) & 0xFF) / 255, blue: Double(rgb & 0xFF) / 255, opacity: alpha)
+    }
+
+    static func hanaDynamic(light: UInt32, lightAlpha: Double, dark: UInt32, darkAlpha: Double) -> Color {
+        func comps(_ rgb: UInt32) -> (CGFloat, CGFloat, CGFloat) {
+            (CGFloat((rgb >> 16) & 0xFF) / 255, CGFloat((rgb >> 8) & 0xFF) / 255, CGFloat(rgb & 0xFF) / 255)
+        }
+        let (lr, lg, lb) = comps(light)
+        let (dr, dg, db) = comps(dark)
+        #if canImport(UIKit)
+        return Color(uiColor: UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(red: dr, green: dg, blue: db, alpha: CGFloat(darkAlpha))
+                : UIColor(red: lr, green: lg, blue: lb, alpha: CGFloat(lightAlpha))
+        })
+        #elseif canImport(AppKit)
+        return Color(nsColor: NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+                ? NSColor(srgbRed: dr, green: dg, blue: db, alpha: CGFloat(darkAlpha))
+                : NSColor(srgbRed: lr, green: lg, blue: lb, alpha: CGFloat(lightAlpha))
+        })
+        #else
+        return Color(hanaRGB: light, alpha: lightAlpha)
+        #endif
+    }
+}
+`;
+writeFileSync(join(appleTokensDir, 'HanaTokensGenerated.swift'), swiftPkg);
+
+console.log(`tokens: ${base.length} base, ${THEMES.map((th) => `${themes[th].length} ${th}`).join(', ')} → css/tokens.css, dist/*, ui-compose/tokens, ui-apple/HanaUITokens`);

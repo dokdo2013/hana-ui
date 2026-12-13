@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node
 import { join } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
+const REPO = join(ROOT, '..', '..');
 const ICONS = join(ROOT, 'icons');
 const DIST = join(ROOT, 'dist');
 const WEIGHTS = ['regular', 'bold', 'fill'];
@@ -523,4 +524,292 @@ writeFileSync(join(DIST, 'icons.json'), JSON.stringify({
 }, null, 2) + '\n');
 
 for (const w of warnings) console.warn(`build-icons: ${w}`);
-console.log(`icons: ${ui.length} ui x ${WEIGHTS.length} weights, ${brands.length} brands (${brands.filter((b) => b.color).length} color, ${brands.filter((b) => b.onDark).length} on-dark) → dist/web/icons.ts, ${androidCount} android drawables, ${iosCount} ios imagesets`);
+
+/* ── 정식 네이티브 패키지 생성물 (UI / Brand 분리, 커밋 대상) ── */
+const SWIFT_KEYWORDS = new Set([
+  'associatedtype', 'class', 'deinit', 'enum', 'extension', 'fileprivate', 'func', 'import', 'init', 'inout',
+  'internal', 'let', 'open', 'operator', 'private', 'precedencegroup', 'protocol', 'public', 'rethrows',
+  'static', 'struct', 'subscript', 'typealias', 'var', 'break', 'case', 'catch', 'continue', 'default',
+  'defer', 'do', 'else', 'fallthrough', 'for', 'guard', 'if', 'in', 'repeat', 'return', 'throw', 'switch',
+  'where', 'while', 'as', 'false', 'is', 'nil', 'self', 'Self', 'super', 'throws', 'true', 'try', 'any',
+  'some', 'Type', 'Protocol',
+]);
+const toCamel = (s) => s.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+const toPascal = (s) => toCamel(s).replace(/^./, (c) => c.toUpperCase());
+const safeIdent = (raw, pascalCase) => {
+  if (raw === '1password') return pascalCase ? 'OnePassword' : 'onePassword';
+  let id = pascalCase ? toPascal(raw) : toCamel(raw);
+  if (/^\d/.test(id)) id = (pascalCase ? 'N' : 'n') + id;
+  return id;
+};
+const swiftCase = (raw) => {
+  const id = safeIdent(raw, false);
+  return SWIFT_KEYWORDS.has(id) ? `\`${id}\`` : id;
+};
+const ktEnum = (raw) => safeIdent(raw, true);
+
+/* ── Android: packages/ui-compose/icons (UI 204 x 3) ─────────── */
+const andUiResDir = join(REPO, 'packages', 'ui-compose', 'icons', 'src', 'main', 'res', 'drawable');
+const andUiKtDir = join(REPO, 'packages', 'ui-compose', 'icons', 'src', 'main', 'kotlin', 'com', 'dokdo2013', 'hana', 'ui', 'icons');
+rmSync(andUiResDir, { recursive: true, force: true });
+mkdirSync(andUiResDir, { recursive: true });
+mkdirSync(andUiKtDir, { recursive: true });
+for (const i of ui) {
+  for (const w of WEIGHTS) {
+    const file = `hana_ic_${resName(i.name)}${w === 'regular' ? '' : `_${w}`}`;
+    const xml = toVector(i.svgs[w], { box: i.box }, `ui/${w}/${i.name}`);
+    if (xml) writeFileSync(join(andUiResDir, `${file}.xml`), xml);
+  }
+}
+const ktUiAliases = ui.flatMap((i) => {
+  const list = [i.name, i.meta.phosphor, ...i.meta.aliases].filter((v, k, arr) => v && arr.indexOf(v) === k);
+  return list.map((a) => [a.toLowerCase(), ktEnum(i.name)]);
+});
+const ktUiIconCode = `// Hana UI icons. 생성 파일: packages/ui/scripts/build-icons.mjs. 손으로 고치지 않는다.
+@file:Suppress("unused")
+
+package com.dokdo2013.hana.ui.icons
+
+import androidx.annotation.DrawableRes
+
+enum class HIconWeight { Regular, Bold, Fill }
+
+enum class HIconName(
+    val rawValue: String,
+    @DrawableRes val regularRes: Int,
+    @DrawableRes val boldRes: Int,
+    @DrawableRes val fillRes: Int,
+) {
+${ui.map((i) => {
+  const r = `hana_ic_${resName(i.name)}`;
+  return `    ${ktEnum(i.name)}(${q(i.name)}, R.drawable.${r}, R.drawable.${r}_bold, R.drawable.${r}_fill),`;
+}).join('\n')}
+    ;
+
+    @DrawableRes
+    fun drawableRes(weight: HIconWeight = HIconWeight.Regular): Int = when (weight) {
+        HIconWeight.Regular -> regularRes
+        HIconWeight.Bold -> boldRes
+        HIconWeight.Fill -> fillRes
+    }
+
+    companion object {
+        private val byRaw: Map<String, HIconName> by lazy { entries.associateBy { it.rawValue } }
+        private val byAlias: Map<String, HIconName> by lazy {
+            buildMap {
+${ktUiAliases.map(([a, e]) => `                putIfAbsent(${q(a)}, ${e})`).join('\n')}
+            }
+        }
+
+        fun fromRaw(raw: String): HIconName? = byRaw[raw]
+        fun resolve(query: String): HIconName? = byAlias[query.trim().lowercase()]
+    }
+}
+`;
+writeFileSync(join(andUiKtDir, 'HanaIconName.kt'), ktUiIconCode);
+
+/* ── Android: packages/ui-compose/brand-icons (Brand 600) ────── */
+const andBrResDir = join(REPO, 'packages', 'ui-compose', 'brand-icons', 'src', 'main', 'res');
+const andBrKtDir = join(REPO, 'packages', 'ui-compose', 'brand-icons', 'src', 'main', 'kotlin', 'com', 'dokdo2013', 'hana', 'ui', 'icons', 'brand');
+rmSync(join(andBrResDir, 'drawable'), { recursive: true, force: true });
+rmSync(join(andBrResDir, 'drawable-night'), { recursive: true, force: true });
+mkdirSync(join(andBrResDir, 'drawable'), { recursive: true });
+mkdirSync(join(andBrResDir, 'drawable-night'), { recursive: true });
+mkdirSync(andBrKtDir, { recursive: true });
+
+const andBrandColorOk = new Set();
+for (const b of brands) {
+  const base = `hana_brand_${resName(b.name)}`;
+  const monoXml = toVector(b.mono, { box: b.box }, `brand/mono/${b.name}`);
+  if (monoXml) writeFileSync(join(andBrResDir, 'drawable', `${base}.xml`), monoXml);
+  if (b.color) {
+    const light = toVector(b.color, { box: b.box, current: '#000000' }, `brand/color/${b.name}`);
+    if (light) {
+      andBrandColorOk.add(b.name);
+      writeFileSync(join(andBrResDir, 'drawable', `${base}_color.xml`), light);
+      if (b.darkFill || b.hasCurrent) {
+        const darkXml = b.darkFill
+          ? toVector(b.mono, { box: b.box, current: b.darkFill }, `brand/on-dark/${b.name}`)
+          : toVector(b.color, { box: b.box, current: '#ffffff' }, `brand/on-dark/${b.name}`);
+        if (darkXml) writeFileSync(join(andBrResDir, 'drawable-night', `${base}_color.xml`), darkXml);
+      }
+    }
+  }
+}
+const brandCats = Object.entries(brandManifest.categories);
+const ktBrAliases = brands.flatMap((b) => [b.name, ...b.meta.aliases].map((a) => [a.toLowerCase(), ktEnum(b.name)]));
+const ktBrandCode = `// Hana UI brand icons. 생성 파일: packages/ui/scripts/build-icons.mjs. 손으로 고치지 않는다.
+@file:Suppress("unused")
+
+package com.dokdo2013.hana.ui.icons.brand
+
+import androidx.annotation.DrawableRes
+
+enum class HBrandCategory(val rawValue: String, val labelKo: String) {
+${brandCats.map(([k, v]) => `    ${ktEnum(k)}(${q(k)}, ${q(v)}),`).join('\n')}
+}
+
+enum class HBrandIconName(
+    val rawValue: String,
+    val title: String,
+    val category: HBrandCategory,
+    val hex: String?,
+    @DrawableRes val monoRes: Int,
+    @DrawableRes val colorRes: Int?,
+) {
+${brands.map((b) => {
+  const r = `hana_brand_${resName(b.name)}`;
+  const cRes = andBrandColorOk.has(b.name) ? `R.drawable.${r}_color` : 'null';
+  const hex = b.meta.hex ? q(b.meta.hex.toLowerCase()) : 'null';
+  return `    ${ktEnum(b.name)}(${q(b.name)}, ${q(b.meta.title)}, HBrandCategory.${ktEnum(b.meta.category)}, ${hex}, R.drawable.${r}, ${cRes}),`;
+}).join('\n')}
+    ;
+
+    @DrawableRes
+    fun drawableRes(color: Boolean = true): Int = if (color && colorRes != null) colorRes else monoRes
+
+    companion object {
+        private val byAlias: Map<String, HBrandIconName> by lazy {
+            buildMap {
+${ktBrAliases.map(([a, e]) => `                put(${q(a)}, ${e})`).join('\n')}
+            }
+        }
+
+        fun resolve(query: String): HBrandIconName? = byAlias[query.trim().lowercase()]
+    }
+}
+`;
+writeFileSync(join(andBrKtDir, 'HanaBrandIconName.kt'), ktBrandCode);
+
+/* ── Apple: packages/ui-apple/Sources/HanaUIIcons ────────────── */
+const appleUiXc = join(REPO, 'packages', 'ui-apple', 'Sources', 'HanaUIIcons', 'Resources', 'UIIcons.xcassets');
+const appleUiGen = join(REPO, 'packages', 'ui-apple', 'Sources', 'HanaUIIcons', 'Generated');
+rmSync(appleUiXc, { recursive: true, force: true });
+mkdirSync(appleUiGen, { recursive: true });
+json(appleUiXc, { info: INFO });
+json(join(appleUiXc, 'ui'), { info: INFO, properties: { 'provides-namespace': true } });
+const writeImageset = (rootXc, group, name, files, template) => {
+  const dir = join(rootXc, group, `${name}.imageset`);
+  mkdirSync(dir, { recursive: true });
+  const images = files.map(([file, svg, dark]) => {
+    writeFileSync(join(dir, file), svg);
+    return dark ? { appearances: [{ appearance: 'luminosity', value: 'dark' }], filename: file, idiom: 'universal' } : { filename: file, idiom: 'universal' };
+  });
+  json(dir, { images, info: INFO, properties: { 'preserves-vector-representation': true, 'template-rendering-intent': template ? 'template' : 'original' } });
+};
+for (const i of ui) {
+  for (const w of WEIGHTS) {
+    const n = `${i.name}${w === 'regular' ? '' : `-${w}`}`;
+    writeImageset(appleUiXc, 'ui', n, [[`${n}.svg`, svgFile(i.svgs[w], i.box, '#000000')]], true);
+  }
+}
+const swUiAliasPairs = ui.flatMap((i) => {
+  const list = [i.name, i.meta.phosphor, ...i.meta.aliases].filter((v, k, arr) => v && arr.indexOf(v) === k);
+  return list.map((a) => [a.toLowerCase(), swiftCase(i.name)]);
+});
+const swiftUiCode = `// Hana UI icons. 생성 파일: packages/ui/scripts/build-icons.mjs. 손으로 고치지 않는다.
+import Foundation
+
+public enum HIconWeight: String, CaseIterable, Sendable, Hashable {
+    case regular
+    case bold
+    case fill
+}
+
+public enum HIconName: String, CaseIterable, Sendable, Hashable {
+${ui.map((i) => `    case ${swiftCase(i.name)} = ${q(i.name)}`).join('\n')}
+
+    public func assetName(weight: HIconWeight = .regular) -> String {
+        weight == .regular ? "ui/\\(rawValue)" : "ui/\\(rawValue)-\\(weight.rawValue)"
+    }
+
+    public static func resolve(_ query: String) -> HIconName? {
+        let key = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if let direct = HIconName(rawValue: key) { return direct }
+        return aliasLookup[key]
+    }
+
+    private static let aliasLookup: [String: HIconName] = {
+        var map: [String: HIconName] = [:]
+        map.reserveCapacity(${swUiAliasPairs.length})
+${swUiAliasPairs.map(([a, c]) => `        if map[${q(a)}] == nil { map[${q(a)}] = .${c} }`).join('\n')}
+        return map
+    }()
+}
+`;
+writeFileSync(join(appleUiGen, 'HanaIconName.swift'), swiftUiCode);
+
+/* ── Apple: packages/ui-apple/Sources/HanaUIBrandIcons ───────── */
+const appleBrXc = join(REPO, 'packages', 'ui-apple', 'Sources', 'HanaUIBrandIcons', 'Resources', 'BrandIcons.xcassets');
+const appleBrGen = join(REPO, 'packages', 'ui-apple', 'Sources', 'HanaUIBrandIcons', 'Generated');
+rmSync(appleBrXc, { recursive: true, force: true });
+mkdirSync(appleBrGen, { recursive: true });
+json(appleBrXc, { info: INFO });
+json(join(appleBrXc, 'brand'), { info: INFO, properties: { 'provides-namespace': true } });
+const appleBrandColorOk = new Set();
+for (const b of brands) {
+  writeImageset(appleBrXc, 'brand', b.name, [[`${b.name}.svg`, svgFile(b.mono, b.box, '#000000')]], true);
+  if (!b.color) continue;
+  if (iosUnsupported(b.color)) continue;
+  appleBrandColorOk.add(b.name);
+  const files = [[`${b.name}-color.svg`, svgFile(b.color, b.box, '#000000')]];
+  if (b.darkFill) files.push([`${b.name}-color-dark.svg`, svgFile(b.mono, b.box, b.darkFill), true]);
+  else if (b.hasCurrent) files.push([`${b.name}-color-dark.svg`, svgFile(b.color, b.box, '#ffffff'), true]);
+  writeImageset(appleBrXc, 'brand', `${b.name}-color`, files, false);
+}
+const swBrAliasPairs = brands.flatMap((b) => [b.name, ...b.meta.aliases].map((a) => [a.toLowerCase(), swiftCase(b.name)]));
+const swiftBrandCode = `// Hana UI brand icons. 생성 파일: packages/ui/scripts/build-icons.mjs. 손으로 고치지 않는다.
+import Foundation
+
+public enum HBrandCategory: String, CaseIterable, Sendable, Hashable {
+${brandCats.map(([k]) => `    case ${swiftCase(k)} = ${q(k)}`).join('\n')}
+}
+
+public struct HBrandMetadata: Sendable, Hashable {
+    public let title: String
+    public let category: HBrandCategory
+    public let hex: String?
+    public let hasColorAsset: Bool
+}
+
+public enum HBrandIconName: String, CaseIterable, Sendable, Hashable {
+${brands.map((b) => `    case ${swiftCase(b.name)} = ${q(b.name)}`).join('\n')}
+
+    public var metadata: HBrandMetadata {
+        Self.metaLookup[self]!
+    }
+
+    public var title: String { metadata.title }
+    public var category: HBrandCategory { metadata.category }
+    public var hex: String? { metadata.hex }
+    public var hasColorAsset: Bool { metadata.hasColorAsset }
+
+    public func assetName(color: Bool = true) -> String {
+        if color && hasColorAsset { return "brand/\\(rawValue)-color" }
+        return "brand/\\(rawValue)"
+    }
+
+    public static func resolve(_ query: String) -> HBrandIconName? {
+        let key = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if let direct = HBrandIconName(rawValue: key) { return direct }
+        return aliasLookup[key]
+    }
+
+    private static let metaLookup: [HBrandIconName: HBrandMetadata] = {
+        var map: [HBrandIconName: HBrandMetadata] = [:]
+        map.reserveCapacity(${brands.length})
+${brands.map((b) => `        map[.${swiftCase(b.name)}] = HBrandMetadata(title: ${q(b.meta.title)}, category: .${swiftCase(b.meta.category)}, hex: ${b.meta.hex ? q(b.meta.hex.toLowerCase()) : 'nil'}, hasColorAsset: ${appleBrandColorOk.has(b.name)})`).join('\n')}
+        return map
+    }()
+
+    private static let aliasLookup: [String: HBrandIconName] = {
+        var map: [String: HBrandIconName] = [:]
+        map.reserveCapacity(${swBrAliasPairs.length})
+${swBrAliasPairs.map(([a, c]) => `        map[${q(a)}] = .${c}`).join('\n')}
+        return map
+    }()
+}
+`;
+writeFileSync(join(appleBrGen, 'HanaBrandIconName.swift'), swiftBrandCode);
+
+console.log(`icons: ${ui.length} ui x ${WEIGHTS.length} weights, ${brands.length} brands (${brands.filter((b) => b.color).length} color, ${brands.filter((b) => b.onDark).length} on-dark) → dist/web/icons.ts, ${androidCount} android drawables, ${iosCount} ios imagesets, ui-compose & ui-apple packages`);
