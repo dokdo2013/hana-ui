@@ -1,5 +1,7 @@
 package com.dokdo2013.hana.ui.core
 
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -9,20 +11,29 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,6 +56,40 @@ import com.dokdo2013.hana.ui.tokens.HanaControlSize
 import com.dokdo2013.hana.ui.tokens.HanaTheme
 import com.dokdo2013.hana.ui.tokens.HanaWindowClass
 
+/**
+ * Foldable / dual-screen posture of the host window.
+ *
+ * Apps integrating `androidx.window` (Jetpack WindowManager) read `FoldingFeature` and feed the
+ * posture down through [LocalHanaWindowPosture]; [HAppShell] and [HSplitView] then adapt their
+ * chrome and pane arrangement without every screen needing to know about hinges.
+ *
+ * - [Flat]: no hinge, or the device is opened flat (single continuous surface).
+ * - [Book]: vertical hinge; content is split into two side-by-side panes.
+ * - [Tabletop]: horizontal hinge; content should avoid the hinge band (top pane + bottom pane).
+ */
+enum class HanaWindowPosture {
+    Flat,
+    Book,
+    Tabletop,
+}
+
+/** Current foldable posture. Apps with WindowManager should provide this above [HAppShell]. */
+val LocalHanaWindowPosture = compositionLocalOf { HanaWindowPosture.Flat }
+
+/**
+ * Ownership contract for edge-to-edge `WindowInsets`.
+ *
+ * When `true`, an ancestor (typically [HAppShell]) already consumed `statusBars`,
+ * `navigationBars` and `displayCutout` for its own chrome, so nested [HPageHeader] and [HTabBar]
+ * default to zero insets to avoid double padding. Set it back to `false` if you render those
+ * components outside [HAppShell].
+ */
+val LocalHanaShellManagesInsets = compositionLocalOf { false }
+
+/** Zero insets reused by [HPageHeader] and [HTabBar] when a shell already applied padding. */
+private val hanaZeroInsets: WindowInsets = WindowInsets(0, 0, 0, 0)
+
+
 @Composable
 fun HPageHeader(
     title: String,
@@ -54,13 +99,19 @@ fun HPageHeader(
     trailing: (@Composable () -> Unit)? = null,
     onBack: (() -> Unit)? = null,
     divider: Boolean = true,
+    windowInsets: WindowInsets = if (LocalHanaShellManagesInsets.current) {
+        hanaZeroInsets
+    } else {
+        WindowInsets.statusBars
+    },
 ) {
     val colors = HanaTheme.color
     val space = HanaTheme.space
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(colors.surface),
+            .background(colors.surface)
+            .windowInsetsPadding(windowInsets),
     ) {
         Row(
             modifier = Modifier
@@ -267,13 +318,19 @@ fun HTabBar(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    windowInsets: WindowInsets = if (LocalHanaShellManagesInsets.current) {
+        hanaZeroInsets
+    } else {
+        WindowInsets.navigationBars
+    },
 ) {
     val colors = HanaTheme.color
     val space = HanaTheme.space
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(colors.surface),
+            .background(colors.surface)
+            .windowInsetsPadding(windowInsets),
     ) {
         HDivider()
         Row(
@@ -495,6 +552,8 @@ fun HAppShell(
     sidebarFooter: (@Composable () -> Unit)? = null,
     drawerOpen: Boolean? = null,
     onDrawerOpenChange: ((Boolean) -> Unit)? = null,
+    windowInsets: WindowInsets = WindowInsets.safeDrawing,
+    posture: HanaWindowPosture = LocalHanaWindowPosture.current,
     content: @Composable () -> Unit,
 ) {
     val colors = HanaTheme.color
@@ -506,65 +565,123 @@ fun HAppShell(
         onDrawerOpenChange?.invoke(next)
     }
 
-    BoxWithConstraints(
-        modifier = modifier
-            .fillMaxSize()
-            .background(colors.background),
-    ) {
-        val windowClass = HanaWindowClass.fromWidth(maxWidth, layout)
+    // Real system Back closes the modal drawer before it pops the navigation stack.
+    // Guarded on the dispatcher owner so previews and non-Activity hosts stay inert.
+    if (LocalOnBackPressedDispatcherOwner.current != null) {
+        BackHandler(enabled = isDrawerOpen) { setDrawerOpen(false) }
+    }
 
-        when (windowClass) {
-            HanaWindowClass.Compact -> {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    topBar?.invoke(windowClass) { setDrawerOpen(true) }
-                    Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                        content()
-                    }
-                    if (tabBarItems.isNotEmpty() && selectedValue != null && onSelect != null) {
-                        HTabBar(
-                            items = tabBarItems,
-                            value = selectedValue,
-                            onValueChange = onSelect,
-                        )
-                    }
-                }
-                if (sidebarGroups.isNotEmpty() && onSelect != null) {
-                    HDrawer(
-                        open = isDrawerOpen,
-                        onOpenChange = setDrawerOpen,
-                        edge = HDrawerEdge.Start,
-                    ) {
-                        HSidebar(
-                            groups = sidebarGroups,
-                            value = selectedValue,
-                            onValueChange = {
-                                onSelect(it)
-                                setDrawerOpen(false)
-                            },
-                            header = sidebarHeader,
-                            footer = sidebarFooter,
-                        )
-                    }
-                }
+    val topInsets = windowInsets.only(WindowInsetsSides.Top)
+    val bottomInsets = windowInsets.only(WindowInsetsSides.Bottom)
+    val sideInsets = windowInsets.only(WindowInsetsSides.Horizontal)
+    val showTabBar = tabBarItems.isNotEmpty() && selectedValue != null && onSelect != null
+    val showSidebar = sidebarGroups.isNotEmpty() && onSelect != null
+
+    CompositionLocalProvider(LocalHanaShellManagesInsets provides true) {
+        BoxWithConstraints(
+            modifier = modifier
+                .fillMaxSize()
+                .background(colors.background),
+        ) {
+            val measuredClass = HanaWindowClass.fromWidth(maxWidth, layout)
+            // Book posture has two physical panes even when the measured width reports Compact,
+            // so the shell docks a rail + content instead of hiding navigation in a drawer.
+            val windowClass = if (posture == HanaWindowPosture.Book && measuredClass == HanaWindowClass.Compact) {
+                HanaWindowClass.Medium
+            } else {
+                measuredClass
             }
-            HanaWindowClass.Medium, HanaWindowClass.Expanded -> {
-                val railMode = windowClass == HanaWindowClass.Medium
-                Row(modifier = Modifier.fillMaxSize()) {
-                    if (sidebarGroups.isNotEmpty() && onSelect != null) {
-                        HSidebar(
-                            groups = sidebarGroups,
-                            value = selectedValue,
-                            onValueChange = onSelect,
-                            collapsed = railMode,
-                            header = sidebarHeader,
-                            footer = sidebarFooter,
-                        )
-                        HDivider(vertical = true)
-                    }
-                    Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                        topBar?.invoke(windowClass) { setDrawerOpen(!isDrawerOpen) }
-                        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+
+            when (windowClass) {
+                HanaWindowClass.Compact -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .windowInsetsPadding(sideInsets),
+                    ) {
+                        if (topBar != null) {
+                            Box(modifier = Modifier.windowInsetsPadding(topInsets)) {
+                                topBar.invoke(windowClass) { setDrawerOpen(true) }
+                            }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                .then(if (topBar == null) Modifier.windowInsetsPadding(topInsets) else Modifier)
+                                .then(if (showTabBar) Modifier else Modifier.windowInsetsPadding(bottomInsets)),
+                        ) {
                             content()
+                        }
+                        if (showTabBar) {
+                            Box(modifier = Modifier.windowInsetsPadding(bottomInsets)) {
+                                HTabBar(
+                                    items = tabBarItems,
+                                    value = selectedValue,
+                                    onValueChange = onSelect,
+                                )
+                            }
+                        }
+                    }
+                    if (showSidebar) {
+                        HDrawer(
+                            open = isDrawerOpen,
+                            onOpenChange = setDrawerOpen,
+                            edge = HDrawerEdge.Start,
+                        ) {
+                            HSidebar(
+                                groups = sidebarGroups,
+                                value = selectedValue,
+                                onValueChange = {
+                                    onSelect(it)
+                                    setDrawerOpen(false)
+                                },
+                                header = sidebarHeader,
+                                footer = sidebarFooter,
+                            )
+                        }
+                    }
+                }
+                HanaWindowClass.Medium, HanaWindowClass.Expanded -> {
+                    val railMode = windowClass == HanaWindowClass.Medium
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .windowInsetsPadding(sideInsets),
+                    ) {
+                        if (showSidebar) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .windowInsetsPadding(topInsets)
+                                    .windowInsetsPadding(bottomInsets),
+                            ) {
+                                HSidebar(
+                                    groups = sidebarGroups,
+                                    value = selectedValue,
+                                    onValueChange = onSelect,
+                                    collapsed = railMode,
+                                    header = sidebarHeader,
+                                    footer = sidebarFooter,
+                                )
+                            }
+                            HDivider(vertical = true)
+                        }
+                        Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                            if (topBar != null) {
+                                Box(modifier = Modifier.windowInsetsPadding(topInsets)) {
+                                    topBar.invoke(windowClass) { setDrawerOpen(!isDrawerOpen) }
+                                }
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth()
+                                    .then(if (topBar == null) Modifier.windowInsetsPadding(topInsets) else Modifier)
+                                    .windowInsetsPadding(bottomInsets),
+                            ) {
+                                content()
+                            }
                         }
                     }
                 }

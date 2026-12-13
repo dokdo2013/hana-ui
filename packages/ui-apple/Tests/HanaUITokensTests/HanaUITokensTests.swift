@@ -169,4 +169,43 @@ final class HanaUITokensTests: XCTestCase {
         XCTAssertEqual(HBrandIconName.antigravity.assetName(color: true), "brand/antigravity")
         XCTAssertEqual(HBrandIconName.github.assetName(color: true), "brand/github-color")
     }
+
+    func testGlassPolicyResolutionAndEnvironment() {
+        // Reduce Transparency always forces solid regardless of style or role
+        for style in HanaSurfaceStyle.allCases {
+            for role in [HanaChromeRole.bar, .floating, .overlay, .card] {
+                XCTAssertEqual(
+                    HanaGlassPolicy.resolve(style: style, role: role, reduceTransparency: true),
+                    .solid
+                )
+            }
+        }
+
+        // Solid style always resolves to solid
+        for role in [HanaChromeRole.bar, .floating, .overlay, .card] {
+            XCTAssertEqual(
+                HanaGlassPolicy.resolve(style: .solid, role: role, reduceTransparency: false),
+                .solid
+            )
+        }
+
+        // Adaptive resolves card to solid, chrome roles to liquidGlass
+        XCTAssertEqual(HanaGlassPolicy.resolve(style: .adaptive, role: .card, reduceTransparency: false), .solid)
+        XCTAssertEqual(HanaGlassPolicy.resolve(style: .adaptive, role: .bar, reduceTransparency: false), .liquidGlass)
+        XCTAssertEqual(HanaGlassPolicy.resolve(style: .adaptive, role: .floating, reduceTransparency: false), .liquidGlass)
+        XCTAssertEqual(HanaGlassPolicy.resolve(style: .adaptive, role: .overlay, reduceTransparency: false), .liquidGlass)
+
+        // Material resolves to material
+        XCTAssertEqual(HanaGlassPolicy.resolve(style: .material, role: .floating, reduceTransparency: false), .material)
+        XCTAssertEqual(HanaGlassPolicy.resolve(style: .material, role: .card, reduceTransparency: false), .material)
+
+        // LiquidGlass resolves to liquidGlass
+        XCTAssertEqual(HanaGlassPolicy.resolve(style: .liquidGlass, role: .card, reduceTransparency: false), .liquidGlass)
+        XCTAssertEqual(HanaGlassPolicy.resolve(style: .liquidGlass, role: .bar, reduceTransparency: false), .liquidGlass)
+
+        var env = EnvironmentValues()
+        XCTAssertEqual(env.hanaSurfaceStyle, .adaptive)
+        env.hanaSurfaceStyle = .material
+        XCTAssertEqual(env.hanaSurfaceStyle, .material)
+    }
 }

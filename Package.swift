@@ -48,7 +48,7 @@ let package = Package(
         ),
         .target(
             name: "HanaUIChat",
-            dependencies: ["HanaUITokens", "HanaUIIcons", "HanaUIBrandIcons", "HanaUICore"],
+            dependencies: ["HanaUITokens", "HanaUIIcons", "HanaUICore"],
             path: "packages/ui-apple/Sources/HanaUIChat"
         ),
         .target(

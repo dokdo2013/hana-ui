@@ -36,6 +36,15 @@ android {
 dependencies {
     api(project(":tokens"))
     api(project(":icons"))
+    api(platform(libs.androidx.compose.bom))
+    api(libs.androidx.compose.ui)
+    api(libs.androidx.compose.foundation)
+    api(libs.androidx.compose.animation)
+    // Material3 is used STRICTLY for native platform structural primitives
+    // (ModalBottomSheet, SheetState, WindowInsets composition). No MaterialTheme
+    // colors, typography, or Material components leak into Hana surfaces.
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.activity.compose)
     lintPublish(project(":lint")) {
         isTransitive = false
     }

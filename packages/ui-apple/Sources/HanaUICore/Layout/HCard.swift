@@ -14,7 +14,7 @@ public enum HCardPadding: String, CaseIterable, Sendable, Hashable {
 }
 
 /// Container card with default/subtle/outlined variants, optional header/trailing/footer, pressable and long-press actions.
-public struct HCard<Content: View>: View {
+public struct HCard<Trailing: View, Footer: View, Content: View>: View {
     @Environment(\.hanaTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -22,21 +22,25 @@ public struct HCard<Content: View>: View {
     private let paddingMode: HCardPadding
     private let title: String?
     private let subtitle: String?
-    private let trailing: AnyView?
-    private let footer: AnyView?
+    private let hasTrailing: Bool
+    private let hasFooter: Bool
+    private let trailing: Trailing
+    private let footer: Footer
     private let onTap: (() -> Void)?
     private let onLongPress: (() -> Void)?
     private let content: () -> Content
 
     @State private var isHovered = false
 
-    public init(
+    fileprivate init(
         variant: HCardVariant = .default,
         padding: HCardPadding = .md,
         title: String? = nil,
         subtitle: String? = nil,
-        trailing: AnyView? = nil,
-        footer: AnyView? = nil,
+        hasTrailing: Bool,
+        hasFooter: Bool,
+        trailing: Trailing,
+        footer: Footer,
         onTap: (() -> Void)? = nil,
         onLongPress: (() -> Void)? = nil,
         @ViewBuilder content: @escaping () -> Content
@@ -45,11 +49,39 @@ public struct HCard<Content: View>: View {
         self.paddingMode = padding
         self.title = title
         self.subtitle = subtitle
+        self.hasTrailing = hasTrailing
+        self.hasFooter = hasFooter
         self.trailing = trailing
         self.footer = footer
         self.onTap = onTap
         self.onLongPress = onLongPress
         self.content = content
+    }
+
+    public init(
+        variant: HCardVariant = .default,
+        padding: HCardPadding = .md,
+        title: String? = nil,
+        subtitle: String? = nil,
+        onTap: (() -> Void)? = nil,
+        onLongPress: (() -> Void)? = nil,
+        @ViewBuilder trailing: () -> Trailing,
+        @ViewBuilder footer: () -> Footer,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(
+            variant: variant,
+            padding: padding,
+            title: title,
+            subtitle: subtitle,
+            hasTrailing: Trailing.self != EmptyView.self,
+            hasFooter: Footer.self != EmptyView.self,
+            trailing: trailing(),
+            footer: footer(),
+            onTap: onTap,
+            onLongPress: onLongPress,
+            content: content
+        )
     }
 
     private var paddingAmount: CGFloat {
@@ -78,8 +110,9 @@ public struct HCard<Content: View>: View {
 
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: theme.radius.lg, style: .continuous)
+        let hasHeader = title != nil || subtitle != nil || hasTrailing
         let cardBody = VStack(alignment: .leading, spacing: 0) {
-            if title != nil || subtitle != nil || trailing != nil {
+            if hasHeader {
                 HStack(alignment: .top, spacing: theme.space.s4) {
                     VStack(alignment: .leading, spacing: theme.space.s1) {
                         if let title {
@@ -94,7 +127,7 @@ public struct HCard<Content: View>: View {
                         }
                     }
                     Spacer(minLength: 0)
-                    if let trailing {
+                    if hasTrailing {
                         trailing
                     }
                 }
@@ -105,10 +138,10 @@ public struct HCard<Content: View>: View {
 
             content()
                 .padding(.horizontal, paddingAmount)
-                .padding(.top, (title != nil || subtitle != nil || trailing != nil) ? 0 : paddingAmount)
-                .padding(.bottom, footer != nil ? theme.space.s4 : paddingAmount)
+                .padding(.top, hasHeader ? 0 : paddingAmount)
+                .padding(.bottom, hasFooter ? theme.space.s4 : paddingAmount)
 
-            if let footer {
+            if hasFooter {
                 HDivider()
                 footer
                     .padding(.horizontal, paddingMode == .none ? theme.space.s5 : paddingAmount)
@@ -137,6 +170,141 @@ public struct HCard<Content: View>: View {
         }
         .onHover { isHovered = $0 }
         .hanaLongPress(onLongPress)
+    }
+}
+
+public extension HCard where Trailing == EmptyView, Footer == EmptyView {
+    init(
+        variant: HCardVariant = .default,
+        padding: HCardPadding = .md,
+        title: String? = nil,
+        subtitle: String? = nil,
+        onTap: (() -> Void)? = nil,
+        onLongPress: (() -> Void)? = nil,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(
+            variant: variant,
+            padding: padding,
+            title: title,
+            subtitle: subtitle,
+            hasTrailing: false,
+            hasFooter: false,
+            trailing: EmptyView(),
+            footer: EmptyView(),
+            onTap: onTap,
+            onLongPress: onLongPress,
+            content: content
+        )
+    }
+}
+
+public extension HCard where Footer == EmptyView {
+    init(
+        variant: HCardVariant = .default,
+        padding: HCardPadding = .md,
+        title: String? = nil,
+        subtitle: String? = nil,
+        onTap: (() -> Void)? = nil,
+        onLongPress: (() -> Void)? = nil,
+        @ViewBuilder trailing: () -> Trailing,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(
+            variant: variant,
+            padding: padding,
+            title: title,
+            subtitle: subtitle,
+            hasTrailing: Trailing.self != EmptyView.self,
+            hasFooter: false,
+            trailing: trailing(),
+            footer: EmptyView(),
+            onTap: onTap,
+            onLongPress: onLongPress,
+            content: content
+        )
+    }
+}
+
+public extension HCard where Trailing == EmptyView {
+    init(
+        variant: HCardVariant = .default,
+        padding: HCardPadding = .md,
+        title: String? = nil,
+        subtitle: String? = nil,
+        onTap: (() -> Void)? = nil,
+        onLongPress: (() -> Void)? = nil,
+        @ViewBuilder footer: () -> Footer,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(
+            variant: variant,
+            padding: padding,
+            title: title,
+            subtitle: subtitle,
+            hasTrailing: false,
+            hasFooter: Footer.self != EmptyView.self,
+            trailing: EmptyView(),
+            footer: footer(),
+            onTap: onTap,
+            onLongPress: onLongPress,
+            content: content
+        )
+    }
+}
+
+public extension HCard where Trailing == AnyView, Footer == AnyView {
+    init(
+        variant: HCardVariant = .default,
+        padding: HCardPadding = .md,
+        title: String? = nil,
+        subtitle: String? = nil,
+        trailing: AnyView?,
+        footer: AnyView? = nil,
+        onTap: (() -> Void)? = nil,
+        onLongPress: (() -> Void)? = nil,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(
+            variant: variant,
+            padding: padding,
+            title: title,
+            subtitle: subtitle,
+            hasTrailing: trailing != nil,
+            hasFooter: footer != nil,
+            trailing: trailing ?? AnyView(EmptyView()),
+            footer: footer ?? AnyView(EmptyView()),
+            onTap: onTap,
+            onLongPress: onLongPress,
+            content: content
+        )
+    }
+}
+
+public extension HCard where Trailing == EmptyView, Footer == AnyView {
+    init(
+        variant: HCardVariant = .default,
+        padding: HCardPadding = .md,
+        title: String? = nil,
+        subtitle: String? = nil,
+        footer: AnyView?,
+        onTap: (() -> Void)? = nil,
+        onLongPress: (() -> Void)? = nil,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(
+            variant: variant,
+            padding: padding,
+            title: title,
+            subtitle: subtitle,
+            hasTrailing: false,
+            hasFooter: footer != nil,
+            trailing: EmptyView(),
+            footer: footer ?? AnyView(EmptyView()),
+            onTap: onTap,
+            onLongPress: onLongPress,
+            content: content
+        )
     }
 }
 

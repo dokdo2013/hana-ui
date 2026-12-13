@@ -18,15 +18,139 @@ public enum HBottomSheetDetent: Sendable, Hashable {
     }
 }
 
-/// Multiplatform bottom sheet using native presentation detents on iOS/iPadOS and clean modal sheet on macOS.
-public struct HBottomSheet<Content: View>: View {
+private struct HanaBottomSheetModifier<SheetContent: View>: ViewModifier {
     @Environment(\.hanaTheme) private var theme
     @Environment(\.hanaStrings) private var strings
+    @Environment(\.hanaSurfaceStyle) private var surfaceStyle
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
+    @Binding var isOpen: Bool
+    let title: String?
+    let detents: Set<HBottomSheetDetent>
+    let showDragIndicator: Bool
+    let interactiveDismissDisabled: Bool
+    let nonModalUpThrough: HBottomSheetDetent?
+    let sheetContent: () -> SheetContent
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: $isOpen) {
+                sheetBody
+                    .presentationDetents(Set(detents.map(\.presentationDetent)))
+                    .presentationDragIndicator(showDragIndicator ? .visible : .hidden)
+                    .interactiveDismissDisabled(interactiveDismissDisabled)
+                    .modifier(HanaSheetBackgroundInteractionModifier(nonModalUpThrough: nonModalUpThrough))
+                    .modifier(HanaSheetPresentationBackgroundModifier(
+                        resolvedSurface: HanaGlassPolicy.resolve(
+                            style: surfaceStyle,
+                            role: .overlay,
+                            reduceTransparency: reduceTransparency
+                        ),
+                        solidColor: theme.color.surfaceOverlay
+                    ))
+                    .environment(\.hanaTheme, theme)
+                    .environment(\.hanaStrings, strings)
+                    .environment(\.hanaSurfaceStyle, surfaceStyle)
+            }
+    }
+
+    private var sheetBody: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let title {
+                HStack {
+                    Text(title)
+                        .hanaText(theme.typography.headline)
+                        .foregroundStyle(theme.color.textPrimary)
+                    Spacer()
+                    HIconButton(icon: .close, label: strings.close, variant: .plain, size: .sm) {
+                        isOpen = false
+                    }
+                }
+                .padding(.horizontal, theme.space.s6)
+                .padding(.vertical, theme.space.s4)
+                HDivider()
+            }
+            sheetContent()
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+    }
+}
+
+private struct HanaSheetBackgroundInteractionModifier: ViewModifier {
+    let nonModalUpThrough: HBottomSheetDetent?
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        #if os(iOS)
+        if let nonModalUpThrough {
+            content.presentationBackgroundInteraction(.enabled(upThrough: nonModalUpThrough.presentationDetent))
+        } else {
+            content
+        }
+        #else
+        content
+        #endif
+    }
+}
+
+private struct HanaSheetPresentationBackgroundModifier: ViewModifier {
+    let resolvedSurface: HanaResolvedSurface
+    let solidColor: Color
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        switch resolvedSurface {
+        case .solid:
+            content.presentationBackground(solidColor)
+        case .material:
+            content.presentationBackground(.ultraThinMaterial)
+        case .liquidGlass:
+            #if compiler(>=6.2)
+            if #available(iOS 26.0, macOS 26.0, *) {
+                content
+            } else {
+                content.presentationBackground(.ultraThinMaterial)
+            }
+            #else
+            content.presentationBackground(.ultraThinMaterial)
+            #endif
+        }
+    }
+}
+
+public extension View {
+    /// Presents a Hana bottom sheet with native detents, drag indicator, dismiss control, non-modal interaction, and surface-aware background.
+    func hanaBottomSheet<SheetContent: View>(
+        isOpen: Binding<Bool>,
+        title: String? = nil,
+        detents: Set<HBottomSheetDetent> = [.medium, .large],
+        showDragIndicator: Bool = true,
+        interactiveDismissDisabled: Bool = false,
+        nonModalUpThrough: HBottomSheetDetent? = nil,
+        @ViewBuilder content: @escaping () -> SheetContent
+    ) -> some View {
+        modifier(
+            HanaBottomSheetModifier(
+                isOpen: isOpen,
+                title: title,
+                detents: detents,
+                showDragIndicator: showDragIndicator,
+                interactiveDismissDisabled: interactiveDismissDisabled,
+                nonModalUpThrough: nonModalUpThrough,
+                sheetContent: content
+            )
+        )
+    }
+}
+
+/// Multiplatform bottom sheet using native presentation detents on iOS/iPadOS and clean modal sheet on macOS.
+public struct HBottomSheet<Content: View>: View {
     @Binding private var isOpen: Bool
     private let title: String?
     private let detents: Set<HBottomSheetDetent>
     private let showDragIndicator: Bool
+    private let interactiveDismissDisabled: Bool
+    private let nonModalUpThrough: HBottomSheetDetent?
     private let content: () -> Content
 
     public init(
@@ -34,43 +158,31 @@ public struct HBottomSheet<Content: View>: View {
         title: String? = nil,
         detents: Set<HBottomSheetDetent> = [.medium, .large],
         showDragIndicator: Bool = true,
+        interactiveDismissDisabled: Bool = false,
+        nonModalUpThrough: HBottomSheetDetent? = nil,
         @ViewBuilder content: @escaping () -> Content
     ) {
         self._isOpen = isOpen
         self.title = title
         self.detents = detents
         self.showDragIndicator = showDragIndicator
+        self.interactiveDismissDisabled = interactiveDismissDisabled
+        self.nonModalUpThrough = nonModalUpThrough
         self.content = content
     }
 
     public var body: some View {
         Color.clear
             .frame(width: 0, height: 0)
-            .sheet(isPresented: $isOpen) {
-                VStack(alignment: .leading, spacing: 0) {
-                    if let title {
-                        HStack {
-                            Text(title)
-                                .hanaText(theme.typography.headline)
-                                .foregroundStyle(theme.color.textPrimary)
-                            Spacer()
-                            HIconButton(icon: .close, label: strings.close, variant: .plain, size: .sm) {
-                                isOpen = false
-                            }
-                        }
-                        .padding(.horizontal, theme.space.s6)
-                        .padding(.vertical, theme.space.s4)
-                        HDivider()
-                    }
-                    content()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                }
-                .background(theme.color.surfaceOverlay)
-                .presentationDetents(Set(detents.map(\.presentationDetent)))
-                .presentationDragIndicator(showDragIndicator ? .visible : .hidden)
-                .environment(\.hanaTheme, theme)
-                .environment(\.hanaStrings, strings)
-            }
+            .hanaBottomSheet(
+                isOpen: $isOpen,
+                title: title,
+                detents: detents,
+                showDragIndicator: showDragIndicator,
+                interactiveDismissDisabled: interactiveDismissDisabled,
+                nonModalUpThrough: nonModalUpThrough,
+                content: content
+            )
     }
 }
 

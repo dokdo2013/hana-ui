@@ -289,4 +289,63 @@ class HanaCoreTest {
             HanaDarkColorScheme.toneColors(tone)
         }
     }
+
+    @Test
+    fun tableSelectAllVisibleScopePreservesOffPageSelections() {
+        val visible = setOf("r1", "r2")
+        val offPage = setOf("r9")
+
+        // Nothing selected: Visible mode adds only the visible page.
+        assertEquals(visible, toggleTableSelectAll(emptySet(), visible, HTableSelectionScope.Visible))
+
+        // Off-page selection survives while selecting the visible page.
+        assertEquals(
+            setOf("r1", "r2", "r9"),
+            toggleTableSelectAll(offPage, visible, HTableSelectionScope.Visible),
+        )
+
+        // Fully selected visible page clears only those keys, keeping off-page keys.
+        assertEquals(
+            setOf("r9"),
+            toggleTableSelectAll(setOf("r1", "r2", "r9"), visible, HTableSelectionScope.Visible),
+        )
+
+        // Partially selected visible page selects all of them and keeps off-page keys.
+        assertEquals(
+            setOf("r1", "r2", "r9"),
+            toggleTableSelectAll(setOf("r1", "r9"), visible, HTableSelectionScope.Visible),
+        )
+    }
+
+    @Test
+    fun tableSelectAllAllScopeReplacesWholeSelection() {
+        val visible = setOf("r1", "r2")
+
+        // All mode drops off-page keys when selecting the visible page.
+        assertEquals(visible, toggleTableSelectAll(setOf("r9"), visible, HTableSelectionScope.All))
+
+        // All mode clears the whole set once the visible page is fully selected.
+        assertEquals(
+            emptySet<String>(),
+            toggleTableSelectAll(setOf("r1", "r2", "r9"), visible, HTableSelectionScope.All),
+        )
+
+        // Empty page never reports "all selected".
+        assertEquals(
+            emptySet<String>(),
+            toggleTableSelectAll(emptySet(), emptySet(), HTableSelectionScope.Visible),
+        )
+    }
+
+    @Test
+    fun windowPostureAndSelectionScopeExposeStableVariants() {
+        assertEquals(
+            listOf(HanaWindowPosture.Flat, HanaWindowPosture.Book, HanaWindowPosture.Tabletop),
+            HanaWindowPosture.entries.toList(),
+        )
+        assertEquals(
+            listOf(HTableSelectionScope.Visible, HTableSelectionScope.All),
+            HTableSelectionScope.entries.toList(),
+        )
+    }
 }
