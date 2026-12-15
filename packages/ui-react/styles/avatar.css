@@ -16,3 +16,13 @@
 .h-avatar[data-shape='square'] { border-radius: var(--radius-sm); }
 .h-avatar[data-shape='square'][data-size='xs'] { border-radius: var(--radius-xs); }
 .h-avatar[data-shape='square'][data-size='lg'] { border-radius: var(--radius-lg); }
+
+/* 이니셜 톤: 이름 해시로 고른 1~8(--color-avatar-N-bg/-fg). 이미지가 있으면 이미지가 덮는다 */
+.h-avatar[data-tone='1'] { background: var(--color-avatar-1-bg); color: var(--color-avatar-1-fg); }
+.h-avatar[data-tone='2'] { background: var(--color-avatar-2-bg); color: var(--color-avatar-2-fg); }
+.h-avatar[data-tone='3'] { background: var(--color-avatar-3-bg); color: var(--color-avatar-3-fg); }
+.h-avatar[data-tone='4'] { background: var(--color-avatar-4-bg); color: var(--color-avatar-4-fg); }
+.h-avatar[data-tone='5'] { background: var(--color-avatar-5-bg); color: var(--color-avatar-5-fg); }
+.h-avatar[data-tone='6'] { background: var(--color-avatar-6-bg); color: var(--color-avatar-6-fg); }
+.h-avatar[data-tone='7'] { background: var(--color-avatar-7-bg); color: var(--color-avatar-7-fg); }
+.h-avatar[data-tone='8'] { background: var(--color-avatar-8-bg); color: var(--color-avatar-8-fg); }

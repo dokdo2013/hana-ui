@@ -2,6 +2,8 @@
 import * as React from 'react';
 import { cx } from '../internal';
 import { ChatIcon } from './_chat';
+import { useAppShell } from './app-shell';
+import { formatDateDivider, toDate, type DateInput } from './group-messages';
 
 type Ctx = {
   /** 바닥 근처에 있는지 */
@@ -41,6 +43,10 @@ function Root({ ref, threshold = 80, stickToBottom = true, initialScroll = 'bott
   const programmatic = React.useRef(false);
   const cb = React.useRef(onAtBottomChange);
   cb.current = onAtBottomChange;
+  // AppShell.Bar variant="overlay"의 아래 페이드는 대화가 위로 밀렸을 때만 보인다
+  const shell = useAppShell();
+  const reportScroll = shell?.setContentScrolled;
+  React.useEffect(() => () => reportScroll?.(false), [reportScroll]);
 
   const measure = React.useCallback(() => {
     const el = scrollRef.current;
@@ -112,6 +118,7 @@ function Root({ ref, threshold = 80, stickToBottom = true, initialScroll = 'bott
             const b = measure();
             if (!programmatic.current) stuck.current = b;
             setAtBottom(b);
+            reportScroll?.(e.currentTarget.scrollTop > 0);
           }}
           onWheel={(e) => {
             viewportProps?.onWheel?.(e);
@@ -183,4 +190,41 @@ function ScrollButton({ ref, label = 'Scroll to bottom', className, children, on
   );
 }
 
-export const Conversation = { Root, Content, Empty, ScrollButton };
+export type ConversationDateDividerProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> & {
+  ref?: React.Ref<HTMLDivElement>;
+  /** 이 날짜의 첫 메시지 시각 */
+  date: DateInput;
+  /** 'ko'(기본) 또는 'en' 등 */
+  locale?: string;
+  /** 오늘·어제를 가르는 기준 시각(기본 지금) */
+  now?: DateInput;
+  /** 글을 직접 정할 때 */
+  children?: React.ReactNode;
+};
+/** 날짜가 바뀌는 자리. 가운데 작은 글(오늘·어제·12월 15일 (월)·2025년 11월 6일), 줄 없음 */
+function DateDivider({ ref, date, locale = 'ko', now, className, children, ...rest }: ConversationDateDividerProps) {
+  const d = toDate(date);
+  return (
+    <div ref={ref} className={cx('h-convo-date', className)} role="separator" {...rest}>
+      <time dateTime={d ? d.toISOString() : undefined}>{children ?? formatDateDivider(date, { locale, now })}</time>
+    </div>
+  );
+}
+
+export type ConversationUnreadDividerProps = React.HTMLAttributes<HTMLDivElement> & {
+  ref?: React.Ref<HTMLDivElement>;
+  /** 기본 '새 메시지'(ko) / 'New messages' */
+  label?: React.ReactNode;
+  locale?: string;
+};
+/** 안 읽은 메시지가 시작되는 자리. 강조색 얇은 선과 짧은 글 한 줄 */
+function UnreadDivider({ ref, label, locale = 'ko', className, ...rest }: ConversationUnreadDividerProps) {
+  const text = label ?? (locale.toLowerCase().startsWith('ko') ? '새 메시지' : 'New messages');
+  return (
+    <div ref={ref} className={cx('h-convo-unread', className)} role="separator" {...rest}>
+      <span className="h-convo-unread-label">{text}</span>
+    </div>
+  );
+}
+
+export const Conversation = { Root, Content, Empty, ScrollButton, DateDivider, UnreadDivider };

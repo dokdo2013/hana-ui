@@ -21,3 +21,21 @@
   outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: 2px;
 }
+
+/* 마우스로 누른 뒤에는 포커스 링을 남기지 않는다. 링은 키보드(:focus-visible)에서만 */
+:where([class^='h-'], [class*=' h-']):focus:not(:focus-visible) { outline: none; }
+
+/* 얇은 스크롤바(6px). 길은 투명, 손잡이는 --color-border-strong, 올리면 진하게.
+   data-scrollbar="native"를 붙인 요소와 그 안은 브라우저 기본으로 둔다 */
+:where(:not([data-scrollbar='native'], [data-scrollbar='native'] *))::-webkit-scrollbar { width: 6px; height: 6px; }
+:where(:not([data-scrollbar='native'], [data-scrollbar='native'] *))::-webkit-scrollbar-track { background: transparent; }
+:where(:not([data-scrollbar='native'], [data-scrollbar='native'] *))::-webkit-scrollbar-corner { background: transparent; }
+:where(:not([data-scrollbar='native'], [data-scrollbar='native'] *))::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: var(--radius-full); }
+:where(:not([data-scrollbar='native'], [data-scrollbar='native'] *))::-webkit-scrollbar-thumb:hover { background: var(--color-text-tertiary); }
+@supports not selector(::-webkit-scrollbar) {
+  :where(:not([data-scrollbar='native'], [data-scrollbar='native'] *)) { scrollbar-width: thin; scrollbar-color: var(--color-border-strong) transparent; }
+}
+
+/* 크롬(바·사이드바·버튼 라벨)은 글자 선택을 막고, 본문과 입력은 선택할 수 있게 둔다 */
+:where(.h-shell-bar, .h-sidebar, .h-tabbar, .h-btn, .h-iconbtn, .h-convo-item, .h-convo-header, .h-tab, .h-seg-item, .h-chip) { -webkit-user-select: none; user-select: none; }
+:where(.h-shell-bar, .h-sidebar) :where(input, textarea, [contenteditable='true']) { -webkit-user-select: text; user-select: text; }

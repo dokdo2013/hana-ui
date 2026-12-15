@@ -1,0 +1,18 @@
+/* 대화 머리 (ConversationHeader): AppShell.Bar 가운데. 아바타 24 + 이름 + 상태 한 줄, 높이 고정 */
+.h-convo-header {
+  appearance: none; border: 0; background: none; font: inherit; color: inherit; margin: 0; text-align: left; text-decoration: none;
+  display: inline-flex; align-items: center; gap: var(--space-4); min-width: 0; max-width: 100%;
+  height: var(--size-control-md); box-sizing: border-box; padding: 0 var(--space-4); border-radius: var(--radius-md);
+}
+.h-convo-header[data-interactive] { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast); }
+.h-convo-header[data-interactive]:hover { background: var(--color-state-hover); }
+.h-convo-header[data-interactive]:active { background: var(--color-state-pressed); }
+.h-convo-header:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
+.h-convo-header-leading { flex: none; display: inline-flex; }
+.h-convo-header-text { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.h-convo-header-title {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: var(--text-label-size); line-height: var(--text-label-lh); font-weight: var(--font-weight-semibold); color: var(--color-text-primary);
+}
+.h-convo-header-status { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-caption-2-size); line-height: var(--text-caption-2-lh); color: var(--color-text-tertiary); }
+@media (prefers-reduced-motion: reduce) { .h-convo-header { transition: none; } }

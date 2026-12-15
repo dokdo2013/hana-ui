@@ -2,6 +2,7 @@
 import * as React from 'react';
 import { cx, useLongPress } from '../internal';
 import { ChatIcon } from './_chat';
+import { formatMessageTime, toDate, type DateInput, type MessageGroup } from './group-messages';
 
 export type MessageRole = 'user' | 'assistant' | 'system';
 export type MessageStatus = 'sent' | 'pending' | 'failed';
@@ -21,11 +22,21 @@ export type MessageRootProps = DivProps & {
   highlighted?: boolean;
   /** 길게 누르기·우클릭(메시지 메뉴) */
   onLongPress?: (e: React.PointerEvent | React.MouseEvent) => void;
+  /** 같은 보낸이 연속 메시지 묶음에서의 자리. 묶음 안은 --space-3 간격, 말풍선 모서리가 이어지고 이름·아바타는 첫 메시지에만 */
+  group?: MessageGroup;
+  /** 보낸 시각. 작은 글("오후 3:12")로 메시지 아래에 */
+  time?: DateInput;
+  /** last(기본): 묶음 마지막에만, always: 늘, hover: 마우스를 올리거나 포커스했을 때(터치는 늘) */
+  timeDisplay?: 'hover' | 'last' | 'always';
+  /** 시각 서식 로캘(기본 'ko') */
+  locale?: string;
 };
 
-function Root({ role, status = 'sent', highlighted, onLongPress, className, children, ...rest }: MessageRootProps) {
+function Root({ role, status = 'sent', highlighted, onLongPress, group, time, timeDisplay = 'last', locale = 'ko', className, children, ...rest }: MessageRootProps) {
   const press = useLongPress(onLongPress);
   const ctx = React.useMemo(() => ({ role, status }), [role, status]);
+  const at = toDate(time);
+  const showTime = !!at && (timeDisplay !== 'last' || group === undefined || group === 'single' || group === 'last');
   return (
     <MessageContext.Provider value={ctx}>
       <div
@@ -33,11 +44,18 @@ function Root({ role, status = 'sent', highlighted, onLongPress, className, chil
         data-role={role}
         data-status={status}
         data-highlighted={highlighted || undefined}
+        data-group={group}
+        data-time-display={showTime ? timeDisplay : undefined}
         aria-busy={status === 'pending' || undefined}
         {...press}
         {...rest}
       >
         {children}
+        {showTime && (
+          <time className="h-msg-time" dateTime={at!.toISOString()}>
+            {formatMessageTime(at!, { locale })}
+          </time>
+        )}
       </div>
     </MessageContext.Provider>
   );
@@ -75,9 +93,13 @@ function Attachments({ className, ...rest }: DivProps) {
   return <div className={cx('h-msg-attachments', className)} {...rest} />;
 }
 
+export type MessageFooterProps = DivProps & {
+  /** auto(기본): 뒤에 답이 더 있는 이전 답은 마우스면 hover·포커스 때만, 터치면 늘. always: 늘. hover: 늘 hover 때만 */
+  visibility?: 'auto' | 'always' | 'hover';
+};
 /** 동작 줄 자리(MessageActions·시각) */
-function Footer({ className, ...rest }: DivProps) {
-  return <div className={cx('h-msg-footer', className)} {...rest} />;
+function Footer({ visibility = 'auto', className, ...rest }: MessageFooterProps) {
+  return <div className={cx('h-msg-footer', className)} data-visibility={visibility} {...rest} />;
 }
 
 export type MessageErrorProps = DivProps & {

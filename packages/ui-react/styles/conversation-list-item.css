@@ -1,0 +1,37 @@
+/* 대화 목록 한 행 (ConversationListItem): 높이 64 고정, 아바타 40 + 제목·시각 / 미리보기·안 읽음 */
+.h-convo-item { position: relative; display: flex; }
+.h-convo-item-button {
+  appearance: none; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-align: left; text-decoration: none;
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-5);
+  height: 64px; box-sizing: border-box; padding: 0 var(--space-4); border-radius: var(--radius-md);
+  -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast);
+}
+.h-convo-item-button:hover { background: var(--color-state-hover); }
+.h-convo-item-button:active { background: var(--color-state-pressed); }
+.h-convo-item-button:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: -2px; }
+.h-convo-item[data-active] > .h-convo-item-button { background: var(--color-surface-secondary); }
+.h-convo-item[data-disabled] > .h-convo-item-button { cursor: default; opacity: 0.5; background: none; }
+.h-convo-item-leading { flex: none; display: inline-flex; }
+.h-convo-item-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.h-convo-item-top, .h-convo-item-bottom { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
+.h-convo-item-title {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: var(--text-body-size); line-height: var(--text-label-lh); font-weight: var(--font-weight-semibold); color: var(--color-text-primary);
+}
+.h-convo-item-time { flex: none; font-size: var(--text-caption-size); line-height: var(--text-caption-lh); color: var(--color-text-tertiary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.h-convo-item[data-unread] .h-convo-item-time { color: var(--color-text-secondary); font-weight: var(--font-weight-medium); }
+.h-convo-item-preview {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: var(--text-callout-size); line-height: var(--text-callout-lh); color: var(--color-text-secondary);
+}
+.h-convo-item-preview[data-empty] { color: var(--color-text-tertiary); }
+.h-convo-item-meta { flex: none; display: inline-flex; align-items: center; gap: var(--space-3); }
+/* hover·포커스 때 시각 자리에 나오는 동작(⋯) */
+.h-convo-item-action { position: absolute; top: var(--space-3); right: var(--space-3); display: flex; align-items: center; opacity: 0; pointer-events: none; transition: opacity var(--duration-fast); }
+.h-convo-item:hover > .h-convo-item-action, .h-convo-item:focus-within > .h-convo-item-action, .h-convo-item-action:has([data-popup-open]) { opacity: 1; pointer-events: auto; }
+.h-convo-item[data-has-action]:is(:hover, :focus-within) .h-convo-item-time { visibility: hidden; }
+@media (hover: none) {
+  .h-convo-item-action { opacity: 1; pointer-events: auto; }
+  .h-convo-item[data-has-action] .h-convo-item-time { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) { .h-convo-item-button, .h-convo-item-action { transition: none; } }
