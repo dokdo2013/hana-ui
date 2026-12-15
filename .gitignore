@@ -9,3 +9,5 @@ packages/ui-react/styles.css
 packages/ui-compose/.gradle
 packages/ui-compose/**/build
 packages/ui-compose/local.properties
+apps/docs/visual/results
+apps/docs/visual/report
