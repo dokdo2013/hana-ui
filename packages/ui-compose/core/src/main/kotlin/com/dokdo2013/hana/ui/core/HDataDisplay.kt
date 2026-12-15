@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import com.dokdo2013.hana.ui.icons.HIcon
 import com.dokdo2013.hana.ui.icons.HIconName
+import com.dokdo2013.hana.ui.tokens.HanaColorScheme
 import com.dokdo2013.hana.ui.tokens.HanaControlSize
 import com.dokdo2013.hana.ui.tokens.HanaTheme
 
@@ -65,6 +66,43 @@ fun avatarInitials(name: String?): String {
     }
 }
 
+/**
+ * Pure helper picking one of the 8 avatar tones (1..8) for an initials avatar.
+ * Same hash as the web Avatar: for each UTF-16 code unit of the trimmed name,
+ * h = (h * 31 + c) mod 2^32 starting at 0, then tone = h % 8 + 1.
+ */
+fun hanaAvatarTone(name: String): Int {
+    var h = 0L
+    for (c in name.trim()) {
+        h = (h * 31L + c.code.toLong()) and 0xFFFFFFFFL
+    }
+    return (h % 8L).toInt() + 1
+}
+
+/** Background color of avatar tone [tone] (1..8, wraps around). */
+fun HanaColorScheme.avatarToneBackground(tone: Int): Color = when (Math.floorMod(tone - 1, 8) + 1) {
+    1 -> avatar1Bg
+    2 -> avatar2Bg
+    3 -> avatar3Bg
+    4 -> avatar4Bg
+    5 -> avatar5Bg
+    6 -> avatar6Bg
+    7 -> avatar7Bg
+    else -> avatar8Bg
+}
+
+/** Initials (foreground) color of avatar tone [tone] (1..8, wraps around). */
+fun HanaColorScheme.avatarToneForeground(tone: Int): Color = when (Math.floorMod(tone - 1, 8) + 1) {
+    1 -> avatar1Fg
+    2 -> avatar2Fg
+    3 -> avatar3Fg
+    4 -> avatar4Fg
+    5 -> avatar5Fg
+    6 -> avatar6Fg
+    7 -> avatar7Fg
+    else -> avatar8Fg
+}
+
 @Composable
 fun HAvatar(
     modifier: Modifier = Modifier,
@@ -75,6 +113,7 @@ fun HAvatar(
     statusTone: HTone? = null,
     image: (@Composable () -> Unit)? = null,
     fallback: (@Composable () -> Unit)? = null,
+    colorful: Boolean = true,
 ) {
     val colors = HanaTheme.color
     val space = HanaTheme.space
@@ -95,13 +134,23 @@ fun HAvatar(
     }
     val toneColors = colors.toneColors(tone)
     val initials = avatarInitials(name)
+    // Initials tone: only for the initials fallback, and only when no explicit non-neutral tone is given.
+    val initialsTone = if (
+        colorful && image == null && fallback == null && initials.isNotEmpty() && tone == HTone.Neutral
+    ) {
+        hanaAvatarTone(name.orEmpty())
+    } else {
+        null
+    }
+    val circleBackground = initialsTone?.let { colors.avatarToneBackground(it) } ?: toneColors.subtle
+    val initialsColor = initialsTone?.let { colors.avatarToneForeground(it) } ?: toneColors.text
 
     Box(modifier = modifier.size(diameter)) {
         Box(
             modifier = Modifier
                 .size(diameter)
                 .clip(CircleShape)
-                .background(toneColors.subtle)
+                .background(circleBackground)
                 .border(border.thin, colors.border, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
@@ -111,7 +160,7 @@ fun HAvatar(
                 initials.isNotEmpty() -> HText(
                     text = initials,
                     variant = textVariant,
-                    color = toneColors.text,
+                    color = initialsColor,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                 )

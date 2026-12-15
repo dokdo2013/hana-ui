@@ -35,6 +35,30 @@ class HanaCoreTest {
     }
 
     @Test
+    fun avatarToneMatchesWebHash() {
+        // Expected values computed with the web hash (node): h = (h * 31 + charCode) >>> 0 over the trimmed name, h % 8 + 1.
+        assertEquals(1, hanaAvatarTone("하나"))
+        assertEquals(4, hanaAvatarTone("Hyeonwoo Kim"))
+        assertEquals(1, hanaAvatarTone(""))
+        assertEquals(5, hanaAvatarTone("Hana"))
+        assertEquals(5, hanaAvatarTone("  Hana  "))
+        assertEquals(8, hanaAvatarTone("닷"))
+        for (name in listOf("a", "Zed", "에이닷올", "Very long name with many words to overflow 32 bits")) {
+            assertTrue(hanaAvatarTone(name) in 1..8)
+        }
+    }
+
+    @Test
+    fun stringsCarryMessengerLabels() {
+        assertEquals("오늘", HanaStrings.Korean.today)
+        assertEquals("어제", HanaStrings.Korean.yesterday)
+        assertEquals("새 메시지", HanaStrings.Korean.newMessages)
+        assertEquals("대화 없음", HanaStrings.Korean.noMessages)
+        assertEquals("Today", HanaStrings.English.today)
+        assertEquals("No messages", HanaStrings.English.noMessages)
+    }
+
+    @Test
     fun highlightRangesFindsCaseInsensitiveMatches() {
         val ranges = findHighlightRanges("Hana UI builds hana apps", "HANA")
         assertEquals(listOf(0..3, 15..18), ranges)

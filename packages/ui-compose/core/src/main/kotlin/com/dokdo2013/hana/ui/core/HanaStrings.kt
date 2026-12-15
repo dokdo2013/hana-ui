@@ -48,6 +48,10 @@ data class HanaStrings(
     val next: String = "Next",
     val notNow: String = "Not now",
     val grantPermission: String = "Allow",
+    val today: String = "Today",
+    val yesterday: String = "Yesterday",
+    val newMessages: String = "New messages",
+    val noMessages: String = "No messages",
 ) {
     companion object {
         val English = HanaStrings()
@@ -88,6 +92,10 @@ data class HanaStrings(
             next = "다음",
             notNow = "나중에",
             grantPermission = "허용",
+            today = "오늘",
+            yesterday = "어제",
+            newMessages = "새 메시지",
+            noMessages = "대화 없음",
         )
 
         fun forLocale(locale: Locale = Locale.getDefault()): HanaStrings =
@@ -100,6 +108,13 @@ fun rememberHanaStrings(): HanaStrings {
     val locales = LocalConfiguration.current.locales
     val locale = if (!locales.isEmpty) locales[0] else Locale.getDefault()
     return remember(locale) { HanaStrings.forLocale(locale) }
+}
+
+/** Current UI locale from the composition configuration (first configured locale, else the JVM default). */
+@Composable
+fun currentHanaLocale(): Locale {
+    val locales = LocalConfiguration.current.locales
+    return if (!locales.isEmpty) locales[0] else Locale.getDefault()
 }
 
 val LocalHanaStrings = compositionLocalWithComputedDefaultOf {

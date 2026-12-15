@@ -49,6 +49,7 @@ public struct HConversation<Content: View, EmptyContent: View>: View {
                         }
                         .padding(.horizontal, theme.space.s5)
                         .padding(.vertical, theme.space.s5)
+                        .environment(\.hanaConversationItemSpacing, theme.space.s5)
                     }
                     .onChange(of: scrollTrigger) { _, _ in
                         if stickToBottom && !showScrollToBottom {

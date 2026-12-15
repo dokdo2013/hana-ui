@@ -811,6 +811,11 @@ final class DocSnippetsSmokeTests: XCTestCase {
         let destructive = DeleteWorkspaceAction(onDelete: {})
         let aiConv = AIConversationScreen(messages: [(.user, "User", "Hello")], onSend: { _ in })
         let responsiveNav = ResponsiveNavScreen()
+        let messenger = MessengerScreen(
+            rooms: [MessengerRoom(id: "hana", name: "Hana", preview: "Hello", lastAt: Date(), unread: 2)],
+            lines: [MessengerLine(id: "1", role: .user, body: "Hello", sentAt: Date(), group: .single, startsDay: true)],
+            onSend: { _ in }
+        )
 
         XCTAssertNotNil(saveBar)
         XCTAssertNotNil(panel)
@@ -822,6 +827,7 @@ final class DocSnippetsSmokeTests: XCTestCase {
         XCTAssertNotNil(destructive)
         XCTAssertNotNil(aiConv)
         XCTAssertNotNil(responsiveNav)
+        XCTAssertNotNil(messenger)
     }
 }
 `;
@@ -875,6 +881,8 @@ class DocSnippetsChatSmokeTest {
     fun docSnippetsCompiled() {
         val msg = ChatMessage("1", HMessageRole.User, "User", "Hello")
         org.junit.Assert.assertEquals("1", msg.id)
+        val line = MessengerLine("m1", HMessageRole.User, "Hello", java.time.Instant.EPOCH, HMessageGroup.First)
+        org.junit.Assert.assertEquals(HMessageGroup.First, line.group)
     }
 }
 `;
