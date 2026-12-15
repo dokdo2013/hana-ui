@@ -393,7 +393,7 @@
         "ios": "native",
         "macos": "native"
       },
-      "notes": "Image or initials with size scale and status dot slot."
+      "notes": "Image or initials with size scale and status dot slot; initials take one of eight name hashed tones."
     },
     "badge": {
       "tier": "core",
@@ -752,7 +752,7 @@
         "ios": "native",
         "macos": "native"
       },
-      "notes": "Auto scrolling message container with stick to bottom behavior."
+      "notes": "Auto scrolling message container with stick to bottom behavior, date dividers and an unread divider."
     },
     "markdown": {
       "tier": "core",
@@ -772,7 +772,7 @@
         "ios": "native",
         "macos": "native"
       },
-      "notes": "Message bubble with role, name, actions and reasoning slots."
+      "notes": "Message bubble with role, name, actions and reasoning slots; group and time for messenger runs."
     },
     "message-actions": {
       "tier": "core",
@@ -937,6 +937,26 @@
         "infinite-scroll"
       ],
       "notes": "Native pull gesture on Android and iOS and a touch drag on Web; macOS pointer surfaces have no pull gesture, so a refresh action is used instead."
+    },
+    "conversation-list-item": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Fixed 64px conversation row: avatar, title, last time, one line preview, unread badge and running dot."
+    },
+    "conversation-header": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Bar centre conversation head: avatar 24, name and an optional status line at a fixed height."
     }
   }
 }

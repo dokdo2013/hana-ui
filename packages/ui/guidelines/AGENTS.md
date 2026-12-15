@@ -57,12 +57,21 @@
 | 키와 값 목록 | DescriptionList |
 | 표 | Table |
 | 페이지 제목 | PageHeader, 섹션 제목은 SectionTitle |
-| 대화 | Message, PromptInput |
+| 대화(작업 스레드) | Conversation, Message, PromptInput |
+| 대화 목록 한 행 | ConversationListItem |
+| 대화 화면 위 바 가운데 머리 | ConversationHeader (AppShell.Bar center) |
+| 날짜 구분, 안 읽음 구분 | Conversation.DateDivider, Conversation.UnreadDivider |
+| 연속 메시지 묶기, 시각 | Message.Root group·time, groupMessages() |
+| 사이드바 열고 닫기 | AppShell.SidebarToggle |
 | 아이콘, 브랜드 로고 | Icon |
 
 ## 화면 짜기
 
-여러 컴포넌트를 한 화면으로 조합할 때는 문서 사이트의 화면 패턴(`#/patterns/<패턴>`)을 따른다: Settings, Dashboard, Search & Filter, Form Validation, Loading, Empty & Error, Destructive Actions, AI Conversation, Responsive Navigation. 패턴마다 컴포넌트 순서, 간격 토큰, 버튼 위치, Do/Don't가 있다.
+여러 컴포넌트를 한 화면으로 조합할 때는 문서 사이트의 화면 패턴(`#/patterns/<패턴>`)을 따른다: Settings, Dashboard, Search & Filter, Form Validation, Loading, Empty & Error, Destructive Actions, AI Conversation, Messenger, Responsive Navigation. 패턴마다 컴포넌트 순서, 간격 토큰, 버튼 위치, Do/Don't가 있다.
+
+- 작업마다 새 스레드를 여는 에이전트 대화는 AI Conversation, 며칠씩 이어지는 방(사람·에이전트 메신저)은 Messenger를 쓴다. 메신저는 목록 미리보기·시각, 날짜 구분, 메시지 묶음·시각이 있어야 한다.
+- 대화 화면은 `AppShell barPlacement="main"` + `AppShell.Bar variant="overlay"`로 사이드바 머리와 바를 52px 한 줄에 맞춘다.
+- 화면을 내보내기 전에 [기준 수준](./quality-bar.md)의 11개 조건을 확인한다.
 
 ### 표면 위계와 캔버스 배색 (`AppShell` surface · `--color-surface-subtle`)
 
@@ -116,5 +125,6 @@
 - [멀티 플랫폼](./multi-platform.md): Compose, SwiftUI 이름과 가드
 - [Tabs 쓰는 기준](./tabs.md): 밑줄과 pill 모양 중 선택하는 기준
 - [Tag 쓰는 기준](./tag.md): Tag와 Badge, StatusDot 중 선택하는 기준
+- [기준 수준](./quality-bar.md): 화면을 내보내기 전 통과해야 하는 측정 가능한 조건
 - 화면 패턴: 문서 사이트 `#/patterns/<패턴>`
 - 컴포넌트별 문서: 문서 사이트 `#/components/<컴포넌트>`

@@ -1,4 +1,4 @@
-<!-- translated-from: packages/ui/guidelines/AGENTS.md sha1:e83340770497 -->
+<!-- translated-from: packages/ui/guidelines/AGENTS.md sha1:fac1acdcc12b -->
 # AI working rules
 
 These are the rules AI follows when writing UI code in an app. Point your app repository's `AGENTS.md` or `CLAUDE.md` at this file (or at `/llms.txt` at the root of the docs site). The same rules apply to humans.
@@ -58,12 +58,21 @@ Each platform has its own screen grammar. Follow [Multi-platform](./multi-platfo
 | List of keys and values | DescriptionList |
 | Table | Table |
 | Page title | PageHeader, or SectionTitle for a section title |
-| Conversation | Message, PromptInput |
+| Conversation (task thread) | Conversation, Message, PromptInput |
+| One row of a conversation list | ConversationListItem |
+| Conversation head in the centre of the top bar | ConversationHeader (AppShell.Bar center) |
+| Date divider, unread divider | Conversation.DateDivider, Conversation.UnreadDivider |
+| Group consecutive messages, message time | Message.Root group and time, groupMessages() |
+| Open and close the sidebar | AppShell.SidebarToggle |
 | Icon, provider logo | Icon |
 
 ## Building a screen
 
-When you combine several components into one screen, follow the screen patterns on the docs site (`#/patterns/<pattern>`): Settings, Dashboard, Search & Filter, Form Validation, Loading, Empty & Error, Destructive Actions, AI Conversation, Responsive Navigation. Each pattern gives the order of components, spacing tokens, button positions, and Do/Don't.
+When you combine several components into one screen, follow the screen patterns on the docs site (`#/patterns/<pattern>`): Settings, Dashboard, Search & Filter, Form Validation, Loading, Empty & Error, Destructive Actions, AI Conversation, Messenger, Responsive Navigation. Each pattern gives the order of components, spacing tokens, button positions, and Do/Don't.
+
+- Use AI Conversation for an agent chat that opens a new thread per task, and Messenger for a room that lasts for days (people or agents). A messenger needs list previews and times, date dividers, and grouped messages with times.
+- On conversation screens, use `AppShell barPlacement="main"` with `AppShell.Bar variant="overlay"` so the sidebar header and the bar share one 52px row.
+- Before you ship a screen, check the 11 conditions in the [Quality Bar](./quality-bar.md).
 
 ### Surface Hierarchy and Canvas Contrast (`AppShell` surface & `--color-surface-subtle`)
 
@@ -117,5 +126,6 @@ Text, buttons, and tags over an image use the same dark glass whether the image 
 - [Multi-platform](./multi-platform.md): Compose and SwiftUI names and guards
 - [When to use Tabs](./tabs.md): how to choose between underline and pill
 - [When to use Tag](./tag.md): how to choose between Tag, Badge, and StatusDot
+- [Quality Bar](./quality-bar.md): measurable conditions a screen must pass before it ships
 - Screen patterns: docs site `#/patterns/<pattern>`
 - Per-component docs: docs site `#/components/<component>`

@@ -60,14 +60,16 @@ const doc: ComponentDoc = {
     ['size', "'xs' | 'sm' | 'md' | 'lg' | number", "'md'", '24 / 32 / 40 / 56px 또는 px'],
     ['shape', "'circle' | 'square'", "'circle'", ''],
     ['fallback', 'ReactNode', '', '이니셜 대신 렌더링할 내용'],
+    ['tone', "'auto' | 'neutral' | 1..8", "'auto'", '이니셜 바탕. auto는 이름 해시로 --color-avatar-1..8 중 하나'],
     ['ref', 'Ref<HTMLSpanElement>', '', ''],
   ],
   accessibility: ['name이 있으면 role="img"와 aria-label, 없으면 aria-hidden입니다.', '이미지 alt는 비웁니다(이름은 바깥이 가집니다).'],
   guidelines: [
     { kind: 'do', text: '사람·방·채널처럼 주체가 있는 행에만 씁니다.' },
     { kind: 'dont', text: '아이콘 박스 대용으로 행마다 두지 않습니다.' },
+    { kind: 'dont', text: '서로 다른 사람·방에 같은 앱 로고를 대체 이미지로 쓰지 않습니다. 이미지가 없으면 이니셜 톤을 씁니다.' },
   ],
-  tokens: ['--color-surface-tertiary', '--color-text-secondary', '--radius-full', '--radius-xs/sm/lg'],
+  tokens: ['--color-avatar-1-bg … --color-avatar-8-bg', '--color-avatar-1-fg … --color-avatar-8-fg', '--color-surface-tertiary', '--color-text-secondary', '--radius-full', '--radius-xs/sm/lg'],
 };
 
 export default doc;
