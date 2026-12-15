@@ -21,9 +21,15 @@
 .h-msg[data-role='user'] .h-msg-header { justify-content: flex-end; }
 
 /* 본문 */
-/* 대화 리듬(Chat 1.0): 본문 15px / 줄높이 1.65 */
-.h-msg-content { font-size: var(--text-body-lg-size); line-height: 1.65; letter-spacing: var(--text-body-lg-ls); overflow-wrap: anywhere; }
-.h-msg-content .h-md { font-size: inherit; line-height: inherit; }
+/* 대화 리듬(Chat 실제 값): 본문 15px / 줄높이 1.7, user 말풍선 1.55 */
+.h-msg-content { font-size: var(--text-body-lg-size); line-height: 1.7; letter-spacing: var(--text-body-lg-ls); overflow-wrap: anywhere; }
+.h-msg-content .h-md { font-size: inherit; }
+/* 대화 안 인라인 코드(Chat 실제 값): 바탕색 위 옅은 칸, callout 크기, 보통 굵기 */
+.h-msg-content .h-code-inline {
+  background: var(--color-background); border: 0;
+  padding: var(--space-1) var(--space-2); font-size: var(--text-callout-size);
+  font-weight: var(--font-weight-regular); color: var(--color-text-primary);
+}
 .h-msg-content > p { margin: 0 0 var(--space-5); }
 .h-msg-content > p:last-child { margin-bottom: 0; }
 .h-msg[data-role='user'] > .h-msg-content {
