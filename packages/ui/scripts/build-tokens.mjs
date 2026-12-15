@@ -233,7 +233,7 @@ const requireToken = (name) => {
   return tok;
 };
 const PRIMITIVE_COLOR = base.filter((t) => t.type === 'color');
-const DIM_GROUPS = ['space', 'radius', 'border-width', 'focus-ring-width', 'size', 'breakpoint', 'container'];
+const DIM_GROUPS = ['space', 'radius', 'border-width', 'focus-ring-width', 'size', 'breakpoint', 'container', 'shell'];
 const dims = base.filter((t) => t.type === 'dimension' && DIM_GROUPS.includes(t.path[0]) && resolve(t, baseMap).unit === 'px');
 const header = (c) => `${c} Hana UI tokens. 생성 파일: packages/ui/scripts/build-tokens.mjs (원본 packages/ui/tokens/*.json). 손으로 고치지 않는다.`;
 
@@ -430,6 +430,7 @@ const easingTokens = byGroup('easing');
 const zIndexTokens = byGroup('z-index');
 const breakpointTokens = byGroup('breakpoint');
 const containerTokens = byGroup('container');
+const shellTokens = byGroup('shell');
 const scalePressedToken = requireToken('scale-pressed');
 
 const radiusProp = (key) => (key === '2xl' ? 'xxl' : camel(key));
@@ -564,6 +565,7 @@ ${zIndexTokens.map((t) => `    val ${camel(t.path[1])}: Float = ${ktF(resolve(t,
 data class HanaLayout(
 ${breakpointTokens.map((t) => `    val ${camel(t.path[1])}: Dp = ${ktNum(px(t, baseMap))}.dp,`).join('\n')}
 ${containerTokens.map((t) => `    val container${pascal(t.path[1])}: Dp = ${ktNum(px(t, baseMap))}.dp,`).join('\n')}
+${shellTokens.map((t) => `    val shell${pascal(t.path[1])}: Dp = ${ktNum(px(t, baseMap))}.dp,`).join('\n')}
 )
 `;
 writeFileSync(join(composeTokensDir, 'HanaTokensGenerated.kt'), ktPkg);
@@ -736,6 +738,7 @@ ${zIndexTokens.map((t) => `    public var ${camel(t.path[1])}: Double = ${swNum(
 public struct HanaLayout: Sendable, Equatable {
 ${breakpointTokens.map((t) => `    public var ${camel(t.path[1])}: CGFloat = ${swNum(px(t, baseMap))}`).join('\n')}
 ${containerTokens.map((t) => `    public var container${pascal(t.path[1])}: CGFloat = ${swNum(px(t, baseMap))}`).join('\n')}
+${shellTokens.map((t) => `    public var shell${pascal(t.path[1])}: CGFloat = ${swNum(px(t, baseMap))}`).join('\n')}
     public static let standard = HanaLayout()
     public init() {}
 }

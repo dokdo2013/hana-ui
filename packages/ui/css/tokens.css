@@ -265,6 +265,9 @@
   /* container */
   --container-narrow: 720px;
   --container-wide: 1120px;
+
+  /* shell: App shell chrome. */
+  --shell-bar-height: 52px;
 }
 
 /* Semantic tokens: Light */
@@ -336,6 +339,22 @@
   --color-data-7: var(--chart-7);
   --color-data-8: var(--chart-8);
   --color-data-muted: var(--gray-5);
+  --color-avatar-1-bg: var(--yellow-3);
+  --color-avatar-1-fg: var(--yellow-10);
+  --color-avatar-2-bg: var(--orange-2);
+  --color-avatar-2-fg: var(--orange-9);
+  --color-avatar-3-bg: var(--red-2);
+  --color-avatar-3-fg: var(--red-9);
+  --color-avatar-4-bg: #fce7f3;
+  --color-avatar-4-fg: #9d174d;
+  --color-avatar-5-bg: var(--violet-2);
+  --color-avatar-5-fg: var(--violet-9);
+  --color-avatar-6-bg: var(--blue-2);
+  --color-avatar-6-fg: var(--blue-9);
+  --color-avatar-7-bg: #ccfbf1;
+  --color-avatar-7-fg: #115e59;
+  --color-avatar-8-bg: var(--green-2);
+  --color-avatar-8-fg: var(--green-9);
 
   /* shadow */
   --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.06), 0 1px 1px rgba(28, 25, 23, 0.04);
@@ -411,6 +430,22 @@
   --color-data-7: #cc7598;
   --color-data-8: #8f8a85;
   --color-data-muted: var(--gray-dark-7);
+  --color-avatar-1-bg: #4a3d12;
+  --color-avatar-1-fg: var(--yellow-4);
+  --color-avatar-2-bg: #4d2a14;
+  --color-avatar-2-fg: var(--orange-4);
+  --color-avatar-3-bg: #4c1f1f;
+  --color-avatar-3-fg: var(--red-4);
+  --color-avatar-4-bg: #4a1d33;
+  --color-avatar-4-fg: #f9a8d4;
+  --color-avatar-5-bg: #34275a;
+  --color-avatar-5-fg: var(--violet-4);
+  --color-avatar-6-bg: #1e3050;
+  --color-avatar-6-fg: var(--blue-4);
+  --color-avatar-7-bg: #133f3c;
+  --color-avatar-7-fg: #5eead4;
+  --color-avatar-8-bg: #173d25;
+  --color-avatar-8-fg: var(--green-4);
 
   /* shadow */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.18);
