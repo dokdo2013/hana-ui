@@ -150,7 +150,8 @@ test('Message.Root group, time and timeDisplay', () => {
   assert.doesNotMatch(plain, /data-group|h-msg-time|data-time-display/);
   assert.match(renderToStaticMarkup(h(Message.Footer, null, 'a')), /data-visibility="auto"/);
   const m = css('message');
-  assert.match(m, /\.h-msg-content \{[^}]*line-height: 1\.65/);
+  assert.match(m, /\.h-msg-content \{[^}]*line-height: 1\.7;/);
+  assert.match(m, /\.h-msg-content \.h-code-inline \{[^}]*background: var\(--color-background\)/);
   assert.match(m, /data-group='middle'\], \.h-msg\[data-group='last'\] \{ margin-top: calc\(var\(--space-3\) - var\(--h-convo-gap/);
   assert.match(m, /@media \(hover: hover\) and \(pointer: fine\)[\s\S]*:has\(~ \.h-msg\[data-role='assistant'\]\) > \.h-msg-footer/);
   assert.match(css('conversation'), /--h-convo-gap: var\(--space-9\)/);

@@ -104,30 +104,30 @@ jobs:
       - name: Verify MavenLocal artifacts & Chat decoupling
         working-directory: packages/ui-compose
         run: |
-          ./gradlew -PhanaVersion=0.6.0 publishToMavenLocal
+          ./gradlew -PhanaVersion=0.6.1 publishToMavenLocal
           m2_base="$HOME/.m2/repository/com/dokdo2013/hana"
           for art in hana-ui-tokens hana-ui-icons hana-ui-brand-icons hana-ui-core hana-ui-chat hana-ui-media hana-ui-charts; do
-            dir="$m2_base/$art/0.6.0"
-            test -s "$dir/${art}-0.6.0.aar"
-            test -s "$dir/${art}-0.6.0.pom"
+            dir="$m2_base/$art/0.6.1"
+            test -s "$dir/${art}-0.6.1.aar"
+            test -s "$dir/${art}-0.6.1.pom"
           done
           for decoupled_art in hana-ui-chat hana-ui-core hana-ui-tokens hana-ui-icons; do
-            pom="$m2_base/$decoupled_art/0.6.0/${decoupled_art}-0.6.0.pom"
+            pom="$m2_base/$decoupled_art/0.6.1/${decoupled_art}-0.6.1.pom"
             if grep -q "hana-ui-brand-icons" "$pom"; then
-              echo "ERROR: ${decoupled_art}-0.6.0.pom must not depend on hana-ui-brand-icons"
+              echo "ERROR: ${decoupled_art}-0.6.1.pom must not depend on hana-ui-brand-icons"
               cat "$pom"
               exit 1
             fi
           done
-          brand_aar="$m2_base/hana-ui-brand-icons/0.6.0/hana-ui-brand-icons-0.6.0.aar"
+          brand_aar="$m2_base/hana-ui-brand-icons/0.6.1/hana-ui-brand-icons-0.6.1.aar"
           if ! unzip -l "$brand_aar" | grep -q "META-INF/HANA_BRAND_ICONS_NOTICE.md"; then
             unzip -p "$brand_aar" classes.jar > /tmp/hana-brand-classes.jar
             unzip -l /tmp/hana-brand-classes.jar | grep -q "META-INF/HANA_BRAND_ICONS_NOTICE.md"
           fi
 
   apple:
-    # macos-15 러너가 12-15부터 배정되지 않아(capacity) macos-latest로 둔다
-    runs-on: macos-latest
+    # macos-15·macos-latest 라벨이 12-15부터 자주 배정되지 않아 실제로 배정됐던 이미지(macos-26 arm64)를 직접 고른다
+    runs-on: macos-26
     permissions:
       contents: read
     steps:
