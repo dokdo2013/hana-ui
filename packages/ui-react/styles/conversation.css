@@ -3,8 +3,10 @@
 .h-convo-viewport { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; outline: none; display: flex; flex-direction: column; }
 .h-convo-viewport:focus-visible { box-shadow: inset 0 0 0 var(--focus-ring-width) var(--color-focus-ring); }
 .h-convo-content {
-  display: flex; flex-direction: column; gap: var(--space-9);
-  width: 100%; max-width: var(--container-narrow); margin: 0 auto; padding: var(--space-8) var(--space-6);
+  /* 다른 사람 차례 사이 --space-9, 같은 보낸이 묶음 안은 --space-3(message.css). 바 아래 첫 메시지 위 --space-6 */
+  --h-convo-gap: var(--space-9);
+  display: flex; flex-direction: column; gap: var(--h-convo-gap);
+  width: 100%; max-width: var(--container-narrow); margin: 0 auto; padding: var(--space-6) var(--space-6) var(--space-7);
 }
 .h-convo-empty {
   flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4);
@@ -30,3 +32,17 @@
 .h-convo-scroll:hover { background: var(--color-surface-secondary); }
 .h-convo-scroll:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .h-convo-scroll { transition: none; } }
+
+/* 날짜 구분: 가운데 작은 글, 줄 없음 */
+.h-convo-date {
+  display: flex; justify-content: center; margin-bottom: calc(var(--space-4) - var(--h-convo-gap, var(--space-9)));
+  font-size: var(--text-caption-size); line-height: var(--text-caption-lh); font-weight: var(--font-weight-medium);
+  color: var(--color-text-tertiary); font-variant-numeric: tabular-nums; -webkit-user-select: none; user-select: none;
+}
+/* 안 읽음 구분: 강조색 얇은 선 + 글 한 줄 */
+.h-convo-unread {
+  display: flex; align-items: center; gap: var(--space-4); margin-bottom: calc(var(--space-4) - var(--h-convo-gap, var(--space-9)));
+  font-size: var(--text-caption-size); line-height: var(--text-caption-lh); font-weight: var(--font-weight-semibold); color: var(--color-accent-text);
+}
+.h-convo-unread::before, .h-convo-unread::after { content: ''; flex: 1; height: var(--border-width-thin); background: var(--color-accent); }
+.h-convo-unread::before { flex: none; width: var(--space-6); }

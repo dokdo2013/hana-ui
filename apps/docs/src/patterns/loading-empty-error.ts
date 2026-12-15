@@ -67,6 +67,15 @@ const feedback = tr(`function Feedback() {
   );
 }`);
 
+const conversation = tr(`<div style={{ width: '100%', maxWidth: 560, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--space-9)', padding: 'var(--space-6)', boxSizing: 'border-box', border: 'var(--border-width-thin) solid var(--color-border)', borderRadius: 'var(--radius-xl)' }} aria-busy="true" aria-label="«Loading messages|메시지 불러오는 중»">
+  <div style={{ display: 'flex', justifyContent: 'flex-end' }}><Skeleton width="42%" height={40} radius="var(--radius-xl)" /></div>
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+    <Skeleton variant="text" lines={1} width="88%" />
+    <Skeleton variant="text" lines={1} width="64%" />
+  </div>
+  <div style={{ display: 'flex', justifyContent: 'flex-end' }}><Skeleton width="30%" height={40} radius="var(--radius-xl)" /></div>
+</div>`);
+
 const doc: PatternDoc = {
   order: 50,
   slug: 'loading-empty-error',
@@ -85,6 +94,12 @@ const doc: PatternDoc = {
       title: { en: 'Screen and Action Feedback', ko: '화면과 동작 알림' },
       description: { en: 'A Banner for a condition that lasts, a loading Button and a Toast for the result of an action.', ko: '이어지는 상태는 Banner, 동작은 loading Button과 결과 Toast.' },
       code: feedback,
+    },
+    {
+      title: { en: 'Conversation First Load', ko: '대화 첫 로딩' },
+      description: { en: 'Three message-shaped Skeletons in the conversation column: a user bubble, two answer lines, a user bubble.', ko: '대화 열에 메시지 모양 Skeleton 셋: user 말풍선, 답 두 줄, user 말풍선.' },
+      code: conversation,
+      align: 'stretch',
     },
   ],
   structure: [

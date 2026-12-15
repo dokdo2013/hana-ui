@@ -962,6 +962,26 @@ HConversation(
         }
     },
 ) {}`,
+        '메신저: 날짜 구분과 묶음': `HConversation(itemCount = 6) {
+    item { HConversationDateDivider(date = yesterday) }
+    item {
+        HMessage(role = HMessageRole.Assistant, time = yesterday) {
+            HText(text = "Build passed on main.")
+        }
+    }
+    item { HConversationDateDivider(date = sentAt) }
+    item { HConversationUnreadDivider() }
+    item {
+        HMessage(role = HMessageRole.User, group = HMessageGroup.First, time = sentAt) {
+            HText(text = "Ship it?")
+        }
+    }
+    item {
+        HMessage(role = HMessageRole.User, group = HMessageGroup.Last, time = sentAt) {
+            HText(text = "Release notes are ready.")
+        }
+    }
+}`,
       },
       props: [
         ['itemCount', 'Int', 'required', { en: 'Total number of conversation items; triggers emptyState when 0 and drives auto-scroll when incremented.', ko: '대화 항목 수. 0이면 emptyState를 표시하고 값이 증가하면 자동 하단 스크롤을 트리거.' }],
@@ -1048,6 +1068,20 @@ HConversation(
     },
     content: { EmptyView() }
 )`,
+        '메신저: 날짜 구분과 묶음': `HConversation(scrollTrigger: messages.count) {
+    HConversationDateDivider(date: yesterday)
+    HMessage(role: .assistant, time: yesterday) {
+        HText("Build passed on main.")
+    }
+    HConversationDateDivider(date: sentAt)
+    HConversationUnreadDivider()
+    HMessage(role: .user, group: .first, time: sentAt) {
+        HText("Ship it?")
+    }
+    HMessage(role: .user, group: .last, time: sentAt) {
+        HText("Release notes are ready.")
+    }
+}`,
       },
       props: [
         ['isEmpty', 'Bool', 'false', { en: 'Switches between the scrollable LazyVStack and the centered empty state view.', ko: 'true이면 스크롤 목록 대신 빈 상태 뷰를 표시.' }],
@@ -1064,6 +1098,237 @@ HConversation(
         {
           en: 'Respects @Environment(\\.accessibilityReduceMotion): scrolling jumps cleanly to the bottom anchor without animation when Reduce Motion is enabled on iOS or macOS.',
           ko: '@Environment(\\.accessibilityReduceMotion)을 존중해 동작 줄이기가 켜진 iOS·macOS에서는 애니메이션 없이 하단 앵커로 즉시 이동합니다.',
+        },
+      ],
+    },
+  },
+
+  'conversation-header': {
+    compose: {
+      symbol: 'HConversationHeader',
+      module: 'chat',
+      preview: `HConversationHeader(
+    title = "Hana",
+    status = "Working on 2 tasks",
+    onClick = { openRoomSettings() },
+)`,
+      usage: `import com.dokdo2013.hana.ui.chat.HConversationHeader
+
+Box(
+    modifier = Modifier
+        .fillMaxWidth()
+        .height(HanaTheme.layout.shellBarHeight),
+    contentAlignment = Alignment.Center,
+) {
+    HConversationHeader(
+        title = room.name,
+        status = room.statusLine,
+        onClick = { openRoomSettings(room.id) },
+    )
+}`,
+      examples: {
+        '상태 없음': `HConversationHeader(title = "Dot")`,
+        '브랜드 아이콘': `HConversationHeader(
+    title = "Claude",
+    status = "Online",
+    leading = { HBrandIcon(name = HBrandIconName.Claude, size = HIconSize.Lg) },
+)`,
+      },
+      props: [
+        ['title', 'String', 'required', { en: 'Conversation or person name, one line.', ko: '대화방 또는 상대 이름. 한 줄.' }],
+        ['modifier', 'Modifier', 'Modifier', { en: 'Modifier applied to the header row.', ko: '머리 행에 적용할 Modifier.' }],
+        ['status', 'String?', 'null', { en: 'Optional one-line status under the name. Without it the name is vertically centered and the height stays the same.', ko: '이름 아래 한 줄 상태. 없으면 이름만 세로 가운데에 두고 높이는 그대로입니다.' }],
+        ['onClick', '(() -> Unit)?', 'null', { en: 'Tap handler, usually opening room settings.', ko: '누르면 부르는 콜백. 보통 방 설정을 엽니다.' }],
+        ['leading', '(@Composable () -> Unit)?', 'null', { en: 'Leading slot; defaults to HAvatar(name = title, size = Xs) (24) with the initials tone.', ko: '앞쪽 슬롯. 기본은 이니셜 톤 HAvatar(name = title, size = Xs)(24).' }],
+      ],
+      notes: [
+        {
+          en: 'Made for the top bar center: fixed height (size.controlMd), width follows the text. No floating pill, no large logo block.',
+          ko: '상단 바 가운데용입니다. 높이는 size.controlMd로 고정이고 폭만 글자에 따라 바뀝니다. 떠 있는 알약 배경이나 큰 로고 블록을 쓰지 않습니다.',
+        },
+      ],
+    },
+    swiftui: {
+      symbol: 'HConversationHeader',
+      module: 'chat',
+      preview: `HConversationHeader(
+    title: "Hana",
+    status: "Working on 2 tasks",
+    onTap: { openRoomSettings() }
+)`,
+      usage: `import HanaUIChat
+
+NavigationStack {
+    RoomView()
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                HConversationHeader(
+                    title: room.name,
+                    status: room.statusLine,
+                    onTap: { showSettings = true }
+                )
+            }
+        }
+}`,
+      examples: {
+        '상태 없음': `HConversationHeader(title: "Dot")`,
+        '브랜드 아이콘': `HConversationHeader(
+    title: "Claude",
+    status: "Online",
+    leading: AnyView(HBrandIcon(.claude, size: .lg))
+)`,
+      },
+      props: [
+        ['title', 'String', 'required', { en: 'Conversation or person name, one line.', ko: '대화방 또는 상대 이름. 한 줄.' }],
+        ['status', 'String?', 'nil', { en: 'Optional one-line status under the name. Without it the name is vertically centered and the height stays the same.', ko: '이름 아래 한 줄 상태. 없으면 이름만 세로 가운데에 두고 높이는 그대로입니다.' }],
+        ['leading', 'AnyView?', 'nil', { en: 'Leading view; defaults to HAvatar(name: title, size: .xs) (24pt) with the initials tone.', ko: '앞쪽 뷰. 기본은 이니셜 톤 HAvatar(name: title, size: .xs)(24pt).' }],
+        ['onTap', '(() -> Void)?', 'nil', { en: 'Tap handler, usually opening room settings. Wraps the header in a plain Button.', ko: '누르면 부르는 콜백. 보통 방 설정을 엽니다. 머리를 plain Button으로 감쌉니다.' }],
+      ],
+      notes: [
+        {
+          en: 'Place it in ToolbarItem(placement: .principal) so it sits in the real center of the bar. Fixed height (size.controlMd), no pill background.',
+          ko: 'ToolbarItem(placement: .principal)에 두면 바의 실제 가운데에 놓입니다. 높이는 size.controlMd로 고정이고 알약 배경이 없습니다.',
+        },
+      ],
+    },
+  },
+
+  'conversation-list-item': {
+    compose: {
+      symbol: 'HConversationListItem',
+      module: 'chat',
+      preview: `Column {
+    HConversationListItem(
+        title = "Hana",
+        preview = "Deploy finished on main.",
+        time = lastMessageAt,
+        unread = 3,
+        onClick = { openRoom("hana") },
+    )
+    HConversationListItem(
+        title = "Dot",
+        time = lastMessageAt,
+        running = true,
+        onClick = { openRoom("dot") },
+    )
+}`,
+      usage: `import com.dokdo2013.hana.ui.chat.HConversationListItem
+
+LazyColumn {
+    items(rooms, key = { it.id }) { room ->
+        HConversationListItem(
+            title = room.name,
+            preview = room.lastMessage,
+            time = room.lastMessageAt,
+            unread = room.unreadCount,
+            running = room.isRunning,
+            active = room.id == selectedId,
+            onClick = { selectedId = room.id },
+            action = {
+                HIconButton(
+                    icon = HIconName.MoreHorizontal,
+                    contentDescription = "More",
+                    onClick = { openRoomMenu(room.id) },
+                    variant = HButtonVariant.Ghost,
+                    size = HanaControlSize.Sm,
+                )
+            },
+        )
+    }
+}`,
+      examples: {
+        '미리보기 없음': `HConversationListItem(
+    title = "New room",
+    onClick = { openRoom("new") },
+)`,
+      },
+      props: [
+        ['title', 'String', 'required', { en: 'Room or person name, one line with ellipsis.', ko: '방 또는 상대 이름. 한 줄, 넘치면 말줄임.' }],
+        ['modifier', 'Modifier', 'Modifier', { en: 'Modifier applied to the row.', ko: '행에 적용할 Modifier.' }],
+        ['preview', 'String?', 'null', { en: 'Last message, one line. Without it the same line shows emptyPreview in textTertiary, so the row height never changes.', ko: '마지막 메시지 한 줄. 없으면 같은 줄에 textTertiary로 emptyPreview를 보여 행 높이가 바뀌지 않습니다.' }],
+        ['time', 'Instant?', 'null', { en: 'Last activity time at the end of the title line: "오후 3:12" today, "12/15" this year, "2025. 11. 6." otherwise (English "3:12 PM", "Dec 15", "11/6/2025").', ko: '제목 줄 끝의 마지막 시각. 오늘 "오후 3:12", 올해 "12/15", 그 밖 "2025. 11. 6."(영어 "3:12 PM", "Dec 15", "11/6/2025").' }],
+        ['unread', 'Int', '0', { en: 'Unread count shown as an HBadge at the end of the preview line.', ko: '미리보기 줄 끝 HBadge로 보이는 안 읽은 수.' }],
+        ['running', 'Boolean', 'false', { en: 'Shows a pulsing HStatusDot(Running) when there is no unread badge.', ko: '안 읽음 배지가 없을 때 깜빡이는 HStatusDot(Running)을 보입니다.' }],
+        ['active', 'Boolean', 'false', { en: 'Selected row background (surfaceSecondary).', ko: '선택된 행 배경(surfaceSecondary).' }],
+        ['onClick', '(() -> Unit)?', 'null', { en: 'Row tap handler.', ko: '행을 누르면 부르는 콜백.' }],
+        ['emptyPreview', 'String?', 'null', { en: 'Muted word when preview is missing; defaults to LocalHanaStrings.noMessages ("대화 없음" / "No messages").', ko: '미리보기가 없을 때의 흐린 한 단어. 기본은 LocalHanaStrings.noMessages("대화 없음" / "No messages").' }],
+        ['now', 'Instant', 'Instant.now()', { en: 'Reference time for today / this year decisions (inject for tests and previews).', ko: '오늘·올해 판단 기준 시각(시험·미리보기에서 주입).' }],
+        ['locale', 'Locale', 'current configuration locale', { en: 'Locale used for the time column.', ko: '시각 칸에 쓰는 로캘.' }],
+        ['zone', 'ZoneId', 'ZoneId.systemDefault()', { en: 'Time zone for day boundaries.', ko: '날짜 경계를 가르는 시간대.' }],
+        ['leading', '(@Composable () -> Unit)?', 'null', { en: 'Leading slot; defaults to HAvatar(name = title) (40) with the initials tone.', ko: '앞쪽 슬롯. 기본은 이니셜 톤 HAvatar(name = title)(40).' }],
+        ['action', '(@Composable () -> Unit)?', 'null', { en: 'Trailing action slot such as a more button.', ko: '더보기 버튼 같은 끝쪽 동작 슬롯.' }],
+      ],
+      notes: [
+        {
+          en: 'Height is fixed at 64 (space.s12) and every row has the same slots, so a list never mixes row shapes. Fix missing data in the data, not by hiding slots.',
+          ko: '높이는 64(space.s12)로 고정이고 모든 행이 같은 슬롯을 가져 한 목록에서 행 모양이 섞이지 않습니다. 빠진 데이터는 슬롯을 숨기지 말고 데이터에서 고칩니다.',
+        },
+        {
+          en: 'Pure helper formatHanaConversationListTime(time, now, locale, zone) gives the same text outside the row.',
+          ko: '순수 함수 formatHanaConversationListTime(time, now, locale, zone)로 행 밖에서도 같은 글자를 얻습니다.',
+        },
+      ],
+    },
+    swiftui: {
+      symbol: 'HConversationListItem',
+      module: 'chat',
+      preview: `VStack(spacing: 0) {
+    HConversationListItem(
+        title: "Hana",
+        preview: "Deploy finished on main.",
+        time: lastMessageAt,
+        unread: 3,
+        onTap: { openRoom("hana") }
+    )
+    HConversationListItem(
+        title: "Dot",
+        time: lastMessageAt,
+        running: true,
+        onTap: { openRoom("dot") }
+    )
+}`,
+      usage: `import HanaUIChat
+
+ScrollView {
+    LazyVStack(spacing: 0) {
+        ForEach(rooms) { room in
+            HConversationListItem(
+                title: room.name,
+                preview: room.lastMessage,
+                time: room.lastMessageAt,
+                unread: room.unreadCount,
+                running: room.isRunning,
+                active: room.id == selectedId,
+                action: AnyView(
+                    HIconButton(icon: .moreHorizontal, label: "More", size: .sm) {
+                        openRoomMenu(room.id)
+                    }
+                ),
+                onTap: { selectedId = room.id }
+            )
+        }
+    }
+}`,
+      examples: {
+        '미리보기 없음': `HConversationListItem(title: "New room", onTap: { openRoom("new") })`,
+      },
+      props: [
+        ['title', 'String', 'required', { en: 'Room or person name, one line.', ko: '방 또는 상대 이름. 한 줄.' }],
+        ['preview', 'String?', 'nil', { en: 'Last message, one line. Without it the same line shows emptyPreview in textTertiary, so the row height never changes.', ko: '마지막 메시지 한 줄. 없으면 같은 줄에 textTertiary로 emptyPreview를 보여 행 높이가 바뀌지 않습니다.' }],
+        ['time', 'Date?', 'nil', { en: 'Last activity time: "오후 3:12" today, "12/15" this year, "2025. 11. 6." otherwise (English "3:12 PM", "Dec 15", "11/6/2025"). Uses the environment locale and timeZone.', ko: '마지막 시각. 오늘 "오후 3:12", 올해 "12/15", 그 밖 "2025. 11. 6."(영어 "3:12 PM", "Dec 15", "11/6/2025"). 환경 locale·timeZone을 따릅니다.' }],
+        ['unread', 'Int', '0', { en: 'Unread count shown as an HBadge at the end of the preview line.', ko: '미리보기 줄 끝 HBadge로 보이는 안 읽은 수.' }],
+        ['running', 'Bool', 'false', { en: 'Shows a pulsing info HStatusDot when there is no unread badge.', ko: '안 읽음 배지가 없을 때 깜빡이는 info HStatusDot을 보입니다.' }],
+        ['active', 'Bool', 'false', { en: 'Selected row background (surfaceSecondary).', ko: '선택된 행 배경(surfaceSecondary).' }],
+        ['emptyPreview', 'String?', 'nil', { en: 'Muted word when preview is missing; defaults to hanaStrings.noMessages.', ko: '미리보기가 없을 때의 흐린 한 단어. 기본은 hanaStrings.noMessages.' }],
+        ['now', 'Date?', 'nil', { en: 'Reference time for today / this year decisions; nil uses the current time.', ko: '오늘·올해 판단 기준 시각. nil이면 지금 시각.' }],
+        ['leading', 'AnyView?', 'nil', { en: 'Leading view; defaults to HAvatar(name: title, size: .md) (40pt) with the initials tone.', ko: '앞쪽 뷰. 기본은 이니셜 톤 HAvatar(name: title, size: .md)(40pt).' }],
+        ['action', 'AnyView?', 'nil', { en: 'Trailing action view such as a more button.', ko: '더보기 버튼 같은 끝쪽 동작 뷰.' }],
+        ['onTap', '(() -> Void)?', 'nil', { en: 'Row tap handler; wraps the row in a plain Button with hover highlight on macOS and iPad pointer.', ko: '행을 누르면 부르는 콜백. plain Button으로 감싸고 macOS·iPad 포인터에서 hover 강조를 줍니다.' }],
+      ],
+      notes: [
+        {
+          en: 'Height is fixed at 64pt (space.s12) and every row has the same slots. formatHanaConversationListTime(_:now:locale:timeZone:) gives the same time text outside the row.',
+          ko: '높이는 64pt(space.s12)로 고정이고 모든 행이 같은 슬롯을 가집니다. formatHanaConversationListTime(_:now:locale:timeZone:)로 행 밖에서도 같은 시각 글자를 얻습니다.',
         },
       ],
     },
@@ -1602,6 +1867,9 @@ HMessage(
         ['error', 'String?', 'null', { en: 'Error message rendered with a danger warning icon and red bubble border.', ko: '실패 시 빨간 테두리와 경고 아이콘 옆에 표시할 오류 문구.' }],
         ['highlighted', 'Boolean', 'false', { en: 'Highlights the message bubble with accentSubtle fill and accent border.', ko: 'accentSubtle 배경과 accent 테두리로 메시지를 강조 표시.' }],
         ['onLongPress', '(() -> Unit)?', 'null', { en: 'Long-press handler for opening a message action sheet or selection mode.', ko: '메시지 액션 시트나 선택 모드를 여는 길게 누르기 콜백.' }],
+        ['group', 'HMessageGroup', 'HMessageGroup.Single', { en: 'Position in a run of messages from the same sender: Single, First, Middle, Last. First/Middle tighten the gap below to space.s3 and the touching trailing corners of a user bubble to radius.xs.', ko: '같은 보낸이 연속 메시지에서의 위치: Single, First, Middle, Last. First·Middle은 아래 간격을 space.s3로 줄이고 user 말풍선의 맞닿는 끝쪽 모서리를 radius.xs로 줄입니다.' }],
+        ['time', 'Instant?', 'null', { en: 'Message time shown as a small caption under the bubble ("오후 3:12" / "3:12 PM").', ko: '말풍선 아래 작은 캡션으로 보이는 메시지 시각("오후 3:12" / "3:12 PM").' }],
+        ['timeDisplay', 'HMessageTimeDisplay', 'HMessageTimeDisplay.Last', { en: 'Last shows the time only on Single/Last, Always on every message, Hover hides it on touch screens.', ko: 'Last는 Single·Last에서만, Always는 모든 메시지에 시각을 보이고, Hover는 터치 화면에서 숨깁니다.' }],
         ['content', '@Composable ColumnScope.() -> Unit', 'required', { en: 'Message body content (HText, HMarkdown, HToolSteps, HReasoning, HConfirmation).', ko: '메시지 본문 슬롯(HText, HMarkdown, HToolSteps, HReasoning, HConfirmation 등).' }],
       ],
       notes: [
@@ -1719,6 +1987,9 @@ HMessage(
         ['footer', 'AnyView?', 'nil', { en: 'Optional footer view below the message, such as HMessageActions.', ko: '메시지 하단 슬롯(예: HMessageActions).' }],
         ['onRetry', '(() -> Void)?', 'nil', { en: 'Adds a ghost danger "Retry" button inside the error row when status == .failed.', ko: 'status == .failed일 때 오류 행에 "Retry" 버튼을 표시하는 콜백.' }],
         ['onLongPress', '(() -> Void)?', 'nil', { en: 'Long-press gesture callback attached via .hanaLongPress.', ko: '.hanaLongPress로 연결되는 길게 누르기 콜백.' }],
+        ['group', 'HMessageGroup', '.single', { en: 'Position in a run of messages from the same sender: .single, .first, .middle, .last. .first/.middle tighten the gap below to space.s3 and the touching trailing corners of a user bubble to radius.xs.', ko: '같은 보낸이 연속 메시지에서의 위치: .single, .first, .middle, .last. .first·.middle은 아래 간격을 space.s3로 줄이고 user 말풍선의 맞닿는 끝쪽 모서리를 radius.xs로 줄입니다.' }],
+        ['time', 'Date?', 'nil', { en: 'Message time shown as a small caption under the message ("오후 3:12" / "3:12 PM"), following the environment locale and timeZone.', ko: '메시지 아래 작은 캡션으로 보이는 시각("오후 3:12" / "3:12 PM"). 환경 locale·timeZone을 따릅니다.' }],
+        ['timeDisplay', 'HMessageTimeDisplay', '.last', { en: '.last shows the time only on .single/.last, .always on every message, .hover hides it on touch screens.', ko: '.last는 .single·.last에서만, .always는 모든 메시지에 시각을 보이고, .hover는 터치 화면에서 숨깁니다.' }],
         ['content', '@ViewBuilder () -> Content', 'required', { en: 'Primary message body view.', ko: '메시지 본문 뷰 빌더.' }],
       ],
       notes: [

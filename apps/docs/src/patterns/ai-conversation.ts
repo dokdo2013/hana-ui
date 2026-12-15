@@ -147,12 +147,16 @@ const doc: PatternDoc = {
   ],
   specs: [
     [{ en: 'Column', ko: '열' }, { en: 'Messages and PromptInput share one centered column, `--container-narrow` (720px) at most, `--space-6` (16px) side padding.', ko: '메시지와 PromptInput은 가운데 열 하나를 함께 씁니다. 최대 `--container-narrow`(720px), 양옆 `--space-6`(16px).' }],
-    [{ en: 'Message spacing', ko: '메시지 간격' }, { en: '`--space-9` (32px) between messages (Conversation.Content). Inside an assistant message the parts stack with the component spacing; add no margins.', ko: '메시지 사이 `--space-9`(32px, Conversation.Content). assistant 메시지 안의 요소는 컴포넌트 간격으로 쌓입니다. 여백을 더하지 않습니다.' }],
+    [{ en: 'Message spacing', ko: '메시지 간격' }, { en: '`--space-9` (32px) between turns, `--space-3` (6px) between messages of one group (Message.Root group). `--space-6` above the first message. Inside an assistant message the parts stack with the component spacing; add no margins.', ko: '차례 사이 `--space-9`(32px), 한 묶음 안 `--space-3`(6px, Message.Root group). 첫 메시지 위 `--space-6`. assistant 메시지 안의 요소는 컴포넌트 간격으로 쌓입니다. 여백을 더하지 않습니다.' }],
+    [{ en: 'Text', ko: '글' }, { en: 'Body 15px / line height 1.65, user bubble 1.55. Inline code on a faint tint, regular weight.', ko: '본문 15px / 줄높이 1.65, user 말풍선 1.55. 인라인 코드는 옅은 바탕, 보통 굵기.' }],
+    [{ en: 'Bar', ko: 'Bar' }, { en: 'AppShell.Bar variant="overlay", 52px (`--shell-bar-height`), main surface, no border. A `--space-6` fade below once the conversation scrolls.', ko: 'AppShell.Bar variant="overlay", 52px(`--shell-bar-height`), 본문 표면, 경계선 없음. 대화가 스크롤되면 아래 `--space-6` 페이드.' }],
+    [{ en: 'Earlier answers', ko: '이전 답' }, { en: 'Message.Footer of an answer with later answers below shows on hover or focus with a mouse, always on touch.', ko: '뒤에 답이 더 있는 답의 Message.Footer는 마우스면 hover·포커스 때만, 터치면 늘 보입니다.' }],
     [{ en: 'Prompt', ko: '프롬프트' }, { en: 'Pinned to the bottom with `--space-6` below. Enter sends, Shift+Enter breaks the line. status="streaming" turns Submit into Stop.', ko: '아래에 고정, 아래 여백 `--space-6`. Enter는 전송, Shift+Enter는 줄바꿈. status="streaming"이면 전송 버튼이 Stop 버튼으로 바뀝니다.' }],
     [{ en: 'Scrolling', ko: '스크롤' }, { en: 'Follow new text only while within 80px of the bottom. After sending, scroll to the bottom (useConversation().scrollToBottom()).', ko: '맨 아래에서 80px 안에 있을 때만 새 텍스트를 따라갑니다. 보낸 직후에는 맨 아래로 스크롤합니다(useConversation().scrollToBottom()).' }],
     [{ en: 'Folding', ko: '접기' }, { en: 'Reasoning and ToolSteps start folded and stay folded after the answer. People open them; the app never opens them for an answer.', ko: 'Reasoning과 ToolSteps는 접힌 채 시작하고 답이 와도 접혀 있습니다. 사람이 엽니다. 앱이 답 때문에 열지 않습니다.' }],
     [{ en: 'Failure', ko: '실패' }, { en: 'Message status="failed" with Message.Error and Retry in that message. No Toast.', ko: 'Message status="failed"와 그 메시지 안 Message.Error, 다시 시도. Toast는 쓰지 않습니다.' }],
     [{ en: 'Actions', ko: '동작' }, { en: 'Only on finished answers. Copy first, at most 4 actions.', ko: '끝난 답에만. 복사가 먼저, 최대 4개.' }],
+    [{ en: 'Versus Messenger', ko: 'Messenger와의 차이' }, { en: 'AI Conversation is a thread per task: no dates, no times, a new thread for new work. Messenger is a room that lasts: list with previews and times, date dividers, grouped messages and times. Pick Messenger when the same room keeps going for days.', ko: 'AI 대화는 작업마다 스레드: 날짜·시각 없음, 새 일은 새 스레드. Messenger는 오래 이어지는 방: 미리보기와 시각이 있는 목록, 날짜 구분, 묶음과 시각. 같은 방이 며칠씩 이어지면 Messenger를 고릅니다.' }],
   ],
   guidelines: [
     { kind: 'do', text: { en: 'Show the answer as it streams (Markdown streaming) and keep the previous messages readable.', ko: '답은 오는 대로 보이고(Markdown streaming), 앞 메시지는 그대로 읽히게 둡니다.' } },
@@ -160,7 +164,7 @@ const doc: PatternDoc = {
     { kind: 'dont', text: { en: 'Put the assistant answer in a bubble or a Card. Only the user message is a bubble.', ko: 'assistant 답을 말풍선이나 Card에 넣지 않습니다. 말풍선은 user 메시지뿐입니다.' } },
     { kind: 'dont', text: { en: 'Scroll people down while they are reading earlier messages.', ko: '앞 메시지를 읽는 중인 사람을 아래로 끌어내리지 않습니다.' } },
   ],
-  components: ['conversation', 'message', 'reasoning', 'tool-steps', 'markdown', 'message-actions', 'prompt-input', 'suggestions'],
+  components: ['conversation', 'message', 'reasoning', 'tool-steps', 'markdown', 'message-actions', 'prompt-input', 'suggestions', 'app-shell'],
 };
 
 export default doc;

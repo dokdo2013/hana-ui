@@ -23,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -36,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
@@ -51,6 +53,7 @@ import com.dokdo2013.hana.ui.core.HText
 import com.dokdo2013.hana.ui.core.HTextTone
 import com.dokdo2013.hana.ui.core.HTextVariant
 import com.dokdo2013.hana.ui.core.HTone
+import com.dokdo2013.hana.ui.core.currentHanaLocale
 import com.dokdo2013.hana.ui.core.hanaClickable
 import com.dokdo2013.hana.ui.icons.HIcon
 import com.dokdo2013.hana.ui.icons.HIconName
@@ -58,6 +61,8 @@ import com.dokdo2013.hana.ui.tokens.HanaControlSize
 import com.dokdo2013.hana.ui.tokens.HanaTheme
 import com.dokdo2013.hana.ui.tokens.hanaShadow
 import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.ZoneId
 
 @Composable
 fun HConversation(
@@ -98,13 +103,15 @@ fun HConversation(
                 }
             }
         } else {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = contentPadding ?: PaddingValues(space.s6),
-                verticalArrangement = Arrangement.spacedBy(space.s5),
-                content = content,
-            )
+            CompositionLocalProvider(LocalHConversationItemSpacing provides space.s5) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = contentPadding ?: PaddingValues(space.s6),
+                    verticalArrangement = Arrangement.spacedBy(space.s5),
+                    content = content,
+                )
+            }
             if (!isAtBottom) {
                 Box(
                     modifier = Modifier
@@ -149,6 +156,9 @@ fun HMessage(
     error: String? = null,
     highlighted: Boolean = false,
     onLongPress: (() -> Unit)? = null,
+    group: HMessageGroup = HMessageGroup.Single,
+    time: Instant? = null,
+    timeDisplay: HMessageTimeDisplay = HMessageTimeDisplay.Last,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = HanaTheme.color
@@ -156,7 +166,33 @@ fun HMessage(
     val radius = HanaTheme.radius
     val border = HanaTheme.border
     val isUser = role == HMessageRole.User
-    val bubbleShape = RoundedCornerShape(radius.lg)
+    val locale = currentHanaLocale()
+    val (tightTop, tightBottom) = hanaMessageTightCorners(group)
+    val bubbleShape = if (isUser) {
+        RoundedCornerShape(
+            topStart = radius.lg,
+            topEnd = if (tightTop) radius.xs else radius.lg,
+            bottomEnd = if (tightBottom) radius.xs else radius.lg,
+            bottomStart = radius.lg,
+        )
+    } else {
+        RoundedCornerShape(radius.lg)
+    }
+    // Inside a group (First/Middle) the gap to the next message shrinks from the conversation
+    // item spacing to space.s3 by reporting a shorter height to the enclosing list.
+    val itemSpacing = LocalHConversationItemSpacing.current
+    val inGroup = group == HMessageGroup.First || group == HMessageGroup.Middle
+    val groupPull = if (inGroup && itemSpacing != null && itemSpacing > space.s3) itemSpacing - space.s3 else space.s0
+    val groupModifier = if (groupPull > space.s0) {
+        Modifier.layout { measurable, constraints ->
+            val placeable = measurable.measure(constraints)
+            val height = (placeable.height - groupPull.roundToPx())
+                .coerceIn(constraints.minHeight, constraints.maxHeight)
+            layout(placeable.width, height) { placeable.place(0, 0) }
+        }
+    } else {
+        Modifier
+    }
     val bubbleBg = when {
         highlighted -> colors.accentSubtle
         isUser -> colors.surfaceSecondary
@@ -171,6 +207,7 @@ fun HMessage(
 
     Row(
         modifier = modifier
+            .then(groupModifier)
             .fillMaxWidth()
             .then(
                 if (onLongPress != null) {
@@ -219,6 +256,15 @@ fun HMessage(
                     HIcon(name = HIconName.WarningCircle, size = HanaTheme.size.iconSm, tint = colors.dangerText)
                     HText(text = error, variant = HTextVariant.Caption, tone = HTextTone.Danger)
                 }
+            }
+            if (time != null && hanaMessageShowsTime(group, timeDisplay)) {
+                HText(
+                    text = formatHanaMessageTime(time, locale, ZoneId.systemDefault()),
+                    variant = HTextVariant.Caption,
+                    tone = HTextTone.Tertiary,
+                    tabularNums = true,
+                    maxLines = 1,
+                )
             }
             footer?.invoke()
         }

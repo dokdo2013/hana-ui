@@ -18,6 +18,9 @@ public enum HMessageStatus: String, CaseIterable, Sendable, Hashable {
 /// Chat message view supporting user bubble, assistant full-width layout, system notice, avatar, attachments, footer, error, and long-press.
 public struct HMessage<Content: View>: View {
     @Environment(\.hanaTheme) private var theme
+    @Environment(\.locale) private var locale
+    @Environment(\.timeZone) private var timeZone
+    @Environment(\.hanaConversationItemSpacing) private var conversationItemSpacing
 
     private let role: HMessageRole
     private let status: HMessageStatus
@@ -30,6 +33,9 @@ public struct HMessage<Content: View>: View {
     private let footer: AnyView?
     private let onRetry: (() -> Void)?
     private let onLongPress: (() -> Void)?
+    private let group: HMessageGroup
+    private let time: Date?
+    private let timeDisplay: HMessageTimeDisplay
     private let content: () -> Content
 
     public init(
@@ -44,8 +50,14 @@ public struct HMessage<Content: View>: View {
         footer: AnyView? = nil,
         onRetry: (() -> Void)? = nil,
         onLongPress: (() -> Void)? = nil,
+        group: HMessageGroup = .single,
+        time: Date? = nil,
+        timeDisplay: HMessageTimeDisplay = .last,
         @ViewBuilder content: @escaping () -> Content
     ) {
+        self.group = group
+        self.time = time
+        self.timeDisplay = timeDisplay
         self.role = role
         self.status = status
         self.senderName = senderName
@@ -90,18 +102,17 @@ public struct HMessage<Content: View>: View {
                         content()
                             .padding(.horizontal, theme.space.s5)
                             .padding(.vertical, theme.space.s4)
-                            .background(
-                                theme.color.surfaceSecondary,
-                                in: RoundedRectangle(cornerRadius: theme.radius.lg, style: .continuous)
-                            )
+                            .background(theme.color.surfaceSecondary, in: userBubbleShape)
                             .overlay(
-                                RoundedRectangle(cornerRadius: theme.radius.lg, style: .continuous)
+                                userBubbleShape
                                     .stroke(highlighted ? theme.color.accent : .clear, lineWidth: highlighted ? 2 : 0)
                             )
 
                         if let errorMessage, status == .failed {
                             errorRow(errorMessage)
                         }
+
+                        timeCaption
 
                         if let footer {
                             footer
@@ -145,6 +156,8 @@ public struct HMessage<Content: View>: View {
                             errorRow(errorMessage)
                         }
 
+                        timeCaption
+
                         if let footer {
                             footer
                         }
@@ -159,6 +172,36 @@ public struct HMessage<Content: View>: View {
         }
         .opacity(status == .pending ? 0.65 : 1)
         .hanaLongPress(onLongPress)
+        .padding(.bottom, -groupPull)
+    }
+
+    /// Inside a group (first/middle) the gap to the next message shrinks from the conversation
+    /// item spacing to `space.s3`.
+    private var groupPull: CGFloat {
+        guard group == .first || group == .middle, let spacing = conversationItemSpacing else { return 0 }
+        return max(0, spacing - theme.space.s3)
+    }
+
+    /// User bubble with the grouped trailing corners tightened to `radius.xs`.
+    private var userBubbleShape: UnevenRoundedRectangle {
+        let tight = hanaMessageTightCorners(group)
+        return UnevenRoundedRectangle(
+            topLeadingRadius: theme.radius.lg,
+            bottomLeadingRadius: theme.radius.lg,
+            bottomTrailingRadius: tight.bottom ? theme.radius.xs : theme.radius.lg,
+            topTrailingRadius: tight.top ? theme.radius.xs : theme.radius.lg,
+            style: .continuous
+        )
+    }
+
+    @ViewBuilder
+    private var timeCaption: some View {
+        if let time, hanaMessageShowsTime(group, timeDisplay) {
+            Text(formatHanaMessageTime(time, locale: locale, timeZone: timeZone))
+                .hanaText(theme.typography.caption, tabular: true)
+                .foregroundStyle(theme.color.textTertiary)
+                .lineLimit(1)
+        }
     }
 
     private func errorRow(_ text: String) -> some View {

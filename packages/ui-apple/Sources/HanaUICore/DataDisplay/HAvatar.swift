@@ -46,7 +46,50 @@ public enum HAvatarStatus: String, CaseIterable, Sendable, Hashable {
     }
 }
 
+/// Picks one of the 8 avatar tones (1...8) for an initials avatar.
+/// Same hash as the web Avatar: for each UTF-16 code unit of the trimmed name,
+/// h = (h * 31 + c) mod 2^32 starting at 0, then tone = h % 8 + 1.
+public func hanaAvatarTone(_ name: String) -> Int {
+    var h: UInt32 = 0
+    for unit in name.trimmingCharacters(in: .whitespacesAndNewlines).utf16 {
+        h = h &* 31 &+ UInt32(unit)
+    }
+    return Int(h % 8) + 1
+}
+
+public extension HanaColorScheme {
+    /// Background color of avatar tone `tone` (1...8, wraps around).
+    func avatarToneBackground(_ tone: Int) -> Color {
+        switch ((tone - 1) % 8 + 8) % 8 + 1 {
+        case 1: avatar1Bg
+        case 2: avatar2Bg
+        case 3: avatar3Bg
+        case 4: avatar4Bg
+        case 5: avatar5Bg
+        case 6: avatar6Bg
+        case 7: avatar7Bg
+        default: avatar8Bg
+        }
+    }
+
+    /// Initials (foreground) color of avatar tone `tone` (1...8, wraps around).
+    func avatarToneForeground(_ tone: Int) -> Color {
+        switch ((tone - 1) % 8 + 8) % 8 + 1 {
+        case 1: avatar1Fg
+        case 2: avatar2Fg
+        case 3: avatar3Fg
+        case 4: avatar4Fg
+        case 5: avatar5Fg
+        case 6: avatar6Fg
+        case 7: avatar7Fg
+        default: avatar8Fg
+        }
+    }
+}
+
 /// User or entity avatar with remote image, initials fallback, and optional status indicator.
+/// Without an image, initials are painted with a name-hashed avatar tone unless `tone` is set
+/// to a non-neutral value or `colorful` is false.
 public struct HAvatar: View {
     @Environment(\.hanaTheme) private var theme
 
@@ -56,6 +99,7 @@ public struct HAvatar: View {
     private let size: HAvatarSize
     private let status: HAvatarStatus?
     private let tone: HTone
+    private let colorful: Bool
 
     public init(
         url: URL? = nil,
@@ -63,7 +107,8 @@ public struct HAvatar: View {
         fallbackIcon: HIconName = .user,
         size: HAvatarSize = .md,
         status: HAvatarStatus? = nil,
-        tone: HTone = .neutral
+        tone: HTone = .neutral,
+        colorful: Bool = true
     ) {
         self.url = url
         self.name = name
@@ -71,6 +116,13 @@ public struct HAvatar: View {
         self.size = size
         self.status = status
         self.tone = tone
+        self.colorful = colorful
+    }
+
+    /// Name-hashed tone for the initials fallback, or nil when the semantic tone applies.
+    private var initialsTone: Int? {
+        guard colorful, tone == .neutral, initials != nil, let name else { return nil }
+        return hanaAvatarTone(name)
     }
 
     private var initials: String? {
@@ -131,12 +183,12 @@ public struct HAvatar: View {
     @ViewBuilder
     private var fallbackView: some View {
         ZStack {
-            Circle().fill(theme.color.toneSubtleBackground(tone))
+            Circle().fill(initialsTone.map { theme.color.avatarToneBackground($0) } ?? theme.color.toneSubtleBackground(tone))
             if let initials {
                 Text(initials)
                     .hanaText(textStyle)
                     .fontWeight(.semibold)
-                    .foregroundStyle(theme.color.toneForeground(tone))
+                    .foregroundStyle(initialsTone.map { theme.color.avatarToneForeground($0) } ?? theme.color.toneForeground(tone))
             } else {
                 HIcon(
                     fallbackIcon,

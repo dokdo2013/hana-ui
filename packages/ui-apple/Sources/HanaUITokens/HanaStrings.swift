@@ -25,6 +25,10 @@ public struct HanaStrings: Sendable, Equatable {
     public var selectRow: String
     public var expand: String
     public var collapse: String
+    public var today: String
+    public var yesterday: String
+    public var newMessages: String
+    public var noMessages: String
 
     public init(
         back: String = "Back",
@@ -48,7 +52,11 @@ public struct HanaStrings: Sendable, Equatable {
         selectAll: String = "Select all",
         selectRow: String = "Select row",
         expand: String = "Expand",
-        collapse: String = "Collapse"
+        collapse: String = "Collapse",
+        today: String = "Today",
+        yesterday: String = "Yesterday",
+        newMessages: String = "New messages",
+        noMessages: String = "No messages"
     ) {
         self.back = back
         self.close = close
@@ -72,6 +80,10 @@ public struct HanaStrings: Sendable, Equatable {
         self.selectRow = selectRow
         self.expand = expand
         self.collapse = collapse
+        self.today = today
+        self.yesterday = yesterday
+        self.newMessages = newMessages
+        self.noMessages = noMessages
     }
 
     public static let english = HanaStrings()
@@ -98,7 +110,11 @@ public struct HanaStrings: Sendable, Equatable {
         selectAll: "전체 선택",
         selectRow: "행 선택",
         expand: "펼치기",
-        collapse: "접기"
+        collapse: "접기",
+        today: "오늘",
+        yesterday: "어제",
+        newMessages: "새 메시지",
+        noMessages: "대화 없음"
     )
 
     public static func forLocale(_ locale: Locale = .current) -> HanaStrings {

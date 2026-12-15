@@ -1,6 +1,6 @@
 /* 화면 틀 */
 .h-shell {
-  --shell-bar-height: 56px; --shell-sidebar-width: 240px;
+  --shell-sidebar-width: 240px;
   --shell-chrome-bg: var(--color-background);
   --shell-main-bg: var(--color-background);
   position: relative; display: flex; flex-direction: column; min-height: 100svh; background: var(--shell-main-bg); color: var(--color-text-primary);
@@ -35,8 +35,12 @@
   border-bottom-color: var(--color-border); box-shadow: var(--shadow-sm);
 }
 .h-shell-bar-start { flex: none; display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+/* center가 있으면 양옆 칸을 같은 폭(1fr)으로 두어 가운데 칸이 화면 가운데에 온다 */
+.h-shell-bar[data-layout='center'] { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, 560px) minmax(max-content, 1fr); }
+.h-shell-bar[data-layout='center'] > .h-shell-bar-end { margin-left: 0; justify-content: flex-end; }
+.h-shell-bar[data-layout='center'] > .h-shell-bar-center > .h-convo-header { width: auto; max-width: 100%; }
 .h-shell-bar-center { flex: 1; min-width: 0; display: flex; justify-content: center; }
-.h-shell-bar-center > * { width: 100%; max-width: 560px; }
+.h-shell-bar-center > :where(*) { width: 100%; max-width: 560px; }
 .h-shell-bar-end { flex: none; margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
 
 .h-shell-body { flex: 1; display: flex; min-height: 0; }
@@ -68,4 +72,30 @@
 .h-shell:not(:has(.h-shell-bottom)) .h-shell-content { padding-bottom: calc(var(--space-9) + env(safe-area-inset-bottom, 0px)); }
 .h-shell[data-flush]:not(:has(.h-shell-bottom)) .h-shell-content { padding-bottom: 0; }
 
-@media (prefers-reduced-motion: reduce) { .h-shell-bar { transition: none; } }
+/* overlay(대화 화면): 본문 표면 그대로, 경계선·그림자 없음. 위로 밀리면 아래로 --space-6 페이드가 생기고 본문이 그 밑으로 지나간다 */
+.h-shell .h-shell-bar[data-variant='overlay'],
+.h-shell-bar[data-variant='overlay'],
+.h-shell-bar[data-variant='overlay'][data-scrolled] {
+  background: var(--shell-main-bg, var(--color-surface)); border-bottom-color: transparent; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.h-shell-bar[data-variant='overlay']::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 100%; height: var(--space-6); pointer-events: none;
+  background: linear-gradient(to bottom, var(--shell-main-bg, var(--color-surface)), transparent);
+  opacity: 0; transition: opacity var(--duration-fast) var(--easing-standard);
+}
+.h-shell-bar[data-variant='overlay'][data-scrolled]::after { opacity: 1; }
+
+/* barPlacement="main": 사이드바가 위에서 아래까지, 바는 본문 열 위. 사이드바 머리와 바가 같은 52px 줄 */
+.h-shell-column { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.h-shell[data-contained] .h-shell-column { min-height: 0; overflow: hidden; }
+.h-shell[data-bar-placement='main'] .h-shell-sidebar { top: 0; height: 100svh; }
+.h-shell[data-bar-placement='main'][data-contained] .h-shell-sidebar { height: auto; }
+.h-shell[data-bar-placement='main'][data-contained] .h-shell-main { min-height: 0; }
+
+/* SidebarToggle placement="bar": 넓은 화면에서 사이드바가 열려 있으면 숨는다(버튼은 한 곳에만) */
+@media (min-width: 600px) { .h-shell[data-breakpoint='compact'][data-sidebar-open] .h-shell-toggle[data-placement='bar'] { display: none; } }
+@media (min-width: 840px) { .h-shell[data-breakpoint='medium'][data-sidebar-open] .h-shell-toggle[data-placement='bar'] { display: none; } }
+@media (min-width: 1200px) { .h-shell[data-breakpoint='expanded'][data-sidebar-open] .h-shell-toggle[data-placement='bar'] { display: none; } }
+
+@media (prefers-reduced-motion: reduce) { .h-shell-bar, .h-shell-bar::after { transition: none; } }

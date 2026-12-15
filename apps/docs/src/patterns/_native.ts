@@ -557,6 +557,201 @@ struct AIConversationScreen: View {
 }`,
   },
 
+  messenger: {
+    compose: `import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import com.dokdo2013.hana.ui.chat.*
+import com.dokdo2013.hana.ui.core.*
+import com.dokdo2013.hana.ui.icons.HIconName
+import com.dokdo2013.hana.ui.tokens.HanaTheme
+
+data class MessengerRoom(
+    val id: String,
+    val name: String,
+    val preview: String?,
+    val lastAt: java.time.Instant?,
+    val unread: Int = 0,
+    val running: Boolean = false,
+)
+
+data class MessengerLine(
+    val id: String,
+    val role: HMessageRole,
+    val body: String,
+    val sentAt: java.time.Instant,
+    val group: HMessageGroup = HMessageGroup.Single,
+    val startsDay: Boolean = false,
+)
+
+@Composable
+fun MessengerScreen(
+    rooms: List<MessengerRoom>,
+    lines: List<MessengerLine>,
+    onSend: (String) -> Unit,
+    onOpenSettings: () -> Unit = {},
+) {
+    var selectedId by remember { mutableStateOf<String?>(null) }
+    var draft by remember { mutableStateOf("") }
+    val room = rooms.firstOrNull { it.id == selectedId }
+
+    if (room == null) {
+        // Room list: every row has the same anatomy (avatar, title, time, preview, badge or dot).
+        Column(modifier = Modifier.fillMaxSize().padding(HanaTheme.space.s4)) {
+            rooms.forEach { r ->
+                HConversationListItem(
+                    title = r.name,
+                    preview = r.preview,
+                    time = r.lastAt,
+                    unread = r.unread,
+                    running = r.running,
+                    onClick = { selectedId = r.id },
+                )
+            }
+        }
+    } else {
+        Column(modifier = Modifier.fillMaxSize()) {
+            // 52 bar: back on the start side, conversation header in the real center.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(HanaTheme.layout.shellBarHeight)
+                    .padding(horizontal = HanaTheme.space.s4),
+            ) {
+                HIconButton(
+                    icon = HIconName.ArrowLeft,
+                    contentDescription = "Back",
+                    onClick = { selectedId = null },
+                    modifier = Modifier.align(Alignment.CenterStart),
+                )
+                HConversationHeader(
+                    title = room.name,
+                    status = if (room.running) "Working" else null,
+                    onClick = onOpenSettings,
+                    modifier = Modifier.align(Alignment.Center),
+                )
+            }
+            HConversation(
+                itemCount = lines.size + lines.count { it.startsDay },
+                modifier = Modifier.weight(1f),
+            ) {
+                lines.forEach { line ->
+                    if (line.startsDay) {
+                        item(key = "day-" + line.id) { HConversationDateDivider(date = line.sentAt) }
+                    }
+                    item(key = line.id) {
+                        HMessage(role = line.role, group = line.group, time = line.sentAt) {
+                            HText(text = line.body)
+                        }
+                    }
+                }
+            }
+            HPromptInput(
+                value = draft,
+                onValueChange = { draft = it },
+                placeholder = "Message",
+                onSubmit = {
+                    onSend(draft)
+                    draft = ""
+                },
+                modifier = Modifier.padding(HanaTheme.space.s4),
+            )
+        }
+    }
+}`,
+    swiftui: `import SwiftUI
+import HanaUI
+
+struct MessengerRoom: Identifiable {
+    let id: String
+    let name: String
+    let preview: String?
+    let lastAt: Date?
+    var unread: Int = 0
+    var running: Bool = false
+}
+
+struct MessengerLine: Identifiable {
+    let id: String
+    let role: HMessageRole
+    let body: String
+    let sentAt: Date
+    var group: HMessageGroup = .single
+    var startsDay: Bool = false
+}
+
+struct MessengerScreen: View {
+    @Environment(\\.hanaTheme) private var theme
+    let rooms: [MessengerRoom]
+    let lines: [MessengerLine]
+    let onSend: (String) -> Void
+    var onOpenSettings: () -> Void = {}
+    @State private var selectedId: String?
+    @State private var draft = ""
+
+    var body: some View {
+        if let room = rooms.first(where: { $0.id == selectedId }) {
+            VStack(spacing: 0) {
+                // 52 bar: back on the leading side, conversation header in the real center.
+                ZStack {
+                    HStack {
+                        HIconButton(icon: .arrowLeft, label: "Back") { selectedId = nil }
+                        Spacer()
+                    }
+                    HConversationHeader(
+                        title: room.name,
+                        status: room.running ? "Working" : nil,
+                        onTap: onOpenSettings
+                    )
+                }
+                .padding(.horizontal, theme.space.s4)
+                .frame(height: theme.layout.shellBarHeight)
+
+                HConversation(scrollTrigger: lines.count) {
+                    ForEach(lines) { line in
+                        if line.startsDay {
+                            HConversationDateDivider(date: line.sentAt)
+                        }
+                        HMessage(role: line.role, group: line.group, time: line.sentAt) {
+                            HText(line.body)
+                        }
+                    }
+                }
+
+                HPromptInput(
+                    text: $draft,
+                    placeholder: "Message",
+                    onSubmit: {
+                        onSend(draft)
+                        draft = ""
+                    }
+                )
+                .padding(theme.space.s4)
+            }
+        } else {
+            // Room list: every row has the same anatomy (avatar, title, time, preview, badge or dot).
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(rooms) { room in
+                        HConversationListItem(
+                            title: room.name,
+                            preview: room.preview,
+                            time: room.lastAt,
+                            unread: room.unread,
+                            running: room.running,
+                            onTap: { selectedId = room.id }
+                        )
+                    }
+                }
+                .padding(theme.space.s4)
+            }
+        }
+    }
+}`,
+  },
+
   'responsive-navigation': {
     compose: `import androidx.compose.runtime.*
 import com.dokdo2013.hana.ui.core.*

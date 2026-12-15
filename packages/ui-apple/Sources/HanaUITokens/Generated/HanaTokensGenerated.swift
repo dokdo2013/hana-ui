@@ -213,6 +213,22 @@ public struct HanaColorScheme: Sendable, Equatable {
     public var data7: Color
     public var data8: Color
     public var dataMuted: Color
+    public var avatar1Bg: Color
+    public var avatar1Fg: Color
+    public var avatar2Bg: Color
+    public var avatar2Fg: Color
+    public var avatar3Bg: Color
+    public var avatar3Fg: Color
+    public var avatar4Bg: Color
+    public var avatar4Fg: Color
+    public var avatar5Bg: Color
+    public var avatar5Fg: Color
+    public var avatar6Bg: Color
+    public var avatar6Fg: Color
+    public var avatar7Bg: Color
+    public var avatar7Fg: Color
+    public var avatar8Bg: Color
+    public var avatar8Fg: Color
     public var isDark: Bool
 
     public init(
@@ -280,6 +296,22 @@ public struct HanaColorScheme: Sendable, Equatable {
         data7: Color,
         data8: Color,
         dataMuted: Color,
+        avatar1Bg: Color,
+        avatar1Fg: Color,
+        avatar2Bg: Color,
+        avatar2Fg: Color,
+        avatar3Bg: Color,
+        avatar3Fg: Color,
+        avatar4Bg: Color,
+        avatar4Fg: Color,
+        avatar5Bg: Color,
+        avatar5Fg: Color,
+        avatar6Bg: Color,
+        avatar6Fg: Color,
+        avatar7Bg: Color,
+        avatar7Fg: Color,
+        avatar8Bg: Color,
+        avatar8Fg: Color,
         isDark: Bool
     ) {
         self.background = background
@@ -346,6 +378,22 @@ public struct HanaColorScheme: Sendable, Equatable {
         self.data7 = data7
         self.data8 = data8
         self.dataMuted = dataMuted
+        self.avatar1Bg = avatar1Bg
+        self.avatar1Fg = avatar1Fg
+        self.avatar2Bg = avatar2Bg
+        self.avatar2Fg = avatar2Fg
+        self.avatar3Bg = avatar3Bg
+        self.avatar3Fg = avatar3Fg
+        self.avatar4Bg = avatar4Bg
+        self.avatar4Fg = avatar4Fg
+        self.avatar5Bg = avatar5Bg
+        self.avatar5Fg = avatar5Fg
+        self.avatar6Bg = avatar6Bg
+        self.avatar6Fg = avatar6Fg
+        self.avatar7Bg = avatar7Bg
+        self.avatar7Fg = avatar7Fg
+        self.avatar8Bg = avatar8Bg
+        self.avatar8Fg = avatar8Fg
         self.isDark = isDark
     }
 
@@ -414,6 +462,22 @@ public struct HanaColorScheme: Sendable, Equatable {
         data7: Color(hanaRGB: 0xD9628F, alpha: 1),
         data8: Color(hanaRGB: 0x9A948E, alpha: 1),
         dataMuted: Color(hanaRGB: 0xDEDBD8, alpha: 1),
+        avatar1Bg: Color(hanaRGB: 0xFCEFB5, alpha: 1),
+        avatar1Fg: Color(hanaRGB: 0x6B520E, alpha: 1),
+        avatar2Bg: Color(hanaRGB: 0xFFEDD5, alpha: 1),
+        avatar2Fg: Color(hanaRGB: 0x9A3412, alpha: 1),
+        avatar3Bg: Color(hanaRGB: 0xFEE2E2, alpha: 1),
+        avatar3Fg: Color(hanaRGB: 0x991B1B, alpha: 1),
+        avatar4Bg: Color(hanaRGB: 0xFCE7F3, alpha: 1),
+        avatar4Fg: Color(hanaRGB: 0x9D174D, alpha: 1),
+        avatar5Bg: Color(hanaRGB: 0xEDE9FE, alpha: 1),
+        avatar5Fg: Color(hanaRGB: 0x5B21B6, alpha: 1),
+        avatar6Bg: Color(hanaRGB: 0xDBEAFE, alpha: 1),
+        avatar6Fg: Color(hanaRGB: 0x1E40AF, alpha: 1),
+        avatar7Bg: Color(hanaRGB: 0xCCFBF1, alpha: 1),
+        avatar7Fg: Color(hanaRGB: 0x115E59, alpha: 1),
+        avatar8Bg: Color(hanaRGB: 0xDCFCE7, alpha: 1),
+        avatar8Fg: Color(hanaRGB: 0x166534, alpha: 1),
         isDark: false
     )
 
@@ -482,6 +546,22 @@ public struct HanaColorScheme: Sendable, Equatable {
         data7: Color(hanaRGB: 0xCC7598, alpha: 1),
         data8: Color(hanaRGB: 0x8F8A85, alpha: 1),
         dataMuted: Color(hanaRGB: 0x5C5853, alpha: 1),
+        avatar1Bg: Color(hanaRGB: 0x4A3D12, alpha: 1),
+        avatar1Fg: Color(hanaRGB: 0xF9E491, alpha: 1),
+        avatar2Bg: Color(hanaRGB: 0x4D2A14, alpha: 1),
+        avatar2Fg: Color(hanaRGB: 0xFDBA74, alpha: 1),
+        avatar3Bg: Color(hanaRGB: 0x4C1F1F, alpha: 1),
+        avatar3Fg: Color(hanaRGB: 0xFCA5A5, alpha: 1),
+        avatar4Bg: Color(hanaRGB: 0x4A1D33, alpha: 1),
+        avatar4Fg: Color(hanaRGB: 0xF9A8D4, alpha: 1),
+        avatar5Bg: Color(hanaRGB: 0x34275A, alpha: 1),
+        avatar5Fg: Color(hanaRGB: 0xC4B5FD, alpha: 1),
+        avatar6Bg: Color(hanaRGB: 0x1E3050, alpha: 1),
+        avatar6Fg: Color(hanaRGB: 0x93C5FD, alpha: 1),
+        avatar7Bg: Color(hanaRGB: 0x133F3C, alpha: 1),
+        avatar7Fg: Color(hanaRGB: 0x5EEAD4, alpha: 1),
+        avatar8Bg: Color(hanaRGB: 0x173D25, alpha: 1),
+        avatar8Fg: Color(hanaRGB: 0x86EFAC, alpha: 1),
         isDark: true
     )
 }
@@ -652,6 +732,7 @@ public struct HanaLayout: Sendable, Equatable {
     public var expanded: CGFloat = 1200
     public var containerNarrow: CGFloat = 720
     public var containerWide: CGFloat = 1120
+    public var shellBarHeight: CGFloat = 52
     public static let standard = HanaLayout()
     public init() {}
 }
@@ -722,6 +803,22 @@ public extension Color {
     static let hanaData7 = Color.hanaDynamic(light: 0xD9628F, lightAlpha: 1, dark: 0xCC7598, darkAlpha: 1)
     static let hanaData8 = Color.hanaDynamic(light: 0x9A948E, lightAlpha: 1, dark: 0x8F8A85, darkAlpha: 1)
     static let hanaDataMuted = Color.hanaDynamic(light: 0xDEDBD8, lightAlpha: 1, dark: 0x5C5853, darkAlpha: 1)
+    static let hanaAvatar1Bg = Color.hanaDynamic(light: 0xFCEFB5, lightAlpha: 1, dark: 0x4A3D12, darkAlpha: 1)
+    static let hanaAvatar1Fg = Color.hanaDynamic(light: 0x6B520E, lightAlpha: 1, dark: 0xF9E491, darkAlpha: 1)
+    static let hanaAvatar2Bg = Color.hanaDynamic(light: 0xFFEDD5, lightAlpha: 1, dark: 0x4D2A14, darkAlpha: 1)
+    static let hanaAvatar2Fg = Color.hanaDynamic(light: 0x9A3412, lightAlpha: 1, dark: 0xFDBA74, darkAlpha: 1)
+    static let hanaAvatar3Bg = Color.hanaDynamic(light: 0xFEE2E2, lightAlpha: 1, dark: 0x4C1F1F, darkAlpha: 1)
+    static let hanaAvatar3Fg = Color.hanaDynamic(light: 0x991B1B, lightAlpha: 1, dark: 0xFCA5A5, darkAlpha: 1)
+    static let hanaAvatar4Bg = Color.hanaDynamic(light: 0xFCE7F3, lightAlpha: 1, dark: 0x4A1D33, darkAlpha: 1)
+    static let hanaAvatar4Fg = Color.hanaDynamic(light: 0x9D174D, lightAlpha: 1, dark: 0xF9A8D4, darkAlpha: 1)
+    static let hanaAvatar5Bg = Color.hanaDynamic(light: 0xEDE9FE, lightAlpha: 1, dark: 0x34275A, darkAlpha: 1)
+    static let hanaAvatar5Fg = Color.hanaDynamic(light: 0x5B21B6, lightAlpha: 1, dark: 0xC4B5FD, darkAlpha: 1)
+    static let hanaAvatar6Bg = Color.hanaDynamic(light: 0xDBEAFE, lightAlpha: 1, dark: 0x1E3050, darkAlpha: 1)
+    static let hanaAvatar6Fg = Color.hanaDynamic(light: 0x1E40AF, lightAlpha: 1, dark: 0x93C5FD, darkAlpha: 1)
+    static let hanaAvatar7Bg = Color.hanaDynamic(light: 0xCCFBF1, lightAlpha: 1, dark: 0x133F3C, darkAlpha: 1)
+    static let hanaAvatar7Fg = Color.hanaDynamic(light: 0x115E59, lightAlpha: 1, dark: 0x5EEAD4, darkAlpha: 1)
+    static let hanaAvatar8Bg = Color.hanaDynamic(light: 0xDCFCE7, lightAlpha: 1, dark: 0x173D25, darkAlpha: 1)
+    static let hanaAvatar8Fg = Color.hanaDynamic(light: 0x166534, lightAlpha: 1, dark: 0x86EFAC, darkAlpha: 1)
 }
 
 public extension Color {

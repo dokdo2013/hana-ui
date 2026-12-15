@@ -9,5 +9,10 @@
     "$type": "dimension",
     "narrow": { "$value": { "value": 720, "unit": "px" } },
     "wide": { "$value": { "value": 1120, "unit": "px" } }
+  },
+  "shell": {
+    "$type": "dimension",
+    "$description": "App shell chrome.",
+    "bar-height": { "$value": { "value": 52, "unit": "px" }, "$description": "Top bar (AppShell.Bar) and Sidebar header row share this height and baseline." }
   }
 }

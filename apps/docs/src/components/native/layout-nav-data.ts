@@ -502,11 +502,16 @@ fun ProfileAvatar() {
         ['statusTone', 'HTone?', 'null', { en: 'Overrides status dot color when status is omitted.', ko: 'status 없이 상태 점 색상만 지정할 때 쓰는 톤.' }],
         ['image', '(@Composable () -> Unit)?', 'null', { en: 'Custom image composable slot (e.g. Coil AsyncImage) clipped to CircleShape.', ko: 'CircleShape로 클리핑되는 커스텀 이미지 슬롯(예: Coil AsyncImage).' }],
         ['fallback', '(@Composable () -> Unit)?', 'null', { en: 'Custom fallback composable rendered before initials or default User icon.', ko: '이니셜이나 기본 User 아이콘보다 우선 표시되는 커스텀 폴백 슬롯.' }],
+        ['colorful', 'Boolean', 'true', { en: 'Paints initials with a name-hashed avatar tone (avatar1..avatar8 Bg/Fg). Set false to keep the neutral tone.', ko: '이니셜을 이름 해시로 고른 아바타 톤(avatar1..avatar8 Bg/Fg)으로 칠합니다. false면 중립 톤을 유지합니다.' }],
       ],
       notes: [
         {
           en: 'Fallback priority is image -> fallback -> avatarInitials(name) -> HIconName.User, so broken or missing URLs never render an empty circle.',
           ko: '표시 우선순위는 image -> fallback -> avatarInitials(name) -> HIconName.User 순서이므로 이미지가 없어도 빈 원이 노출되지 않습니다.',
+        },
+        {
+          en: 'Initials tone: without image and fallback, initials use hanaAvatarTone(name) (same hash as the web Avatar, 1..8) so each person keeps one color on every platform. An explicit non-Neutral tone wins, and colorful = false turns it off. Do not reuse an app logo for other entities; let them fall back to initials.',
+          ko: '이니셜 톤: image와 fallback이 없으면 이니셜을 hanaAvatarTone(name)(웹 Avatar와 같은 해시, 1..8) 톤으로 칠해 플랫폼마다 같은 사람이 같은 색을 씁니다. Neutral이 아닌 tone을 주면 그 톤이 우선하고, colorful = false로 끕니다. 다른 개체에 앱 로고를 대체로 쓰지 말고 이니셜로 두세요.',
         },
         {
           en: 'Pair with Modifier.semantics(mergeDescendants = true) on the parent row when placing a decorative avatar next to a visible username so TalkBack does not announce the initials separately.',
@@ -567,8 +572,13 @@ struct ProfileAvatarView: View {
         ['size', 'HAvatarSize', '.md', { en: 'Diameter preset: .xs (24pt), .sm (32pt), .md (40pt), .lg (52pt), .xl (64pt).', ko: '지름 프리셋: .xs(24pt), .sm(32pt), .md(40pt), .lg(52pt), .xl(64pt).' }],
         ['status', 'HAvatarStatus?', 'nil', { en: 'Optional presence ring at bottomTrailing: .online, .busy, .away, or .offline.', ko: '우측 하단 상태 점: .online, .busy, .away, .offline.' }],
         ['tone', 'HTone', '.neutral', { en: 'Semantic tone for fallback circle fill and initials foreground.', ko: '폴백 원 배경과 이니셜 전경색 시맨틱 톤.' }],
+        ['colorful', 'Bool', 'true', { en: 'Paints initials with a name-hashed avatar tone (avatar1..avatar8 Bg/Fg). Set false to keep the neutral tone.', ko: '이니셜을 이름 해시로 고른 아바타 톤(avatar1..avatar8 Bg/Fg)으로 칠합니다. false면 중립 톤을 유지합니다.' }],
       ],
       notes: [
+        {
+          en: 'Initials tone: without a url image, initials use hanaAvatarTone(name) (same hash as the web Avatar, 1...8) so each person keeps one color on every platform. An explicit non-neutral tone wins, and colorful: false turns it off. Do not reuse an app logo for other entities; let them fall back to initials.',
+          ko: '이니셜 톤: url 이미지가 없으면 이니셜을 hanaAvatarTone(name)(웹 Avatar와 같은 해시, 1...8) 톤으로 칠해 플랫폼마다 같은 사람이 같은 색을 씁니다. .neutral이 아닌 tone을 주면 그 톤이 우선하고, colorful: false로 끕니다. 다른 개체에 앱 로고를 대체로 쓰지 말고 이니셜로 두세요.',
+        },
         {
           en: 'Combines child elements with .accessibilityElement(children: .ignore) and reads name ?? "Avatar" in VoiceOver; add .accessibilityHidden(true) when rendered beside an explicit name label.',
           ko: '.accessibilityElement(children: .ignore)로 내부 요소를 합쳐 VoiceOver에서 name ?? "Avatar"로 읽으며, 옆에 이름이 이미 있을 때는 .accessibilityHidden(true)를 붙입니다.',

@@ -52,6 +52,33 @@ jobs:
           /tmp/hana-brand-audit-${{ github.run_id }}/bin/pip install cairosvg Pillow
           /tmp/hana-brand-audit-${{ github.run_id }}/bin/python scripts/audit-brands-round2.py
 
+  visual:
+    # 화면 비교 시험: 기준 이미지와 같은 공식 Playwright 컨테이너에서 렌더한다(글꼴·렌더러 차이 0).
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      options: --ipc=host
+    permissions:
+      contents: read
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i -g pnpm@12.26.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Pattern screenshots (light/dark x 1440/390, 0.1% threshold)
+        run: pnpm --filter @hana/docs test:visual
+      - name: Upload diff report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-report
+          path: |
+            apps/docs/visual/report
+            apps/docs/visual/results
+          retention-days: 14
+
   android:
     runs-on: ubuntu-latest
     permissions:
@@ -77,29 +104,30 @@ jobs:
       - name: Verify MavenLocal artifacts & Chat decoupling
         working-directory: packages/ui-compose
         run: |
-          ./gradlew -PhanaVersion=0.5.2 publishToMavenLocal
+          ./gradlew -PhanaVersion=0.6.0 publishToMavenLocal
           m2_base="$HOME/.m2/repository/com/dokdo2013/hana"
           for art in hana-ui-tokens hana-ui-icons hana-ui-brand-icons hana-ui-core hana-ui-chat hana-ui-media hana-ui-charts; do
-            dir="$m2_base/$art/0.5.2"
-            test -s "$dir/${art}-0.5.2.aar"
-            test -s "$dir/${art}-0.5.2.pom"
+            dir="$m2_base/$art/0.6.0"
+            test -s "$dir/${art}-0.6.0.aar"
+            test -s "$dir/${art}-0.6.0.pom"
           done
           for decoupled_art in hana-ui-chat hana-ui-core hana-ui-tokens hana-ui-icons; do
-            pom="$m2_base/$decoupled_art/0.5.2/${decoupled_art}-0.5.2.pom"
+            pom="$m2_base/$decoupled_art/0.6.0/${decoupled_art}-0.6.0.pom"
             if grep -q "hana-ui-brand-icons" "$pom"; then
-              echo "ERROR: ${decoupled_art}-0.5.2.pom must not depend on hana-ui-brand-icons"
+              echo "ERROR: ${decoupled_art}-0.6.0.pom must not depend on hana-ui-brand-icons"
               cat "$pom"
               exit 1
             fi
           done
-          brand_aar="$m2_base/hana-ui-brand-icons/0.5.2/hana-ui-brand-icons-0.5.2.aar"
+          brand_aar="$m2_base/hana-ui-brand-icons/0.6.0/hana-ui-brand-icons-0.6.0.aar"
           if ! unzip -l "$brand_aar" | grep -q "META-INF/HANA_BRAND_ICONS_NOTICE.md"; then
             unzip -p "$brand_aar" classes.jar > /tmp/hana-brand-classes.jar
             unzip -l /tmp/hana-brand-classes.jar | grep -q "META-INF/HANA_BRAND_ICONS_NOTICE.md"
           fi
 
   apple:
-    runs-on: macos-15
+    # macos-15 러너가 12-15부터 배정되지 않아(capacity) macos-latest로 둔다
+    runs-on: macos-latest
     permissions:
       contents: read
     steps:

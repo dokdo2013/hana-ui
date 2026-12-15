@@ -75,8 +75,9 @@
 .h-code[data-line-numbers] .h-code-line:is([data-mark], [data-diff])::before { left: var(--space-6); }
 
 .h-code-inline {
-  font-family: var(--font-mono); font-size: 0.88em; background: var(--color-surface-secondary);
-  padding: 0.1em 0.4em; border-radius: var(--radius-xs); overflow-wrap: anywhere;
+  font-family: var(--font-mono); font-size: 0.88em; font-weight: var(--font-weight-regular); color: var(--color-text-primary);
+  background: color-mix(in oklab, var(--color-text-primary) 5%, transparent);
+  padding: 0.08em 0.32em; border-radius: var(--radius-xs); overflow-wrap: anywhere;
 }
 
 @media (prefers-reduced-motion: reduce) { .h-code-floating { transition: none; } }

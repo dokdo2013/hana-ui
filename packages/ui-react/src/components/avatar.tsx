@@ -2,6 +2,7 @@
 import * as React from 'react';
 import { Avatar as BAvatar } from '@base-ui/react/avatar';
 import { cx } from '../internal';
+import { avatarTone } from './group-messages';
 
 /* ── Avatar ── */
 export type AvatarProps = {
@@ -13,6 +14,8 @@ export type AvatarProps = {
   shape?: 'circle' | 'square';
   /** 머리글자 대신 그릴 내용(로고·아이콘) */
   fallback?: React.ReactNode;
+  /** 머리글자 배경 톤. auto(기본): 이름 해시로 1~8 중 하나(--color-avatar-N-bg/-fg), neutral: 회색, 숫자: 그 톤 */
+  tone?: 'auto' | 'neutral' | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
   className?: string;
   style?: React.CSSProperties;
   ref?: React.Ref<HTMLSpanElement>;
@@ -31,15 +34,18 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-export function Avatar({ src, name, size = 'md', shape = 'circle', fallback, className, style, ref }: AvatarProps) {
+export function Avatar({ src, name, size = 'md', shape = 'circle', fallback, tone = 'auto', className, style, ref }: AvatarProps) {
   const px = typeof size === 'number' ? size : undefined;
   const decorative = !name;
+  // 머리글자일 때만 색을 입힌다. 로고·아이콘(fallback)은 회색 바탕 그대로
+  const toneValue = typeof tone === 'number' ? tone : tone === 'auto' && name?.trim() && fallback == null ? avatarTone(name) : undefined;
   return (
     <BAvatar.Root
       ref={ref}
       className={cx('h-avatar', className)}
       data-size={px === undefined ? size : 'custom'}
       data-shape={shape}
+      data-tone={toneValue}
       role={decorative ? undefined : 'img'}
       aria-label={name || undefined}
       aria-hidden={decorative ? true : undefined}
