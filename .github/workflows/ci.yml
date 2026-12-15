@@ -126,8 +126,8 @@ jobs:
           fi
 
   apple:
-    # macos-15 러너가 12-15부터 배정되지 않아(capacity) macos-latest로 둔다
-    runs-on: macos-latest
+    # macos-15·macos-latest 라벨이 12-15부터 자주 배정되지 않아 실제로 배정됐던 이미지(macos-26 arm64)를 직접 고른다
+    runs-on: macos-26
     permissions:
       contents: read
     steps:
