@@ -126,7 +126,8 @@ jobs:
           fi
 
   apple:
-    runs-on: macos-15
+    # macos-15 러너가 12-15부터 배정되지 않아(capacity) macos-latest로 둔다
+    runs-on: macos-latest
     permissions:
       contents: read
     steps:
