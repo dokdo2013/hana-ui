@@ -149,6 +149,8 @@ final class HanaMessengerTests: XCTestCase {
         XCTAssertEqual(HPersonaHeader.capCornerRadius(status: "Replying", radius: radius), radius.lg)
         XCTAssertEqual(HPersonaHeader.capOverlap(space: space), 12)
         XCTAssertEqual(HPersonaHeader.capMinWidth(space: space), 88)
-        XCTAssertEqual(HPersonaHeader.avatarSize - space.s1 * 2, space.s11)
+        // Inner circle space is 56 - 2 * space.s1 = 52; the default avatar is 48 (space.s11), like the web Avatar 48.
+        XCTAssertEqual(HPersonaHeader.avatarSize - space.s1 * 2, 52)
+        XCTAssertEqual(space.s11, 48)
     }
 }

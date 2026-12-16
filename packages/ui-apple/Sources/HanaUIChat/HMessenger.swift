@@ -431,7 +431,7 @@ public struct HPersonaHeader: View {
             if let avatar {
                 avatar
             } else {
-                // Inner space is 56 - 2 * space.s1 = 48 (web Avatar 48); HAvatar .lg is 52, scaled to fit.
+                // Web Avatar 48 centred in the 52 inner space (56 - 2 * space.s1); HAvatar .lg is 52, scaled to 48.
                 HAvatar(name: title, size: .lg)
                     .scaleEffect(theme.space.s11 / HAvatarSize.lg.diameter)
             }

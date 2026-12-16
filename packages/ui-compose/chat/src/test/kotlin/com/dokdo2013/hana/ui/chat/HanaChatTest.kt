@@ -225,7 +225,8 @@ class HanaChatTest {
         assertEquals(radius.lg, hanaPersonaCapRadius("Replying", radius))
         assertEquals(12.dp, hanaPersonaCapOverlap(space))
         assertEquals(88.dp, hanaPersonaCapMinWidth(space))
-        // Inner circle space is 56 - 2 * space.s1 = 48, the default HAvatar Lg diameter (space.s11).
-        assertEquals(space.s11, HPersonaHeaderAvatarSize - space.s1 * 2)
+        // Inner circle space is 56 - 2 * space.s1 = 52; the default HAvatar Lg (space.s11 = 48) sits centred in it, like the web Avatar 48.
+        assertEquals(52.dp, HPersonaHeaderAvatarSize - space.s1 * 2)
+        assertEquals(48.dp, space.s11)
     }
 }
