@@ -1,7 +1,9 @@
-<!-- translated-from: packages/ui/guidelines/quality-bar.md sha1:cdc616682e78 -->
+<!-- translated-from: packages/ui/guidelines/quality-bar.md sha1:296f50e63f58 -->
 # Quality Bar
 
 Measurable conditions a screen must pass before it ships. Reviewers and AI agents use the same list. If one fails, the screen does not ship.
+
+A design the product owner approved comes before this list and the patterns. When an approved element (head shape, avatar size, placement and so on) differs from a condition or a pattern, keep the element and meet the condition outside it. AI never removes or changes an approved element on the grounds of this list.
 
 ## Conditions
 

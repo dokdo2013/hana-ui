@@ -72,6 +72,7 @@
 - 작업마다 새 스레드를 여는 에이전트 대화는 AI Conversation, 며칠씩 이어지는 방(사람·에이전트 메신저)은 Messenger를 쓴다. 메신저는 목록 미리보기·시각, 날짜 구분, 메시지 묶음·시각이 있어야 한다.
 - 대화 화면은 `AppShell barPlacement="main"` + `AppShell.Bar variant="overlay"`로 사이드바 머리와 바를 52px 한 줄에 맞춘다.
 - 화면을 내보내기 전에 [기준 수준](./quality-bar.md)의 11개 조건을 확인한다.
+- 제품 주인이 승인한 디자인 요소는 패턴·기준 수준보다 우선한다. AI는 자기 판단이나 이 문서의 규칙을 근거로 승인된 요소를 지우거나 모양을 바꾸지 않고, 문제가 있으면 요소를 둔 채 문제만 고친다.
 
 ### 표면 위계와 캔버스 배색 (`AppShell` surface · `--color-surface-subtle`)
 
