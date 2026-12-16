@@ -17,7 +17,7 @@ public enum HIconSize: Sendable, Hashable {
     }
 }
 
-/// Hana UI monochrome icon (Phosphor MIT source, 204 icons x 3 weights).
+/// Hana UI monochrome icon (Phosphor MIT source, 206 icons x 3 weights).
 public struct HIcon: View {
     private let name: HIconName
     private let size: HIconSize

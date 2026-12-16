@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "slug": "start",
+  "approvedAt": "2026-12-16T00:35:04.411Z",
+  "quote": "hana-sian 자체 시험의 기준 이미지(사람 승인 아님, 같은 컨테이너에서 다시 찍어 비교하는 용도)",
+  "commit": null,
+  "files": {
+    "_board.dark.png": "c8cd94aaee5778e5dd28262d50b722c34397ed915bd023e10a89b9e23de39cb8",
+    "_board.light.png": "e4315730ebb549e85df2ac4c1f54538ab8b31027c6fe4827162e3dddc45b9290",
+    "list.dark.1440.png": "14ce4ffca249cb40c4c94edaafe1f8cd1da111348fffc8c613b26b348ae6f0d8",
+    "list.dark.390.png": "15127894b092e1d0574b0c6efbb793748ef711f16d927863f95a2cac057e6e89",
+    "list.light.1440.png": "8ec7695707d0478a73052edf12d55814ee19faec98a7b8f03f0aefdb42567148",
+    "list.light.390.png": "3673bb29aa61335e2680ae4f5be0d38169bcaf1471417e4fa8793d4575235f4e",
+    "settings.dark.1440.png": "36491d597d2f89cf81ced145e4cfc69f3e060163a8b9674fcc51a381a4c37e44",
+    "settings.dark.390.png": "9732ba41dc8883f14a6359a0d97e4cae9a9f2f21e0392bfaf7c12e439cd2a28a",
+    "settings.light.1440.png": "c989abf9ae224ab99ff923f7544ccbc37ebd0073f1f6ae168f5d4c972fbe2797",
+    "settings.light.390.png": "fce3594d6eab80aa1b12cc4190ba511be0c8fca608aab629a62ddf185b9770ec"
+  }
+}

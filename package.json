@@ -6,7 +6,7 @@
     "gen": "pnpm --filter @dokdo2013/hana-ui build && node scripts/gen-barrels.mjs",
     "dev": "pnpm gen && pnpm --filter @dokdo2013/hana-ui-react build && pnpm --filter @hana/docs dev",
     "typecheck": "pnpm gen && pnpm --filter @dokdo2013/hana-ui-react build && tsc --noEmit -p tsconfig.json",
-    "build": "pnpm typecheck && pnpm --filter @hana/docs build"
+    "build": "pnpm typecheck && pnpm --filter @dokdo2013/hana-ui-sian build && pnpm --filter @hana/docs build"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",

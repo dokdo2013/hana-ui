@@ -33,7 +33,7 @@ if (!existsSync(dist)) {
 }
 
 // AI가 먼저 읽을 순서. 목록에 없는 가이드(tag.md, tabs.md 등)는 뒤에 이름순.
-const ORDER = ['AGENTS', 'quality-bar', 'adoption', 'lint-rules', 'multi-platform'];
+const ORDER = ['AGENTS', 'quality-bar', 'sian', 'adoption', 'lint-rules', 'multi-platform'];
 const files = readdirSync(guidelines)
   .filter((f) => f.endsWith('.md'))
   .map((f) => f.slice(0, -3))

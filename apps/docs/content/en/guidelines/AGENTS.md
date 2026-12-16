@@ -1,4 +1,4 @@
-<!-- translated-from: packages/ui/guidelines/AGENTS.md sha1:0cf085d87b80 -->
+<!-- translated-from: packages/ui/guidelines/AGENTS.md sha1:7c4ef2c503e2 -->
 # AI working rules
 
 These are the rules AI follows when writing UI code in an app. Point your app repository's `AGENTS.md` or `CLAUDE.md` at this file (or at `/llms.txt` at the root of the docs site). The same rules apply to humans.
@@ -72,7 +72,8 @@ When you combine several components into one screen, follow the screen patterns 
 
 - Use AI Conversation for an agent chat that opens a new thread per task, and Messenger for a room that lasts for days (people or agents). A messenger needs list previews and times, date dividers, and grouped messages with times.
 - On conversation screens, use `AppShell barPlacement="main"` with `AppShell.Bar variant="overlay"` so the sidebar header and the bar share one 52px row.
-- Before you ship a screen, check the 11 conditions in the [Quality Bar](./quality-bar.md).
+- Before you ship a screen, check the 12 conditions in the [Quality Bar](./quality-bar.md).
+- For a new screen or a change in screen structure, make the mockup before the code. Build mockups with `@dokdo2013/hana-ui-sian`, inside that repository, only from Hana UI components and the app's real parts. Do not make mockups as written descriptions, in drawing tools, or as hand-written HTML ([Mockups](./sian.md)).
 - A design element the product owner approved comes before the patterns and the quality bar. AI never removes or reshapes an approved element on its own judgement or on the grounds of these rules. If it has a problem, keep the element and fix only the problem.
 
 ### Surface Hierarchy and Canvas Contrast (`AppShell` surface & `--color-surface-subtle`)
@@ -128,5 +129,6 @@ Text, buttons, and tags over an image use the same dark glass whether the image 
 - [When to use Tabs](./tabs.md): how to choose between underline and pill
 - [When to use Tag](./tag.md): how to choose between Tag, Badge, and StatusDot
 - [Quality Bar](./quality-bar.md): measurable conditions a screen must pass before it ships
+- [Mockups](./sian.md): build mockups only from Hana UI components and lock the implementation to the approved images
 - Screen patterns: docs site `#/patterns/<pattern>`
 - Per-component docs: docs site `#/components/<component>`

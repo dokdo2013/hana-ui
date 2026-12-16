@@ -481,8 +481,8 @@ export function IconographyPage() {
       eyebrow={t(EYEBROW)}
       title={L('Iconography', '아이콘')}
       description={L(
-        'Hana UI ships 204 UI icons (Phosphor MIT, 3 weights) and 600 brand marks compiled from the same SVG source for Web, Android VectorDrawable, and Apple xcassets.',
-        'Hana UI는 같은 SVG 원본에서 Web·Android VectorDrawable·Apple xcassets로 생성한 UI 아이콘 204종(3 굵기)과 브랜드 로고 600종을 제공합니다.',
+        'Hana UI ships 206 UI icons (Phosphor MIT, 3 weights) and 600 brand marks compiled from the same SVG source for Web, Android VectorDrawable, and Apple xcassets.',
+        'Hana UI는 같은 SVG 원본에서 Web·Android VectorDrawable·Apple xcassets로 생성한 UI 아이콘 206종(3 굵기)과 브랜드 로고 600종을 제공합니다.',
       )}
     >
       <H2>{{ en: 'Usage', ko: '사용법' }}</H2>

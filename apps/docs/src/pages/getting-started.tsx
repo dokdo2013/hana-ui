@@ -180,7 +180,7 @@ export function Introduction() {
           <b>Apple: Native Multiplatform SwiftUI</b>: {L('single Swift Package supporting iOS 17+ and macOS 14+ (not Mac Catalyst) with Environment HanaTheme, Dynamic Type, haptics, hover, and focus rings', 'Mac Catalyst가 아닌 순수 멀티플랫폼 Swift Package(iOS 17+·macOS 14+). Environment HanaTheme, Dynamic Type, 햅틱, 호버·포커스 링 내장')}
         </li>
         <li>
-          <b>Hana Icons</b>: {L('204 UI icons (Phosphor MIT, 3 weights) and 600 brand marks compiled to SVG data, Android VectorDrawable, and Apple xcassets', 'UI 아이콘 204종(3 굵기)과 브랜드 로고 600종을 웹 SVG, Android VectorDrawable, Apple xcassets로 자동 생성')}
+          <b>Hana Icons</b>: {L('206 UI icons (Phosphor MIT, 3 weights) and 600 brand marks compiled to SVG data, Android VectorDrawable, and Apple xcassets', 'UI 아이콘 206종(3 굵기)과 브랜드 로고 600종을 웹 SVG, Android VectorDrawable, Apple xcassets로 자동 생성')}
         </li>
         <li>
           <b>Geist + Pretendard Variable Fonts</b>: {L('bundled as WOFF2 for web and variable TTF for Android and Apple (CoreText cascade Geist -> Pretendard)', '웹은 WOFF2, Android·Apple은 동일 원본 Variable TTF 번들(Apple은 CoreText 캐스케이드로 Geist → Pretendard 연결)')}

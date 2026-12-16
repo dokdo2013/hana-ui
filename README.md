@@ -51,7 +51,7 @@
     </td>
     <td width="50%" valign="top">
       <h3>One Token &amp; Icon Pipeline + Guardrails</h3>
-      <p>209 DTCG base tokens, WCAG AA (&gt;= 4.5:1) auto-contrast accent generation, 204 UI icons (3 weights) + 600 brand marks, bundled Geist + Pretendard Variable fonts, ESLint / Android Lint / Detekt / SwiftLint, and <code>llms.txt</code> for AI agents.</p>
+      <p>209 DTCG base tokens, WCAG AA (&gt;= 4.5:1) auto-contrast accent generation, 206 UI icons (3 weights) + 600 brand marks, bundled Geist + Pretendard Variable fonts, ESLint / Android Lint / Detekt / SwiftLint, and <code>llms.txt</code> for AI agents.</p>
     </td>
   </tr>
 </table>
@@ -200,7 +200,7 @@ Explore light/dark surfaces, custom `HanaAccent` palettes with automatic WCAG AA
 
 | Package | Platform | Version | Description | Docs |
 | --- | --- | --- | --- | --- |
-| [`@dokdo2013/hana-ui`](packages/ui/README.md) | Tokens & Icons | `0.5.0` | 209 DTCG base tokens (CSS, JSON, Compose, SwiftUI), 204 UI icons (3 weights), 600 brand marks, Geist + Pretendard fonts | [README](packages/ui/README.md) |
+| [`@dokdo2013/hana-ui`](packages/ui/README.md) | Tokens & Icons | `0.5.0` | 209 DTCG base tokens (CSS, JSON, Compose, SwiftUI), 206 UI icons (3 weights), 600 brand marks, Geist + Pretendard fonts | [README](packages/ui/README.md) |
 | [`@dokdo2013/hana-ui-react`](packages/ui-react/README.md) | Web (React 19) | `0.5.0` | React 19 components built on Base UI, AppShell surface hierarchy, AI Chat & Markdown suite | [README](packages/ui-react/README.md) |
 | [`@dokdo2013/hana-ui-eslint`](packages/eslint-plugin/README.md) | Web Lint Guard | `0.5.0` | ESLint 9 flat config rules (`recommended`, `strict`) and `hana-ui-audit` CLI | [README](packages/eslint-plugin/README.md) |
 | [`hana-ui-compose`](packages/ui-compose/README.md) | Android (Compose) | `0.5.0` | 8 Gradle modules (`tokens`, `icons`, `brand-icons`, `core`, `chat`, `media`, `charts`, `lint`) + Detekt | [README](packages/ui-compose/README.md) |
