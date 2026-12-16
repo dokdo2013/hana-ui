@@ -73,6 +73,7 @@
 - 대화 화면은 `AppShell barPlacement="main"` + `AppShell.Bar variant="overlay"`로 사이드바 머리와 바를 52px 한 줄에 맞춘다.
 - 화면을 내보내기 전에 [기준 수준](./quality-bar.md)의 12개 조건을 확인한다.
 - 새 화면이나 화면 구성 변경은 코드보다 시안을 먼저 만든다. 시안은 `@dokdo2013/hana-ui-sian`으로, 그 레포 안에서 Hana UI 컴포넌트와 실제 부품으로만 그린다. 글 설명·그림 도구·손 HTML 시안은 만들지 않는다([시안](./sian.md)).
+- 제품 주인이 승인한 디자인 요소는 패턴·기준 수준보다 우선한다. AI는 자기 판단이나 이 문서의 규칙을 근거로 승인된 요소를 지우거나 모양을 바꾸지 않고, 문제가 있으면 요소를 둔 채 문제만 고친다.
 
 ### 표면 위계와 캔버스 배색 (`AppShell` surface · `--color-surface-subtle`)
 
