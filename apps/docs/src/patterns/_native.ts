@@ -613,40 +613,49 @@ fun MessengerScreen(
         }
     } else {
         Column(modifier = Modifier.fillMaxSize()) {
-            // 52 bar: back on the start side, conversation header in the real center.
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(HanaTheme.layout.shellBarHeight)
-                    .padding(horizontal = HanaTheme.space.s4),
-            ) {
-                HIconButton(
-                    icon = HIconName.ArrowLeft,
-                    contentDescription = "Back",
-                    onClick = { selectedId = null },
-                    modifier = Modifier.align(Alignment.CenterStart),
-                )
-                HConversationHeader(
-                    title = room.name,
-                    status = if (room.running) "Working" else null,
-                    onClick = onOpenSettings,
-                    modifier = Modifier.align(Alignment.Center),
-                )
-            }
-            HConversation(
-                itemCount = lines.size + lines.count { it.startsDay },
-                modifier = Modifier.weight(1f),
-            ) {
-                lines.forEach { line ->
-                    if (line.startsDay) {
-                        item(key = "day-" + line.id) { HConversationDateDivider(date = line.sentAt) }
-                    }
-                    item(key = line.id) {
-                        HMessage(role = line.role, group = line.group, time = line.sentAt) {
-                            HText(text = line.body)
+            // The persona head floats over the conversation: 56 circle in the centre, name capsule under it.
+            Box(modifier = Modifier.weight(1f)) {
+                HConversation(
+                    itemCount = lines.size + lines.count { it.startsDay },
+                    modifier = Modifier.fillMaxSize(),
+                    // The first message starts below the floating head (same as the web PersonaHeader).
+                    contentPadding = PaddingValues(
+                        start = HanaTheme.space.s6,
+                        end = HanaTheme.space.s6,
+                        top = HanaTheme.space.s12 + HanaTheme.space.s10 + HanaTheme.space.s5,
+                        bottom = HanaTheme.space.s7,
+                    ),
+                ) {
+                    lines.forEach { line ->
+                        if (line.startsDay) {
+                            item(key = "day-" + line.id) { HConversationDateDivider(date = line.sentAt) }
+                        }
+                        item(key = line.id) {
+                            HMessage(role = line.role, group = line.group, time = line.sentAt) {
+                                HText(text = line.body)
+                            }
                         }
                     }
                 }
+                HPersonaHeader(
+                    title = room.name,
+                    status = if (room.running) "Working" else null,
+                    start = {
+                        HIconButton(
+                            icon = HIconName.ArrowLeft,
+                            contentDescription = "Back",
+                            onClick = { selectedId = null },
+                        )
+                    },
+                    end = {
+                        HIconButton(
+                            icon = HIconName.MoreHorizontal,
+                            contentDescription = "More",
+                            onClick = onOpenSettings,
+                        )
+                    },
+                    modifier = Modifier.align(Alignment.TopCenter),
+                )
             }
             HPromptInput(
                 value = draft,
@@ -694,30 +703,27 @@ struct MessengerScreen: View {
     var body: some View {
         if let room = rooms.first(where: { $0.id == selectedId }) {
             VStack(spacing: 0) {
-                // 52 bar: back on the leading side, conversation header in the real center.
-                ZStack {
-                    HStack {
-                        HIconButton(icon: .arrowLeft, label: "Back") { selectedId = nil }
-                        Spacer()
+                // The persona head floats over the conversation: 56 circle in the centre, name capsule under it.
+                ZStack(alignment: .top) {
+                    HConversation(scrollTrigger: lines.count) {
+                        // The first message starts below the floating head, 116pt like the web PersonaHeader
+                        // (HConversation already adds space.s5 above and space.s5 after this spacer).
+                        Color.clear.frame(height: theme.space.s12 + theme.space.s10 - theme.space.s5)
+                        ForEach(lines) { line in
+                            if line.startsDay {
+                                HConversationDateDivider(date: line.sentAt)
+                            }
+                            HMessage(role: line.role, group: line.group, time: line.sentAt) {
+                                HText(line.body)
+                            }
+                        }
                     }
-                    HConversationHeader(
+                    HPersonaHeader(
                         title: room.name,
                         status: room.running ? "Working" : nil,
-                        onTap: onOpenSettings
+                        start: AnyView(HIconButton(icon: .arrowLeft, label: "Back") { selectedId = nil }),
+                        end: AnyView(HIconButton(icon: .moreHorizontal, label: "More", action: onOpenSettings))
                     )
-                }
-                .padding(.horizontal, theme.space.s4)
-                .frame(height: theme.layout.shellBarHeight)
-
-                HConversation(scrollTrigger: lines.count) {
-                    ForEach(lines) { line in
-                        if line.startsDay {
-                            HConversationDateDivider(date: line.sentAt)
-                        }
-                        HMessage(role: line.role, group: line.group, time: line.sentAt) {
-                            HText(line.body)
-                        }
-                    }
                 }
 
                 HPromptInput(

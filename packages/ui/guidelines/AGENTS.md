@@ -60,6 +60,7 @@
 | 대화(작업 스레드) | Conversation, Message, PromptInput |
 | 대화 목록 한 행 | ConversationListItem |
 | 대화 화면 위 바 가운데 머리 | ConversationHeader (AppShell.Bar center) |
+| 메신저 대화 화면 머리 | PersonaHeader |
 | 날짜 구분, 안 읽음 구분 | Conversation.DateDivider, Conversation.UnreadDivider |
 | 연속 메시지 묶기, 시각 | Message.Root group·time, groupMessages() |
 | 사이드바 열고 닫기 | AppShell.SidebarToggle |
@@ -70,7 +71,7 @@
 여러 컴포넌트를 한 화면으로 조합할 때는 문서 사이트의 화면 패턴(`#/patterns/<패턴>`)을 따른다: Settings, Dashboard, Search & Filter, Form Validation, Loading, Empty & Error, Destructive Actions, AI Conversation, Messenger, Responsive Navigation. 패턴마다 컴포넌트 순서, 간격 토큰, 버튼 위치, Do/Don't가 있다.
 
 - 작업마다 새 스레드를 여는 에이전트 대화는 AI Conversation, 며칠씩 이어지는 방(사람·에이전트 메신저)은 Messenger를 쓴다. 메신저는 목록 미리보기·시각, 날짜 구분, 메시지 묶음·시각이 있어야 한다.
-- 대화 화면은 `AppShell barPlacement="main"` + `AppShell.Bar variant="overlay"`로 사이드바 머리와 바를 52px 한 줄에 맞춘다.
+- 대화 화면은 `AppShell barPlacement="main"` + `AppShell.Bar variant="overlay"`로 사이드바 머리와 바를 52px 한 줄에 맞춘다. 메신저 대화 화면은 위 바 대신 대화 위에 떠 있는 PersonaHeader를 쓴다.
 - 화면을 내보내기 전에 [기준 수준](./quality-bar.md)의 12개 조건을 확인한다.
 - 새 화면이나 화면 구성 변경은 코드보다 시안을 먼저 만든다. 시안은 `@dokdo2013/hana-ui-sian`으로, 그 레포 안에서 Hana UI 컴포넌트와 실제 부품으로만 그린다. 글 설명·그림 도구·손 HTML 시안은 만들지 않는다([시안](./sian.md)).
 - 제품 주인이 승인한 디자인 요소는 패턴·기준 수준보다 우선한다. AI는 자기 판단이나 이 문서의 규칙을 근거로 승인된 요소를 지우거나 모양을 바꾸지 않고, 문제가 있으면 요소를 둔 채 문제만 고친다.

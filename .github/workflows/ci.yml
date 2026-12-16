@@ -109,22 +109,22 @@ jobs:
       - name: Verify MavenLocal artifacts & Chat decoupling
         working-directory: packages/ui-compose
         run: |
-          ./gradlew -PhanaVersion=0.6.2 publishToMavenLocal
+          ./gradlew -PhanaVersion=0.6.3 publishToMavenLocal
           m2_base="$HOME/.m2/repository/com/dokdo2013/hana"
           for art in hana-ui-tokens hana-ui-icons hana-ui-brand-icons hana-ui-core hana-ui-chat hana-ui-media hana-ui-charts; do
-            dir="$m2_base/$art/0.6.2"
-            test -s "$dir/${art}-0.6.2.aar"
-            test -s "$dir/${art}-0.6.2.pom"
+            dir="$m2_base/$art/0.6.3"
+            test -s "$dir/${art}-0.6.3.aar"
+            test -s "$dir/${art}-0.6.3.pom"
           done
           for decoupled_art in hana-ui-chat hana-ui-core hana-ui-tokens hana-ui-icons; do
-            pom="$m2_base/$decoupled_art/0.6.2/${decoupled_art}-0.6.2.pom"
+            pom="$m2_base/$decoupled_art/0.6.3/${decoupled_art}-0.6.3.pom"
             if grep -q "hana-ui-brand-icons" "$pom"; then
-              echo "ERROR: ${decoupled_art}-0.6.2.pom must not depend on hana-ui-brand-icons"
+              echo "ERROR: ${decoupled_art}-0.6.3.pom must not depend on hana-ui-brand-icons"
               cat "$pom"
               exit 1
             fi
           done
-          brand_aar="$m2_base/hana-ui-brand-icons/0.6.2/hana-ui-brand-icons-0.6.2.aar"
+          brand_aar="$m2_base/hana-ui-brand-icons/0.6.3/hana-ui-brand-icons-0.6.3.aar"
           if ! unzip -l "$brand_aar" | grep -q "META-INF/HANA_BRAND_ICONS_NOTICE.md"; then
             unzip -p "$brand_aar" classes.jar > /tmp/hana-brand-classes.jar
             unzip -l /tmp/hana-brand-classes.jar | grep -q "META-INF/HANA_BRAND_ICONS_NOTICE.md"

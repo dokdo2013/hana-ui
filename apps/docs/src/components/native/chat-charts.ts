@@ -1143,8 +1143,8 @@ Box(
       ],
       notes: [
         {
-          en: 'Made for the top bar center: fixed height (size.controlMd), width follows the text. No floating pill, no large logo block.',
-          ko: '상단 바 가운데용입니다. 높이는 size.controlMd로 고정이고 폭만 글자에 따라 바뀝니다. 떠 있는 알약 배경이나 큰 로고 블록을 쓰지 않습니다.',
+          en: 'Made for the top bar center: fixed height (size.controlMd), width follows the text. The floating profile head of a messenger room is HPersonaHeader.',
+          ko: '상단 바 가운데용입니다. 높이는 size.controlMd로 고정이고 폭만 글자에 따라 바뀝니다. 메신저 방의 떠 있는 프로필 머리는 HPersonaHeader입니다.',
         },
       ],
     },
@@ -1188,6 +1188,104 @@ NavigationStack {
         {
           en: 'Place it in ToolbarItem(placement: .principal) so it sits in the real center of the bar. Fixed height (size.controlMd), no pill background.',
           ko: 'ToolbarItem(placement: .principal)에 두면 바의 실제 가운데에 놓입니다. 높이는 size.controlMd로 고정이고 알약 배경이 없습니다.',
+        },
+      ],
+    },
+  },
+
+  'persona-header': {
+    compose: {
+      symbol: 'HPersonaHeader',
+      module: 'chat',
+      preview: `HPersonaHeader(
+    title = "Hana",
+    status = "Replying",
+    end = { HIconButton(icon = HIconName.MoreHorizontal, contentDescription = "More", onClick = {}) },
+)`,
+      usage: `import com.dokdo2013.hana.ui.chat.HPersonaHeader
+
+Box(modifier = Modifier.fillMaxSize()) {
+    HConversation(
+        itemCount = lines.size,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(top = HanaTheme.space.s12 + HanaTheme.space.s10 + HanaTheme.space.s5),
+    ) { /* messages */ }
+    HPersonaHeader(
+        title = room.name,
+        status = room.activity,
+        start = { HIconButton(icon = HIconName.ArrowLeft, contentDescription = "Back", onClick = onBack) },
+        end = { HIconButton(icon = HIconName.MoreHorizontal, contentDescription = "More", onClick = openMenu) },
+        modifier = Modifier.align(Alignment.TopCenter),
+    )
+}`,
+      examples: {
+        '상태 없음': `HPersonaHeader(title = "Duet")`,
+        '스크림': `HPersonaHeader(title = "Hana", status = "Replying", scrim = true)`,
+        '브랜드 아바타': `HPersonaHeader(
+    title = "Claude",
+    status = "Thinking",
+    avatar = { HBrandIcon(name = HBrandIconName.Claude, size = HIconSize.Lg) },
+)`,
+      },
+      props: [
+        ['title', 'String', 'required', { en: 'Room or person name, one line, in the capsule.', ko: '방 또는 상대 이름. 캡슐 안 한 줄.' }],
+        ['modifier', 'Modifier', 'Modifier', { en: 'Modifier applied to the full-width head row.', ko: '가로를 채우는 머리 행에 적용할 Modifier.' }],
+        ['status', 'String?', 'null', { en: 'Optional status line under the name. With it the capsule radius is lg, without it md.', ko: '이름 아래 선택 상태 줄. 있으면 캡슐 radius lg, 없으면 md.' }],
+        ['avatar', '(@Composable () -> Unit)?', 'null', { en: 'Content of the 56 circle; defaults to HAvatar(name = title, size = Lg) (48).', ko: '56 원 안 내용. 기본은 HAvatar(name = title, size = Lg)(48).' }],
+        ['start', '(@Composable () -> Unit)?', 'null', { en: 'Left slot, e.g. back or sidebar button.', ko: '왼쪽 자리. 예: 뒤로, 사이드바 버튼.' }],
+        ['end', '(@Composable () -> Unit)?', 'null', { en: 'Right slot, e.g. the room menu.', ko: '오른쪽 자리. 예: 방 메뉴.' }],
+        ['scrim', 'Boolean', 'false', { en: 'Vertical band from surface to transparent behind the head.', ko: '머리 뒤 surface에서 투명으로 사라지는 세로 띠.' }],
+      ],
+      notes: [
+        {
+          en: 'Same geometry as the web PersonaHeader: inset space.s5 / space.s4, circle 56 with space.s1 padding, capsule overlapping it by space.s5, padding space.s2 / space.s5 (top space.s2 + space.s4), min width space.s12 + space.s8, surface at 72% with a thin border and shadow.sm.',
+          ko: '웹 PersonaHeader와 같은 기하: inset space.s5 / space.s4, 원 56에 안쪽 space.s1, 캡슐이 원과 space.s5 겹침, 여백 space.s2 / space.s5(위 space.s2 + space.s4), 최소 폭 space.s12 + space.s8, surface 72%와 얇은 테두리, shadow.sm.',
+        },
+      ],
+    },
+    swiftui: {
+      symbol: 'HPersonaHeader',
+      module: 'chat',
+      preview: `HPersonaHeader(
+    title: "Hana",
+    status: "Replying",
+    end: AnyView(HIconButton(icon: .moreHorizontal, label: "More") {})
+)`,
+      usage: `import HanaUIChat
+
+ZStack(alignment: .top) {
+    HConversation(scrollTrigger: lines.count) {
+        Color.clear.frame(height: theme.space.s12 + theme.space.s10 - theme.space.s5)
+        // messages
+    }
+    HPersonaHeader(
+        title: room.name,
+        status: room.activity,
+        start: AnyView(HIconButton(icon: .arrowLeft, label: "Back", action: onBack)),
+        end: AnyView(HIconButton(icon: .moreHorizontal, label: "More", action: openMenu))
+    )
+}`,
+      examples: {
+        '상태 없음': `HPersonaHeader(title: "Duet")`,
+        '스크림': `HPersonaHeader(title: "Hana", status: "Replying", scrim: true)`,
+        '브랜드 아바타': `HPersonaHeader(
+    title: "Claude",
+    status: "Thinking",
+    avatar: AnyView(HBrandIcon(.claude, size: .lg))
+)`,
+      },
+      props: [
+        ['title', 'String', 'required', { en: 'Room or person name, one line, in the capsule.', ko: '방 또는 상대 이름. 캡슐 안 한 줄.' }],
+        ['status', 'String?', 'nil', { en: 'Optional status line under the name. With it the capsule radius is lg, without it md.', ko: '이름 아래 선택 상태 줄. 있으면 캡슐 radius lg, 없으면 md.' }],
+        ['avatar', 'AnyView?', 'nil', { en: 'Content of the 56pt circle; defaults to an initials HAvatar fitted to 48pt.', ko: '56pt 원 안 내용. 기본은 48pt에 맞춘 이니셜 HAvatar.' }],
+        ['start', 'AnyView?', 'nil', { en: 'Leading slot, e.g. back or sidebar button.', ko: '앞쪽 자리. 예: 뒤로, 사이드바 버튼.' }],
+        ['end', 'AnyView?', 'nil', { en: 'Trailing slot, e.g. the room menu.', ko: '뒤쪽 자리. 예: 방 메뉴.' }],
+        ['scrim', 'Bool', 'false', { en: 'Vertical band from surface to transparent behind the head.', ko: '머리 뒤 surface에서 투명으로 사라지는 세로 띠.' }],
+      ],
+      notes: [
+        {
+          en: 'Same geometry as the web PersonaHeader. The capsule uses surface at 72% over ultraThinMaterial, so messages blur behind it as on the web.',
+          ko: '웹 PersonaHeader와 같은 기하입니다. 캡슐은 ultraThinMaterial 위 surface 72%라 웹처럼 뒤 메시지가 흐려 보입니다.',
         },
       ],
     },

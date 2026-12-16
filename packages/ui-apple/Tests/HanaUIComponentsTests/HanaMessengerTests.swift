@@ -120,6 +120,13 @@ final class HanaMessengerTests: XCTestCase {
             HText("First")
         }
         let avatarPlain = HAvatar(name: "Hana", colorful: false)
+        let persona = HPersonaHeader(
+            title: "Hana",
+            status: "Replying",
+            start: AnyView(HIconButton(icon: .menu, label: "Open sidebar", variant: .plain, size: .sm) {}),
+            end: AnyView(HIconButton(icon: .moreHorizontal, label: "More", variant: .soft, size: .sm) {})
+        )
+        let personaPlain = HPersonaHeader(title: "Dot", scrim: true)
         XCTAssertNotNil(divider)
         XCTAssertNotNil(unread)
         XCTAssertNotNil(unreadCustom)
@@ -129,5 +136,21 @@ final class HanaMessengerTests: XCTestCase {
         XCTAssertNotNil(headerPlain)
         XCTAssertNotNil(message)
         XCTAssertNotNil(avatarPlain)
+        XCTAssertNotNil(persona)
+        XCTAssertNotNil(personaPlain)
+    }
+
+    func testPersonaHeaderMatchesWebGeometry() {
+        let space = HanaSpace()
+        let radius = HanaRadius()
+        XCTAssertEqual(HPersonaHeader.avatarSize, 56)
+        XCTAssertEqual(HPersonaHeader.capCornerRadius(status: nil, radius: radius), radius.md)
+        XCTAssertEqual(HPersonaHeader.capCornerRadius(status: "", radius: radius), radius.md)
+        XCTAssertEqual(HPersonaHeader.capCornerRadius(status: "Replying", radius: radius), radius.lg)
+        XCTAssertEqual(HPersonaHeader.capOverlap(space: space), 12)
+        XCTAssertEqual(HPersonaHeader.capMinWidth(space: space), 88)
+        // Inner circle space is 56 - 2 * space.s1 = 52; the default avatar is 48 (space.s11), like the web Avatar 48.
+        XCTAssertEqual(HPersonaHeader.avatarSize - space.s1 * 2, 52)
+        XCTAssertEqual(space.s11, 48)
     }
 }

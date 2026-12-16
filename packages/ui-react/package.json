@@ -1,6 +1,6 @@
 {
   "name": "@dokdo2013/hana-ui-react",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "license": "MIT",
   "type": "module",
   "description": "Hana UI for React: components built on Base UI.",

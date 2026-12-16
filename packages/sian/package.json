@@ -1,6 +1,6 @@
 {
   "name": "@dokdo2013/hana-ui-sian",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "license": "MIT",
   "type": "module",
   "description": "Hana UI 시안 도구: 실제 앱과 같은 환경에서 Hana UI 컴포넌트로만 시안을 그리고, 공식 Playwright 컨테이너에서 찍고, 승인한 이미지를 잠가 구현 화면과 비교한다.",

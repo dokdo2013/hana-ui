@@ -957,6 +957,16 @@
         "macos": "native"
       },
       "notes": "Bar centre conversation head: avatar 24, name and an optional status line at a fixed height."
+    },
+    "persona-header": {
+      "tier": "core",
+      "platforms": {
+        "web": "native",
+        "compose": "native",
+        "ios": "native",
+        "macos": "native"
+      },
+      "notes": "Messenger conversation head floating over the conversation: 56 profile circle, name capsule overlapping it, start and end slots, optional scrim."
     }
   }
 }
