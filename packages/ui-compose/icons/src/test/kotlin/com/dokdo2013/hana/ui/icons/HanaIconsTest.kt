@@ -7,7 +7,7 @@ import org.junit.Test
 class HanaIconsTest {
     @Test
     fun uiIconCatalogComplete() {
-        assertEquals(204, HIconName.entries.size)
+        assertEquals(206, HIconName.entries.size)
         assertEquals(HIconName.Search, HIconName.resolve("search"))
         assertEquals(HIconName.Repeat, HIconName.fromRaw("repeat"))
         assertNotEquals(

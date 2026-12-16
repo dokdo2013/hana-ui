@@ -154,7 +154,7 @@ final class HanaUITokensTests: XCTestCase {
     }
 
     func testUIIconsCountAndResolve() {
-        XCTAssertEqual(HIconName.allCases.count, 204)
+        XCTAssertEqual(HIconName.allCases.count, 206)
         XCTAssertEqual(HIconName.resolve("search"), .search)
         XCTAssertEqual(HIconName.search.assetName(weight: .regular), "ui/search")
         XCTAssertEqual(HIconName.search.assetName(weight: .bold), "ui/search-bold")
