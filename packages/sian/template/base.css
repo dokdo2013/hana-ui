@@ -8,3 +8,12 @@ body {
 #root {
   min-height: 100vh;
 }
+
+/* 보드·목록은 길게 찍는다: 앱 CSS가 html·body·#root 높이를 고정해도 이 화면에서만 푼다. */
+html:has([data-sian-board]),
+html:has([data-sian-board]) body,
+html:has([data-sian-board]) #root {
+  height: auto;
+  min-height: 100vh;
+  overflow: visible;
+}
