@@ -150,7 +150,6 @@ const doc: PatternDoc = {
   guidelines: [
     { kind: 'do', text: { en: 'Fetch the last message for every room so every row has a preview and a time.', ko: '방마다 마지막 메시지를 가져와 모든 행에 미리보기와 시각을 둡니다.' } },
     { kind: 'do', text: { en: 'Show the first load as message-shaped Skeleton, never an empty column.', ko: '첫 로딩은 메시지 모양 Skeleton으로. 빈 열을 보이지 않습니다.' } },
-    { kind: 'dont', text: { en: 'Float a pill or a large logo block over the conversation as its header.', ko: '대화 위에 떠 있는 알약이나 큰 로고 블록을 머리로 쓰지 않습니다.' } },
     { kind: 'dont', text: { en: 'Change the composer anatomy per room. Leave out a button the room cannot use, keep the rows.', ko: '방마다 작성창 해부를 바꾸지 않습니다. 쓸 수 없는 버튼은 빼고 줄 수는 그대로.' } },
     { kind: 'dont', text: { en: 'Use the task thread layout (AI Conversation) for a room that lasts: it has no dates or times.', ko: '오래 이어지는 방에 작업 스레드 틀(AI Conversation)을 쓰지 않습니다. 날짜와 시각이 없습니다.' } },
   ],
