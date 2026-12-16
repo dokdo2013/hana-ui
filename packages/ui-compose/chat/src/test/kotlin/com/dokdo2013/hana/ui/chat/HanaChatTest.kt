@@ -4,6 +4,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import androidx.compose.ui.unit.dp
+import com.dokdo2013.hana.ui.tokens.HanaRadius
+import com.dokdo2013.hana.ui.tokens.HanaSpace
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
@@ -210,5 +213,19 @@ class HanaChatTest {
         assertEquals(false to true, hanaMessageTightCorners(HMessageGroup.First))
         assertEquals(true to true, hanaMessageTightCorners(HMessageGroup.Middle))
         assertEquals(true to false, hanaMessageTightCorners(HMessageGroup.Last))
+    }
+
+    @Test
+    fun personaHeaderMatchesWebGeometry() {
+        val space = HanaSpace()
+        val radius = HanaRadius()
+        assertEquals(56.dp, HPersonaHeaderAvatarSize)
+        assertEquals(radius.md, hanaPersonaCapRadius(null, radius))
+        assertEquals(radius.md, hanaPersonaCapRadius("", radius))
+        assertEquals(radius.lg, hanaPersonaCapRadius("Replying", radius))
+        assertEquals(12.dp, hanaPersonaCapOverlap(space))
+        assertEquals(88.dp, hanaPersonaCapMinWidth(space))
+        // Inner circle space is 56 - 2 * space.s1 = 48, the default HAvatar Lg diameter (space.s11).
+        assertEquals(space.s11, HPersonaHeaderAvatarSize - space.s1 * 2)
     }
 }

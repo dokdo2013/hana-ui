@@ -49,16 +49,14 @@ const messenger = tr(`function Messenger() {
             </Sidebar.Content>
           </Sidebar.Root>
         }
-        bar={
-          <AppShell.Bar
-            variant="overlay"
-            start={<AppShell.SidebarToggle placement="bar" />}
-            center={<ConversationHeader title={current.title} status={current.running ? '«Replying|답하는 중»' : undefined} onClick={() => {}} />}
-            end={<IconButton label="«More|더 보기»" size="sm"><DotsThree /></IconButton>}
-          />
-        }
       >
-        <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+        <section style={{ position: 'relative', height: '100%', display: 'flex', flexDirection: 'column' }} aria-label={current.title}>
+          <PersonaHeader
+            title={current.title}
+            status={current.running ? '«Replying|답하는 중»' : undefined}
+            start={<AppShell.SidebarToggle placement="bar" />}
+            end={<IconButton label="«More|더 보기»" size="sm" variant="soft"><DotsThree /></IconButton>}
+          />
           <div style={{ flex: 1, minHeight: 0 }}>
             <Conversation.Root>
               <Conversation.Content>
@@ -84,7 +82,7 @@ const messenger = tr(`function Messenger() {
               </PromptInput.Toolbar>
             </PromptInput.Root>
           </div>
-        </div>
+        </section>
       </AppShell>
     </div>
   );
@@ -125,23 +123,23 @@ const doc: PatternDoc = {
     { title: { en: 'First Load', ko: '첫 로딩' }, description: { en: 'Before the first page of messages: Skeleton in the shape of three messages.', ko: '메시지 첫 페이지 전: 메시지 세 개 모양의 Skeleton.' }, code: firstLoad, align: 'stretch' },
   ],
   structure: [
-    ['AppShell barPlacement="main"', { en: 'Sidebar from top to bottom, Bar over the conversation column. Sidebar header and Bar share one 52px row.', ko: '사이드바는 위에서 아래까지, Bar는 대화 열 위. 사이드바 머리와 Bar가 52px 한 줄.' }],
+    ['AppShell barPlacement="main"', { en: 'Sidebar from top to bottom, the conversation column next to it. No top bar over the conversation.', ko: '사이드바는 위에서 아래까지, 그 옆이 대화 열. 대화 위에 위 바를 두지 않음.' }],
     ['Sidebar.Header > AppShell.SidebarToggle', { en: 'The one sidebar button while the sidebar is open.', ko: '사이드바가 열려 있을 때의 유일한 사이드바 버튼.' }],
     ['Sidebar.Group > ConversationListItem', { en: 'Pinned rooms, then the rest by last message.', ko: '고정한 방, 그다음 마지막 메시지 순.' }],
-    ['AppShell.Bar variant="overlay"', { en: 'Main surface, no border. A soft fade appears below once the conversation scrolls.', ko: '본문 표면, 경계선 없음. 대화가 스크롤되면 아래에 부드러운 페이드.' }],
-    ['AppShell.Bar start > AppShell.SidebarToggle placement="bar"', { en: 'Shown only while the sidebar is closed or on narrow screens.', ko: '사이드바가 닫혔거나 좁은 화면에서만.' }],
-    ['AppShell.Bar center > ConversationHeader', { en: 'Avatar 24, name and one status line. Truly centred.', ko: '아바타 24, 이름, 상태 한 줄. 정확히 가운데.' }],
+    ['section (position: relative) > PersonaHeader', { en: 'Floats over the conversation: 56 profile circle in the centre, name capsule under it. Truly centred.', ko: '대화 위에 떠 있음: 가운데 56 프로필 원, 그 아래 이름 캡슐. 정확히 가운데.' }],
+    ['PersonaHeader start > AppShell.SidebarToggle placement="bar"', { en: 'Shown only while the sidebar is closed or on narrow screens.', ko: '사이드바가 닫혔거나 좁은 화면에서만.' }],
+    ['PersonaHeader end > IconButton variant="soft"', { en: 'Room menu (More). Round.', ko: '방 메뉴(더 보기). 원형.' }],
     ['Conversation.DateDivider', { en: 'Before the first message of each day (groupMessages inserts it).', ko: '날마다 첫 메시지 앞(groupMessages가 넣음).' }],
     ['Conversation.UnreadDivider', { en: 'Before the first unread message, once.', ko: '안 읽은 첫 메시지 앞, 한 번.' }],
     ['Message.Root group time', { en: 'Same sender within 5 minutes forms a group. Time under the last message of the group.', ko: '같은 보낸이가 5분 안이면 한 묶음. 시각은 묶음 마지막 아래.' }],
     ['PromptInput', { en: 'One composer per app, same anatomy in every room.', ko: '앱마다 작성창 하나, 모든 방에서 같은 해부.' }],
   ],
   specs: [
-    [{ en: 'Bar', ko: 'Bar' }, { en: '`--shell-bar-height` 52px, same as `Sidebar.Header`. Centre title within 1px of the real centre.', ko: '`--shell-bar-height` 52px, `Sidebar.Header`와 같음. 가운데 제목은 실제 가운데에서 1px 안.' }],
-    [{ en: 'Fade', ko: '페이드' }, { en: '`--space-6` (16px) below the overlay Bar, only after the conversation scrolls. None at scroll 0.', ko: 'overlay Bar 아래 `--space-6`(16px), 대화가 스크롤된 뒤에만. 스크롤 0이면 없음.' }],
+    [{ en: 'Head', ko: '머리' }, { en: 'PersonaHeader: inset `--space-5` `--space-4`, circle 56 with `--space-1` padding, capsule overlaps it by `--space-5`, radius md (lg with a status), glass surface 72% with blur 16px. Centre within 1px of the real centre.', ko: 'PersonaHeader: inset `--space-5` `--space-4`, 원 56에 안쪽 `--space-1`, 캡슐이 원과 `--space-5` 겹침, radius md(상태가 있으면 lg), 유리 surface 72%와 blur 16px. 가운데는 실제 가운데에서 1px 안.' }],
+    [{ en: 'First message', ko: '첫 메시지' }, { en: 'Starts below the head: `Conversation.Content` padding-top `calc(--space-12 + --space-10 + --space-5)` (116px).', ko: '머리 아래에서 시작: `Conversation.Content` 위 여백 `calc(--space-12 + --space-10 + --space-5)`(116px).' }],
     [{ en: 'List row', ko: '목록 행' }, { en: 'Height 64, Avatar 40, title one line with time on the right, preview one line. No preview: "No messages" in tertiary text at the same height.', ko: '높이 64, 아바타 40, 제목 한 줄과 오른쪽 시각, 미리보기 한 줄. 미리보기가 없으면 같은 높이에 tertiary 글 "대화 없음".' }],
     [{ en: 'List time', ko: '목록 시각' }, { en: 'Today "3:12 PM", this year "Dec 15", older "11/6/2025" (ko: 오후 3:12, 12/15, 2025. 11. 6.).', ko: '오늘 "오후 3:12", 올해 "12/15", 그 전 "2025. 11. 6."' }],
-    [{ en: 'Rhythm', ko: '리듬' }, { en: 'Body 15px / 1.7. `--space-9` (32px) between turns, `--space-3` (6px) inside a group. `--space-6` above the first message.', ko: '본문 15px / 1.7. 차례 사이 `--space-9`(32px), 묶음 안 `--space-3`(6px). 첫 메시지 위 `--space-6`.' }],
+    [{ en: 'Rhythm', ko: '리듬' }, { en: 'Body 15px / 1.7. `--space-9` (32px) between turns, `--space-3` (6px) inside a group.', ko: '본문 15px / 1.7. 차례 사이 `--space-9`(32px), 묶음 안 `--space-3`(6px).' }],
     [{ en: 'Group', ko: '묶음' }, { en: 'Same sender, at most 5 minutes apart, same day: `groupMessages(items, { gapMinutes: 5 })`.', ko: '같은 보낸이, 5분 안, 같은 날: `groupMessages(items, { gapMinutes: 5 })`.' }],
     [{ en: 'Date', ko: '날짜' }, { en: 'Today, Yesterday, "Mon, Dec 15", "Nov 6, 2025" (ko: 오늘, 어제, 12월 15일 (월), 2025년 11월 6일). Caption, no line.', ko: '오늘, 어제, 12월 15일 (월), 2025년 11월 6일. 캡션, 줄 없음.' }],
     [{ en: 'Identity', ko: '정체성' }, { en: 'A brand icon when the room has one, otherwise initials Avatar (tone from a name hash). Never the app logo for another entity.', ko: '브랜드 아이콘이 있으면 그것, 없으면 이니셜 Avatar(이름 해시 톤). 다른 개체에 앱 로고를 쓰지 않습니다.' }],
@@ -153,7 +151,7 @@ const doc: PatternDoc = {
     { kind: 'dont', text: { en: 'Change the composer anatomy per room. Leave out a button the room cannot use, keep the rows.', ko: '방마다 작성창 해부를 바꾸지 않습니다. 쓸 수 없는 버튼은 빼고 줄 수는 그대로.' } },
     { kind: 'dont', text: { en: 'Use the task thread layout (AI Conversation) for a room that lasts: it has no dates or times.', ko: '오래 이어지는 방에 작업 스레드 틀(AI Conversation)을 쓰지 않습니다. 날짜와 시각이 없습니다.' } },
   ],
-  components: ['app-shell', 'sidebar', 'conversation-list-item', 'conversation-header', 'conversation', 'message', 'avatar', 'prompt-input', 'skeleton'],
+  components: ['app-shell', 'sidebar', 'conversation-list-item', 'persona-header', 'conversation', 'message', 'avatar', 'prompt-input', 'skeleton'],
 };
 
 export default doc;

@@ -33,7 +33,7 @@ const doc: ComponentDoc = {
   accessibility: [{ en: 'A button when clickable, otherwise plain text.', ko: '누를 수 있으면 버튼, 아니면 글.' }],
   guidelines: [
     { kind: 'do', text: { en: 'Put it in AppShell.Bar center so it stays truly centred.', ko: 'AppShell.Bar center에 두어 정확히 가운데에 오게 합니다.' } },
-    { kind: 'dont', text: { en: 'Float a pill or a large logo block over the conversation instead.', ko: '대신 대화 위에 떠 있는 알약이나 큰 로고 블록을 쓰지 않습니다.' } },
+    { kind: 'do', text: { en: 'For the floating profile head of a messenger room (large avatar circle and name capsule), use PersonaHeader.', ko: '메신저 방의 떠 있는 프로필 머리(큰 아바타 원과 이름 캡슐)는 PersonaHeader를 씁니다.' } },
   ],
   tokens: ['--size-control-md', '--color-state-hover', '--color-text-tertiary'],
 };

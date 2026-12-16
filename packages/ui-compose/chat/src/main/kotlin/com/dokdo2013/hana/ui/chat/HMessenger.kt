@@ -1,6 +1,7 @@
 package com.dokdo2013.hana.ui.chat
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,17 +9,24 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.dokdo2013.hana.ui.core.HAvatar
 import com.dokdo2013.hana.ui.core.HAvatarSize
 import com.dokdo2013.hana.ui.core.HBadge
@@ -31,7 +39,10 @@ import com.dokdo2013.hana.ui.core.HanaStrings
 import com.dokdo2013.hana.ui.core.LocalHanaStrings
 import com.dokdo2013.hana.ui.core.currentHanaLocale
 import com.dokdo2013.hana.ui.core.hanaClickable
+import com.dokdo2013.hana.ui.tokens.HanaRadius
+import com.dokdo2013.hana.ui.tokens.HanaSpace
 import com.dokdo2013.hana.ui.tokens.HanaTheme
+import com.dokdo2013.hana.ui.tokens.hanaShadow
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -367,5 +378,115 @@ fun HConversationHeader(
                 )
             }
         }
+    }
+}
+
+/** Diameter of the [HPersonaHeader] profile circle (web PersonaHeader 56px). */
+val HPersonaHeaderAvatarSize = 56.dp
+
+/** Capsule corner radius of [HPersonaHeader]: md, lg while a status line shows (web data-status='active'). */
+fun hanaPersonaCapRadius(status: String?, radius: HanaRadius): Dp =
+    if (status.isNullOrBlank()) radius.md else radius.lg
+
+/** How far the [HPersonaHeader] capsule slides up under the circle (web margin-top -space-5). */
+fun hanaPersonaCapOverlap(space: HanaSpace): Dp = space.s5
+
+/** Minimum capsule width of [HPersonaHeader] (web min-width space-12 + space-8). */
+fun hanaPersonaCapMinWidth(space: HanaSpace): Dp = space.s12 + space.s8
+
+/**
+ * Messenger conversation head that floats over the conversation (approved design, same geometry as the web PersonaHeader):
+ * a 56 profile circle in the centre, the name capsule under it overlapping the circle by space.s5, and start and end slots
+ * of equal width so the centre stays centred. Put it on top of the conversation in a Box, aligned to the top.
+ * [scrim] lays a vertical band from the surface colour to transparent behind the head (off by default).
+ */
+@Composable
+fun HPersonaHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+    status: String? = null,
+    avatar: (@Composable () -> Unit)? = null,
+    start: (@Composable () -> Unit)? = null,
+    end: (@Composable () -> Unit)? = null,
+    scrim: Boolean = false,
+) {
+    val space = HanaTheme.space
+    val radius = HanaTheme.radius
+    val colors = HanaTheme.color
+    val border = HanaTheme.border
+    val shadow = HanaTheme.shadow
+    val capShape = RoundedCornerShape(hanaPersonaCapRadius(status, radius))
+    val overlap = hanaPersonaCapOverlap(space)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(
+                if (scrim) {
+                    Modifier.background(
+                        Brush.verticalGradient(
+                            0f to colors.surface,
+                            0.45f to colors.surface,
+                            1f to Color.Transparent,
+                        ),
+                    )
+                } else {
+                    Modifier
+                },
+            )
+            .padding(start = space.s4, end = space.s4, top = space.s5, bottom = if (scrim) space.s6 else space.s0),
+        horizontalArrangement = Arrangement.spacedBy(space.s2),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.TopStart) { start?.invoke() }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                modifier = Modifier
+                    .zIndex(1f)
+                    .size(HPersonaHeaderAvatarSize)
+                    .hanaShadow(shadow.sm, radius.full)
+                    .clip(CircleShape)
+                    .background(colors.surface)
+                    .border(border.thin, colors.border, CircleShape)
+                    .padding(space.s1),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (avatar != null) avatar() else HAvatar(name = title, size = HAvatarSize.Lg)
+            }
+            Column(
+                modifier = Modifier
+                    .layout { measurable, constraints ->
+                        val placeable = measurable.measure(constraints)
+                        val up = overlap.roundToPx()
+                        layout(placeable.width, (placeable.height - up).coerceAtLeast(0)) {
+                            placeable.place(0, -up)
+                        }
+                    }
+                    .widthIn(min = hanaPersonaCapMinWidth(space))
+                    .hanaShadow(shadow.sm, hanaPersonaCapRadius(status, radius))
+                    .clip(capShape)
+                    .background(colors.surface.copy(alpha = 0.72f))
+                    .border(border.thin, colors.border, capShape)
+                    .padding(start = space.s5, end = space.s5, top = space.s2 + space.s4, bottom = space.s2),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                HText(
+                    text = title,
+                    variant = HTextVariant.Body,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (!status.isNullOrBlank()) {
+                    HText(
+                        text = status,
+                        variant = HTextVariant.Caption,
+                        tone = HTextTone.Tertiary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.TopEnd) { end?.invoke() }
     }
 }

@@ -21,7 +21,7 @@ export type ConversationHeaderProps = {
   ref?: React.Ref<HTMLElement>;
 };
 
-/** 대화 화면 위 바 가운데의 머리. 높이 고정, 폭만 내용에 맞춰 바뀐다. 떠 있는 알약·큰 로고를 쓰지 않는다 */
+/** 대화 화면 위 바 가운데의 머리. 높이 고정, 폭만 내용에 맞춰 바뀐다. 메신저 대화 화면의 떠 있는 프로필 머리는 PersonaHeader */
 export function ConversationHeader({ title, status, leading, onClick, href, render, className, style, ref, ...rest }: ConversationHeaderProps) {
   const link = render ?? (href !== undefined ? <a href={href} /> : undefined);
   const interactive = !!link || !!onClick;

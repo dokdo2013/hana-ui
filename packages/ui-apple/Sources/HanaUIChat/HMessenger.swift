@@ -375,3 +375,136 @@ public struct HConversationHeader: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+/// Messenger conversation head that floats over the conversation (approved design, same geometry as the web PersonaHeader):
+/// a 56pt profile circle in the centre, the name capsule under it overlapping the circle by `space.s5`, and start and end
+/// slots of equal width so the centre stays centred. Put it on top of the conversation in a ZStack aligned to the top.
+/// `scrim` lays a vertical band from the surface colour to transparent behind the head (off by default).
+public struct HPersonaHeader: View {
+    @Environment(\.hanaTheme) private var theme
+
+    /// Diameter of the profile circle (web PersonaHeader 56px).
+    public static let avatarSize: CGFloat = 56
+
+    /// Capsule corner radius: md, lg while a status line shows (web `data-status='active'`).
+    public static func capCornerRadius(status: String?, radius: HanaRadius) -> CGFloat {
+        if let status, !status.isEmpty { return radius.lg }
+        return radius.md
+    }
+
+    /// How far the capsule slides up under the circle (web `margin-top: -space-5`).
+    public static func capOverlap(space: HanaSpace) -> CGFloat { space.s5 }
+
+    /// Minimum capsule width (web `min-width: space-12 + space-8`).
+    public static func capMinWidth(space: HanaSpace) -> CGFloat { space.s12 + space.s8 }
+
+    private let title: String
+    private let status: String?
+    private let avatar: AnyView?
+    private let start: AnyView?
+    private let end: AnyView?
+    private let scrim: Bool
+
+    public init(
+        title: String,
+        status: String? = nil,
+        avatar: AnyView? = nil,
+        start: AnyView? = nil,
+        end: AnyView? = nil,
+        scrim: Bool = false
+    ) {
+        self.title = title
+        self.status = status
+        self.avatar = avatar
+        self.start = start
+        self.end = end
+        self.scrim = scrim
+    }
+
+    private var hasStatus: Bool {
+        if let status, !status.isEmpty { return true }
+        return false
+    }
+
+    private var circle: some View {
+        ZStack {
+            if let avatar {
+                avatar
+            } else {
+                // Inner space is 56 - 2 * space.s1 = 48 (web Avatar 48); HAvatar .lg is 52, scaled to fit.
+                HAvatar(name: title, size: .lg)
+                    .scaleEffect(theme.space.s11 / HAvatarSize.lg.diameter)
+            }
+        }
+        .frame(width: Self.avatarSize - theme.space.s1 * 2, height: Self.avatarSize - theme.space.s1 * 2)
+        .padding(theme.space.s1)
+        .background(Circle().fill(theme.color.surface))
+        .overlay(Circle().stroke(theme.color.border, lineWidth: theme.border.thin))
+        .hanaShadow(.sm)
+        .zIndex(1)
+    }
+
+    private var capsule: some View {
+        let shape = RoundedRectangle(cornerRadius: Self.capCornerRadius(status: status, radius: theme.radius), style: .continuous)
+        return VStack(spacing: 0) {
+            Text(title)
+                .hanaText(theme.typography.body)
+                .fontWeight(.semibold)
+                .foregroundStyle(theme.color.textPrimary)
+                .lineLimit(1)
+                .accessibilityAddTraits(.isHeader)
+            if let status, hasStatus {
+                Text(status)
+                    .hanaText(theme.typography.caption)
+                    .foregroundStyle(theme.color.textTertiary)
+                    .lineLimit(1)
+            }
+        }
+        .padding(.horizontal, theme.space.s5)
+        .padding(.top, theme.space.s2 + theme.space.s4)
+        .padding(.bottom, theme.space.s2)
+        .frame(minWidth: Self.capMinWidth(space: theme.space))
+        .background(shape.fill(theme.color.surface.opacity(0.72)))
+        .background(.ultraThinMaterial, in: shape)
+        .overlay(shape.stroke(theme.color.border, lineWidth: theme.border.thin))
+        .hanaShadow(.sm)
+        .padding(.top, -Self.capOverlap(space: theme.space))
+    }
+
+    public var body: some View {
+        HStack(alignment: .top, spacing: theme.space.s2) {
+            HStack(spacing: 0) {
+                start
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity)
+            VStack(spacing: 0) {
+                circle
+                capsule
+            }
+            .fixedSize()
+            HStack(spacing: 0) {
+                Spacer(minLength: 0)
+                end
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .padding(.horizontal, theme.space.s4)
+        .padding(.top, theme.space.s5)
+        .padding(.bottom, scrim ? theme.space.s6 : 0)
+        .background {
+            if scrim {
+                LinearGradient(
+                    stops: [
+                        .init(color: theme.color.surface, location: 0),
+                        .init(color: theme.color.surface, location: 0.45),
+                        .init(color: theme.color.surface.opacity(0), location: 1),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .allowsHitTesting(false)
+            }
+        }
+    }
+}

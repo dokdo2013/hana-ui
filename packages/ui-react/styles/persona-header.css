@@ -1,0 +1,123 @@
+/* 메신저 대화 머리 (PersonaHeader): 현우님 승인 디자인(톡모아 .chat-head, 3d352a2). 값을 바꾸지 않는다.
+   대화 위에 떠 있는 페르소나 머리. 가운데 아바타 원이 위(주인공), 그 아래에 이름 캡슐이 붙는다.
+   캡슐은 반투명 유리에 이름과 상태 한 줄을 담는다. 구분선·바탕 띠 없음.
+   부모 요소에 position: relative가 있어야 한다(머리가 그 안에서 absolute로 뜬다). */
+.h-persona-header {
+  position: absolute;
+  inset: var(--space-5) var(--space-4) auto;
+  z-index: var(--z-index-sticky);
+  display: grid;
+  /* 왼쪽·오른쪽 칸을 항상 같은 폭으로 두어, 여는 버튼이 없어도 가운데가 정확히 가운데에 온다. */
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+/* scrim(선택, 기본 꺼짐): 머리 뒤에 본문 배경색에서 투명으로 사라지는 띠. 머리가 쌓임 맥락(z-index)을 만들어
+   띠는 원·캡슐 뒤, 본문 위에 온다. 꺼져 있으면 모양이 하나도 바뀌지 않는다. */
+.h-persona-header[data-scrim]::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  left: calc(var(--space-4) * -1);
+  right: calc(var(--space-4) * -1);
+  top: calc(var(--space-5) * -1);
+  bottom: calc(var(--space-6) * -1);
+  background: linear-gradient(
+    to bottom,
+    var(--shell-main-bg, var(--color-surface)) 0%,
+    var(--shell-main-bg, var(--color-surface)) 45%,
+    transparent 100%
+  );
+}
+
+.h-persona-header > * {
+  pointer-events: auto;
+}
+
+.h-persona-header-start {
+  justify-self: start;
+  display: flex;
+}
+
+.h-persona-header-end {
+  justify-self: end;
+  display: flex;
+}
+
+.h-persona-header-center {
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 오른쪽 자리의 IconButton은 왼쪽 여는 버튼과 같은 원형(승인된 머리 모양). 왼쪽 자리는 그대로. */
+.h-persona-header-end .h-iconbtn {
+  border-radius: var(--radius-full);
+}
+
+/* 프로필 원 타일(톡모아 .agent-mark + [data-size='head']): 56 원, 안쪽 여백 space-1, 원이 캡슐 위에 올라온다. */
+.h-persona-header-avatar {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 56px;
+  height: 56px;
+  padding: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 var(--border-width-thin) var(--color-border),
+    var(--shadow-sm);
+}
+
+/* 이름 캡슐: 아바타 원 아래 끝 뒤로 들어가 겹치고, 이름·상태는 원 아래에 보인다.
+   상태 줄이 없으면 캡슐이 이름 한 줄 높이로 줄어든다. */
+.h-persona-header-cap {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  justify-items: center;
+  box-sizing: border-box;
+  min-width: calc(var(--space-12) + var(--space-8));
+  margin-top: calc(var(--space-5) * -1);
+  padding: var(--space-2) var(--space-5);
+  padding-top: calc(var(--space-2) + var(--space-4));
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface) 72%, transparent);
+  -webkit-backdrop-filter: saturate(1.5) blur(16px);
+  backdrop-filter: saturate(1.5) blur(16px);
+  box-shadow: var(--shadow-sm), inset 0 0 0 var(--border-width-thin) var(--color-border);
+  transition: padding var(--duration-base) var(--easing-standard);
+}
+
+/* 상태가 있을 때만 캡슐이 둥글게 부풀고, 없으면 이름 한 줄 높이로 조인다. */
+.h-persona-header-cap[data-status='active'] {
+  border-radius: var(--radius-lg);
+}
+
+.h-persona-header-cap > .h-persona-header-title {
+  margin: 0;
+  font-size: var(--text-body-size);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--text-label-lh);
+}
+
+.h-persona-header-status {
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-lh);
+}
+
+/* 첫 메시지는 떠 있는 머리 아래에서 시작한다(톡모아와 같은 위 여백).
+   Conversation 기본 위 여백(--space-6)은 위 바 아래를 가정해서, 떠 있는 머리에 가린다. */
+.h-persona-header + * .h-convo-content {
+  padding-top: calc(var(--space-12) + var(--space-10) + var(--space-5));
+}
+
+@media (prefers-reduced-motion: reduce) { .h-persona-header-cap { transition: none; } }
