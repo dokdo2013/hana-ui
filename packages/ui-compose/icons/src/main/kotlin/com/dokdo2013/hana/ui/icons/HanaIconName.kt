@@ -75,6 +75,8 @@ enum class HIconName(
     FastForward("fast-forward", R.drawable.hana_ic_fast_forward, R.drawable.hana_ic_fast_forward_bold, R.drawable.hana_ic_fast_forward_fill),
     Rewind("rewind", R.drawable.hana_ic_rewind, R.drawable.hana_ic_rewind_bold, R.drawable.hana_ic_rewind_fill),
     Star("star", R.drawable.hana_ic_star, R.drawable.hana_ic_star_bold, R.drawable.hana_ic_star_fill),
+    Bookmark("bookmark", R.drawable.hana_ic_bookmark, R.drawable.hana_ic_bookmark_bold, R.drawable.hana_ic_bookmark_fill),
+    Pin("pin", R.drawable.hana_ic_pin, R.drawable.hana_ic_pin_bold, R.drawable.hana_ic_pin_fill),
     Heart("heart", R.drawable.hana_ic_heart, R.drawable.hana_ic_heart_bold, R.drawable.hana_ic_heart_fill),
     Eye("eye", R.drawable.hana_ic_eye, R.drawable.hana_ic_eye_bold, R.drawable.hana_ic_eye_fill),
     EyeOff("eye-off", R.drawable.hana_ic_eye_off, R.drawable.hana_ic_eye_off_bold, R.drawable.hana_ic_eye_off_fill),
@@ -467,6 +469,16 @@ enum class HIconName(
                 putIfAbsent("star", Star)
                 putIfAbsent("star", Star)
                 putIfAbsent("starborder", Star)
+                putIfAbsent("bookmark", Bookmark)
+                putIfAbsent("bookmark-simple", Bookmark)
+                putIfAbsent("bookmark", Bookmark)
+                putIfAbsent("bookmarksimple", Bookmark)
+                putIfAbsent("bookmarkborder", Bookmark)
+                putIfAbsent("pin", Pin)
+                putIfAbsent("push-pin", Pin)
+                putIfAbsent("pin", Pin)
+                putIfAbsent("pushpin", Pin)
+                putIfAbsent("pinoutlined", Pin)
                 putIfAbsent("heart", Heart)
                 putIfAbsent("favorite", Heart)
                 putIfAbsent("favoriteborder", Heart)

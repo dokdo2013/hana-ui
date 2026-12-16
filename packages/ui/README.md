@@ -6,7 +6,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-52525b?style=flat-square" alt="MIT License" /></a>
 </p>
 
-Platform-neutral core of [Hana UI](https://ui.hanalabs.kr): **209 DTCG base tokens**, **Geist + Pretendard Variable fonts**, **204 UI icons (3 weights)**, and **600 brand marks** compiled from a single source of truth into Web CSS/JS, Android Jetpack Compose, and Apple SwiftUI.
+Platform-neutral core of [Hana UI](https://ui.hanalabs.kr): **209 DTCG base tokens**, **Geist + Pretendard Variable fonts**, **206 UI icons (3 weights)**, and **600 brand marks** compiled from a single source of truth into Web CSS/JS, Android Jetpack Compose, and Apple SwiftUI.
 
 ## Install
 
@@ -43,7 +43,7 @@ Bundled under `fonts/` and exposed via `@dokdo2013/hana-ui/fonts/*` (SIL Open Fo
 
 | Set | Count | Weights / Variants | Output |
 | --- | --- | --- | --- |
-| **UI Icons** (Phosphor, MIT) | 204 | `regular`, `bold`, `fill` | `@dokdo2013/hana-ui/icons`, Android `VectorDrawable`, Apple `Icons.xcassets` |
+| **UI Icons** (Phosphor, MIT) | 206 | `regular`, `bold`, `fill` | `@dokdo2013/hana-ui/icons`, Android `VectorDrawable`, Apple `Icons.xcassets` |
 | **Brand Marks** | 600 | `mono`, `color` | `@dokdo2013/hana-ui/icons`, Android `VectorDrawable`, Apple `Icons.xcassets` |
 
 ### Brand Color Variant Availability

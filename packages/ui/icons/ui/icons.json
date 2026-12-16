@@ -255,6 +255,14 @@
       "phosphor": "star",
       "aliases": ["Star", "StarBorder"]
     },
+    "bookmark": {
+      "phosphor": "bookmark-simple",
+      "aliases": ["Bookmark", "BookmarkSimple", "BookmarkBorder"]
+    },
+    "pin": {
+      "phosphor": "push-pin",
+      "aliases": ["Pin", "PushPin", "PinOutlined"]
+    },
     "heart": {
       "phosphor": "heart",
       "aliases": ["Favorite", "FavoriteBorder", "Heart"]

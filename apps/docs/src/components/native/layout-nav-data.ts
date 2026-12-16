@@ -1828,7 +1828,7 @@ FlowRow(
 }`,
       },
       props: [
-        ['name', 'HIconName', '', { en: 'Generated icon enum (204 monochrome Phosphor MIT icons; supports HIconName.resolve(query)).', ko: '204개 단색 Phosphor MIT 아이콘 enum(HIconName.resolve(query) 지원).' }],
+        ['name', 'HIconName', '', { en: 'Generated icon enum (206 monochrome Phosphor MIT icons; supports HIconName.resolve(query)).', ko: '206개 단색 Phosphor MIT 아이콘 enum(HIconName.resolve(query) 지원).' }],
         ['size', 'Dp | HIconSize', 'HIconSize.Md.dp', { en: 'Square dimension in Dp or HIconSize preset: Sm (16dp), Md (20dp), Lg (24dp).', ko: 'Dp 또는 HIconSize 프리셋: Sm(16dp), Md(20dp), Lg(24dp).' }],
         ['weight', 'HIconWeight', 'HIconWeight.Regular', { en: 'Stroke/fill weight: Regular, Bold, or Fill.', ko: '선 굵기 및 채움 스타일: Regular, Bold, Fill.' }],
         ['tint', 'Color', 'LocalHanaContentColor.current', { en: 'ColorFilter tint; pass Color.Unspecified to keep raw drawable colors.', ko: 'ColorFilter 틴트. Color.Unspecified를 넘기면 원본 드로어블 색을 유지합니다.' }],
@@ -1837,8 +1837,8 @@ FlowRow(
       ],
       notes: [
         {
-          en: 'All 204 icons x 3 weights (Regular, Bold, Fill) ship as precompiled Android VectorDrawables in hana-ui-icons with automatic LocalHanaContentColor tint inheritance.',
-          ko: '204개 아이콘 x 3가지 굵기(Regular, Bold, Fill)가 hana-ui-icons의 사전 컴파일된 Android VectorDrawable로 제공되며 LocalHanaContentColor를 자동 상속합니다.',
+          en: 'All 206 icons x 3 weights (Regular, Bold, Fill) ship as precompiled Android VectorDrawables in hana-ui-icons with automatic LocalHanaContentColor tint inheritance.',
+          ko: '206개 아이콘 x 3가지 굵기(Regular, Bold, Fill)가 hana-ui-icons의 사전 컴파일된 Android VectorDrawable로 제공되며 LocalHanaContentColor를 자동 상속합니다.',
         },
         {
           en: 'Use HIconWeight.Fill for active HTabBar and HSidebar icons so selected navigation destinations remain unmistakable at small sizes.',
@@ -1901,7 +1901,7 @@ struct StatusIconView: View {
 }`,
       },
       props: [
-        ['name', 'HIconName', '', { en: 'Generated icon enum case (204 Phosphor MIT icons; supports HIconName.resolve(_:)).', ko: '204개 Phosphor MIT 아이콘 enum 케이스(HIconName.resolve(_:) 지원).' }],
+        ['name', 'HIconName', '', { en: 'Generated icon enum case (206 Phosphor MIT icons; supports HIconName.resolve(_:)).', ko: '206개 Phosphor MIT 아이콘 enum 케이스(HIconName.resolve(_:) 지원).' }],
         ['size', 'HIconSize', '.md', { en: 'Point size preset: .sm, .md, .lg, or .custom(CGFloat).', ko: '크기 프리셋: .sm, .md, .lg, .custom(CGFloat).' }],
         ['weight', 'HIconWeight', '.regular', { en: 'Icon weight variant: .regular, .bold, or .fill.', ko: '아이콘 굵기 변형: .regular, .bold, .fill.' }],
         ['color', 'Color?', 'nil', { en: 'Optional foreground tint; inherits SwiftUI .foregroundStyle when nil.', ko: '선택 전경색. nil이면 부모 SwiftUI .foregroundStyle을 상속합니다.' }],

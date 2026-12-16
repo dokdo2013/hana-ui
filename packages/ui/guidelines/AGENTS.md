@@ -71,7 +71,8 @@
 
 - 작업마다 새 스레드를 여는 에이전트 대화는 AI Conversation, 며칠씩 이어지는 방(사람·에이전트 메신저)은 Messenger를 쓴다. 메신저는 목록 미리보기·시각, 날짜 구분, 메시지 묶음·시각이 있어야 한다.
 - 대화 화면은 `AppShell barPlacement="main"` + `AppShell.Bar variant="overlay"`로 사이드바 머리와 바를 52px 한 줄에 맞춘다.
-- 화면을 내보내기 전에 [기준 수준](./quality-bar.md)의 11개 조건을 확인한다.
+- 화면을 내보내기 전에 [기준 수준](./quality-bar.md)의 12개 조건을 확인한다.
+- 새 화면이나 화면 구성 변경은 코드보다 시안을 먼저 만든다. 시안은 `@dokdo2013/hana-ui-sian`으로, 그 레포 안에서 Hana UI 컴포넌트와 실제 부품으로만 그린다. 글 설명·그림 도구·손 HTML 시안은 만들지 않는다([시안](./sian.md)).
 
 ### 표면 위계와 캔버스 배색 (`AppShell` surface · `--color-surface-subtle`)
 
@@ -126,5 +127,6 @@
 - [Tabs 쓰는 기준](./tabs.md): 밑줄과 pill 모양 중 선택하는 기준
 - [Tag 쓰는 기준](./tag.md): Tag와 Badge, StatusDot 중 선택하는 기준
 - [기준 수준](./quality-bar.md): 화면을 내보내기 전 통과해야 하는 측정 가능한 조건
+- [시안](./sian.md): Hana UI 컴포넌트로만 시안을 만들고 승인 이미지로 구현을 잠그는 절차
 - 화면 패턴: 문서 사이트 `#/patterns/<패턴>`
 - 컴포넌트별 문서: 문서 사이트 `#/components/<컴포넌트>`

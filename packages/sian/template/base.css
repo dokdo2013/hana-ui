@@ -1,0 +1,10 @@
+/* 실제 앱의 바탕 배치와 같게 둔다(앱 CSS에 이미 있으면 그것을 main.tsx에서 가져오고 이 파일은 지운다). 배치만 쓴다. */
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+#root {
+  min-height: 100vh;
+}

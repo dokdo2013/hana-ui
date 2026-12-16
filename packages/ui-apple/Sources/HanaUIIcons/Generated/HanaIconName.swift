@@ -70,6 +70,8 @@ public enum HIconName: String, CaseIterable, Sendable, Hashable {
     case fastForward = "fast-forward"
     case rewind = "rewind"
     case star = "star"
+    case bookmark = "bookmark"
+    case pin = "pin"
     case heart = "heart"
     case eye = "eye"
     case eyeOff = "eye-off"
@@ -225,7 +227,7 @@ public enum HIconName: String, CaseIterable, Sendable, Hashable {
 
     private static let aliasLookup: [String: HIconName] = {
         var map: [String: HIconName] = [:]
-        map.reserveCapacity(693)
+        map.reserveCapacity(703)
         if map["arrow-left"] == nil { map["arrow-left"] = .arrowLeft }
         if map["arrowleft"] == nil { map["arrowleft"] = .arrowLeft }
         if map["arrowback"] == nil { map["arrowback"] = .arrowLeft }
@@ -463,6 +465,16 @@ public enum HIconName: String, CaseIterable, Sendable, Hashable {
         if map["star"] == nil { map["star"] = .star }
         if map["star"] == nil { map["star"] = .star }
         if map["starborder"] == nil { map["starborder"] = .star }
+        if map["bookmark"] == nil { map["bookmark"] = .bookmark }
+        if map["bookmark-simple"] == nil { map["bookmark-simple"] = .bookmark }
+        if map["bookmark"] == nil { map["bookmark"] = .bookmark }
+        if map["bookmarksimple"] == nil { map["bookmarksimple"] = .bookmark }
+        if map["bookmarkborder"] == nil { map["bookmarkborder"] = .bookmark }
+        if map["pin"] == nil { map["pin"] = .pin }
+        if map["push-pin"] == nil { map["push-pin"] = .pin }
+        if map["pin"] == nil { map["pin"] = .pin }
+        if map["pushpin"] == nil { map["pushpin"] = .pin }
+        if map["pinoutlined"] == nil { map["pinoutlined"] = .pin }
         if map["heart"] == nil { map["heart"] = .heart }
         if map["favorite"] == nil { map["favorite"] = .heart }
         if map["favoriteborder"] == nil { map["favoriteborder"] = .heart }
