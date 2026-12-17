@@ -152,6 +152,7 @@ fun HCheckbox(
     label: String? = null,
     description: String? = null,
     enabled: Boolean = true,
+    size: HCheckboxSize = HCheckboxSize.Md,
 ) {
     HTriStateCheckbox(
         state = if (checked) ToggleableState.On else ToggleableState.Off,
@@ -160,8 +161,12 @@ fun HCheckbox(
         label = label,
         description = description,
         enabled = enabled,
+        size = size,
     )
 }
+
+/** Md: forms and settings. Sm: a checkbox sitting on a line of body text (to-do lists), smaller box and spacing. */
+enum class HCheckboxSize { Sm, Md }
 
 @Composable
 fun HTriStateCheckbox(
@@ -171,7 +176,9 @@ fun HTriStateCheckbox(
     label: String? = null,
     description: String? = null,
     enabled: Boolean = true,
+    size: HCheckboxSize = HCheckboxSize.Md,
 ) {
+    val sm = size == HCheckboxSize.Sm
     val colors = HanaTheme.color
     val space = HanaTheme.space
     val radius = HanaTheme.radius
@@ -189,12 +196,12 @@ fun HTriStateCheckbox(
                 role = Role.Checkbox,
                 onClick = onClick,
             ),
-        horizontalArrangement = Arrangement.spacedBy(space.s4),
+        horizontalArrangement = Arrangement.spacedBy(if (sm) space.s3 else space.s4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
-                .size(space.s7)
+                .size(if (sm) space.s6 else space.s7)
                 .clip(boxShape)
                 .background(if (active) colors.accent else colors.surface)
                 .border(border.thick, if (active) colors.accent else colors.borderSelection, boxShape),

@@ -104,6 +104,9 @@ public struct HSwitch: View {
 }
 
 /// Hana UI checkbox supporting checked, unchecked, and indeterminate states.
+/// Md: forms and settings. Sm: a checkbox on a line of body text (to-do lists).
+public enum HCheckboxSize: Sendable { case sm, md }
+
 public struct HCheckbox: View {
     @Environment(\.hanaTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -114,14 +117,17 @@ public struct HCheckbox: View {
     private let description: String?
     private let indeterminate: Bool
     private let isDisabled: Bool
+    private let size: HCheckboxSize
 
     public init(
         _ label: String? = nil,
         isChecked: Binding<Bool>,
         description: String? = nil,
         indeterminate: Bool = false,
-        disabled: Bool = false
+        disabled: Bool = false,
+        size: HCheckboxSize = .md
     ) {
+        self.size = size
         self.label = label
         self._isChecked = isChecked
         self.description = description
@@ -144,7 +150,7 @@ public struct HCheckbox: View {
             HanaHaptics.selection()
             isChecked.toggle()
         } label: {
-            HStack(alignment: .top, spacing: theme.space.s4) {
+            HStack(alignment: .top, spacing: size == .sm ? theme.space.s3 : theme.space.s4) {
                 ZStack {
                     boxShape
                         .fill(isFilled ? theme.color.accent : theme.color.surface)
@@ -158,8 +164,8 @@ public struct HCheckbox: View {
                         HIcon(.check, size: .custom(12), weight: .bold, color: theme.color.textOnAccent)
                     }
                 }
-                .frame(width: 18, height: 18)
-                .padding(.top, 1)
+                .frame(width: size == .sm ? 16 : 18, height: size == .sm ? 16 : 18)
+                .padding(.top, size == .sm ? 2 : 1)
                 .hanaAnimation(.easeOut(duration: theme.motion.instant), value: isFilled, reduceMotion: reduceMotion)
 
                 if label != nil || description != nil {
