@@ -44,7 +44,7 @@ Bundled under `fonts/` and exposed via `@dokdo2013/hana-ui/fonts/*` (SIL Open Fo
 | Set | Count | Weights / Variants | Output |
 | --- | --- | --- | --- |
 | **UI Icons** (Phosphor, MIT) | 206 | `regular`, `bold`, `fill` | `@dokdo2013/hana-ui/icons`, Android `VectorDrawable`, Apple `Icons.xcassets` |
-| **Brand Marks** | 600 | `mono`, `color` | `@dokdo2013/hana-ui/icons`, Android `VectorDrawable`, Apple `Icons.xcassets` |
+| **Brand Marks** | 600 | `mono`, `color` | `@dokdo2013/hana-ui/icons/brands`(옛 경로 `/icons`도 됨), Android `VectorDrawable`, Apple `Icons.xcassets` |
 
 ### Brand Color Variant Availability
 
