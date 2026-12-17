@@ -1,6 +1,6 @@
 {
   "name": "@dokdo2013/hana-ui",
-  "version": "0.6.4",
+  "version": "0.6.5",
   "license": "MIT",
   "type": "module",
   "description": "Hana UI core: platform-neutral design tokens (DTCG source → CSS, Compose, SwiftUI), fonts and icons (UI + brand marks → React data, Android VectorDrawable, iOS asset catalog). Source of truth for web (React), Android (Compose) and iOS (SwiftUI).",
@@ -23,6 +23,11 @@
       "import": "./dist/web/icons.js",
       "default": "./dist/web/icons.js"
     },
+    "./icons/brands": {
+      "types": "./dist/web/brand-icons.d.ts",
+      "import": "./dist/web/brand-icons.js",
+      "default": "./dist/web/brand-icons.js"
+    },
     "./icons.json": "./dist/icons.json",
     "./fonts/*": "./fonts/*"
   },
@@ -34,6 +39,8 @@
     "dist/icons.json",
     "dist/web/icons.js",
     "dist/web/icons.d.ts",
+    "dist/web/brand-icons.js",
+    "dist/web/brand-icons.d.ts",
     "icons/ui/LICENSE",
     "icons/brand/LICENSES.md",
     "README.md",

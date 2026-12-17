@@ -407,19 +407,28 @@ ${brandIconsBody}
 export const brandIconNames = Object.keys(brandIcons) as BrandIconName[];
 `);
 
+// 로고 데이터(약 2MB)는 따로 둔다: Icon만 쓰는 화면의 묶음에 로고가 딸려 들어가지 않게(번들러가 모듈 단위로 나눈다).
 writeFileSync(join(webDir, 'icons.js'), `/* Hana UI icon data (ESM). 생성 파일: packages/ui/scripts/build-icons.mjs. 손으로 고치지 않는다. */
+export { brandCategories, brandIcons, brandIconNames } from './brand-icons.js';
 export const iconPaths = {
 ${iconPathsBody}
 };
 export const iconAliases = {
 ${iconAliasesBody}
 };
-export const iconNames = Object.keys(iconPaths);
+export const iconNames = /* @__PURE__ */ Object.keys(iconPaths);
+`);
+
+writeFileSync(join(webDir, 'brand-icons.js'), `/* Hana UI brand logo data (ESM, @dokdo2013/hana-ui/icons/brands). 생성 파일: packages/ui/scripts/build-icons.mjs. 손으로 고치지 않는다. */
 export const brandCategories = ${q(brandManifest.categories)};
 export const brandIcons = {
 ${brandIconsBody}
 };
-export const brandIconNames = Object.keys(brandIcons);
+export const brandIconNames = /* @__PURE__ */ Object.keys(brandIcons);
+`);
+
+writeFileSync(join(webDir, 'brand-icons.d.ts'), `/* Hana UI brand logo types. 생성 파일: packages/ui/scripts/build-icons.mjs. 손으로 고치지 않는다. */
+export { brandCategories, brandIcons, brandIconNames, type BrandIconName, type BrandIconCategory, type BrandIconData } from './icons.js';
 `);
 
 writeFileSync(join(webDir, 'icons.d.ts'), `/* Hana UI icon types. 생성 파일: packages/ui/scripts/build-icons.mjs. 손으로 고치지 않는다. */

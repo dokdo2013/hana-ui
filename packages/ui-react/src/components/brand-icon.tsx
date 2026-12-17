@@ -1,6 +1,6 @@
 /* Hana UI React: BrandIcon (공급사·서비스 로고, 원본 Simple Icons CC0 · lobehub MIT · 회사 공식 SVG, 출처는 @dokdo2013/hana-ui icons/brand/brands.json) */
 import * as React from 'react';
-import { brandCategories, brandIconNames, brandIcons, type BrandIconCategory, type BrandIconData, type BrandIconName } from '@dokdo2013/hana-ui/icons';
+import { brandCategories, brandIconNames, brandIcons, type BrandIconCategory, type BrandIconData, type BrandIconName } from '@dokdo2013/hana-ui/icons/brands';
 import { cx } from '../internal';
 import { iconSize, type IconSize } from './icon';
 
