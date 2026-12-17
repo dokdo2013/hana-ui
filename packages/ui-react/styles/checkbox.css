@@ -26,6 +26,13 @@
 .h-check svg { width: 14px; height: 14px; }
 .h-check-ind { display: inline-flex; }
 
+/* sm: 본문 글 줄에 붙는 체크박스(할 일 목록). 상자 18px, 줄 32px */
+.h-choice[data-size='sm'] { gap: var(--space-3); min-height: 32px; }
+.h-choice[data-size='sm'][data-described] { padding: calc((32px - 1em * var(--text-body-lh)) / 2) 0; }
+.h-check[data-size='sm'] { width: 18px; height: 18px; border-radius: 5px; }
+.h-choice[data-size='sm'][data-described] .h-check { margin-top: calc((1em * var(--text-body-lh) - 18px) / 2); }
+.h-check[data-size='sm'] svg { width: 12px; height: 12px; }
+
 /* CheckboxGroup */
 .h-choice-group { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .h-choice-group > .h-field-desc { margin-top: calc(var(--space-1) * -1); }

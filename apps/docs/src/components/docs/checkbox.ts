@@ -21,6 +21,14 @@ const doc: ComponentDoc = {
 </div>`,
     },
     {
+      title: 'Size',
+      description: 'sm은 본문 글 줄에 붙는 목록(할 일)에 씁니다. 상자 18px, 줄 32px. 설정·폼은 기본 md.',
+      code: `<div style={{ display: 'flex', flexDirection: 'column' }}>
+  <Checkbox size="sm" label="견적서 수정해서 보내기" />
+  <Checkbox size="sm" label="리뷰 자료에 지표 넣기" defaultChecked />
+</div>`,
+    },
+    {
       title: 'States',
       code: `<div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
   <Checkbox label="꺼짐" />
