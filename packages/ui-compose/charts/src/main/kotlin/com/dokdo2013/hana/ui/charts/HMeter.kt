@@ -1,5 +1,8 @@
 package com.dokdo2013.hana.ui.charts
 
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -46,6 +49,7 @@ data class HMeterRing(
     val value: Float,
     val max: Float = 100f,
     val color: Color = Color.Unspecified,
+    val marker: Float? = null,
 )
 
 /** Normalizes a meter value to [0f, 1f]. */
@@ -232,6 +236,23 @@ fun HMeterRings(
                             size = arcSize,
                             style = stroke,
                         )
+                        if (ring.marker != null) {
+                            val markerFrac = normalizeMeterFraction(ring.marker, 0f, ring.max)
+                            val rad = (-90.0 + markerFrac * 360.0) * PI / 180.0
+                            val cx = size.width / 2f
+                            val cy = size.height / 2f
+                            val radius = side / 2f
+                            val halfTick = strokePx / 2f
+                            val cosA = cos(rad).toFloat()
+                            val sinA = sin(rad).toFloat()
+                            drawLine(
+                                color = colors.textPrimary,
+                                start = Offset(cx + (radius - halfTick) * cosA, cy + (radius - halfTick) * sinA),
+                                end = Offset(cx + (radius + halfTick) * cosA, cy + (radius + halfTick) * sinA),
+                                strokeWidth = space.s1.toPx(),
+                                cap = StrokeCap.Round,
+                            )
+                        }
                     }
                 }
             }

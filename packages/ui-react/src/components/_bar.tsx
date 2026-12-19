@@ -93,12 +93,21 @@ export function SegmentLegend({ segments }: { segments: ProgressSegment[] }) {
 export const RING_SIZE: Record<ProgressSize, [number, number]> = { sm: [32, 4], md: [56, 6], lg: [96, 9] };
 
 export type RingArc = { start: number; len: number; color?: string; key?: React.Key };
+export type RingMarker = { pct: number; label?: string };
+
+export function resolveRingMarker(marker: ProgressMarker | undefined, min: number, max: number): RingMarker | null {
+  if (marker == null) return null;
+  const m = typeof marker === 'number' ? { value: marker } : marker;
+  return { pct: clampPct(m.value, min, max), label: m.label };
+}
 
 /** 12시에서 시계 방향으로 도는 원. start·len은 0~100 */
 export function RingSvg({
   size,
   stroke,
   arcs,
+  marker,
+  markerBleed,
   round = true,
   indeterminate,
   className,
@@ -106,12 +115,33 @@ export function RingSvg({
   size: number;
   stroke: number;
   arcs: RingArc[];
+  marker?: RingMarker | null;
+  /** 원호 안팎으로 눈금이 삐져나오는 길이(px). 기본 단일 원은 1.5~2.5px, 겹친 원은 0.5px */
+  markerBleed?: number;
   round?: boolean;
   indeterminate?: boolean;
   className?: string;
 }) {
   const c = size / 2;
   const r = (size - stroke) / 2;
+  const markerGeo = (() => {
+    if (!marker) return null;
+    const rad = (marker.pct / 100) * Math.PI * 2;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const bleed = markerBleed ?? Math.min(2.5, Math.max(1.5, stroke * 0.3));
+    const sw = stroke <= 4 ? 1.5 : stroke <= 7 ? 1.75 : 2;
+    const r1 = Math.max(0, r - stroke / 2 - bleed + sw / 2);
+    const r2 = r + stroke / 2 + bleed - sw / 2;
+    return {
+      x1: (c + r1 * cos).toFixed(2),
+      y1: (c + r1 * sin).toFixed(2),
+      x2: (c + r2 * cos).toFixed(2),
+      y2: (c + r2 * sin).toFixed(2),
+      sw,
+      label: marker.label,
+    };
+  })();
   return (
     <svg className={className ?? 'h-ring-svg'} width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden data-indeterminate={indeterminate || undefined}>
       <g transform={`rotate(-90 ${c} ${c})`}>
@@ -134,6 +164,19 @@ export function RingSvg({
               data-indeterminate={indeterminate || undefined}
             />
           ),
+        )}
+        {markerGeo && (
+          <line
+            className="h-ring-marker"
+            x1={markerGeo.x1}
+            y1={markerGeo.y1}
+            x2={markerGeo.x2}
+            y2={markerGeo.y2}
+            strokeWidth={markerGeo.sw}
+            strokeLinecap="round"
+          >
+            {markerGeo.label ? <title>{markerGeo.label}</title> : null}
+          </line>
         )}
       </g>
     </svg>
@@ -170,6 +213,7 @@ export function RingBody({
   segments,
   min,
   max,
+  marker,
   label,
   valueText,
   center,
@@ -181,6 +225,7 @@ export function RingBody({
   segments?: ProgressSegment[];
   min: number;
   max: number;
+  marker?: ProgressMarker;
   label?: React.ReactNode;
   valueText?: React.ReactNode;
   center?: React.ReactNode;
@@ -189,12 +234,13 @@ export function RingBody({
 }) {
   const [S, W] = RING_SIZE[size];
   const { arcs, round } = ringArcs({ value, segments, min, max, size: S, stroke: W });
+  const ringMarker = resolveRingMarker(marker, min, max);
   const mid = center ?? valueText;
   const side = center != null ? valueText : null;
   return (
     <>
       <span className="h-ring" style={{ width: S, height: S }}>
-        <RingSvg size={S} stroke={W} arcs={arcs} round={round} indeterminate={value == null && !segments?.length} />
+        <RingSvg size={S} stroke={W} arcs={arcs} marker={ringMarker} round={round} indeterminate={value == null && !segments?.length} />
         {mid != null && <span className="h-ring-center">{mid}</span>}
       </span>
       {(label != null || side != null || (legend && segments?.length)) && (

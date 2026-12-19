@@ -26,7 +26,7 @@ export type ProgressProps = {
   tone?: Tone;
   /** 막대 두께 3·6·10px, 원 지름 32·56·96px */
   size?: 'sm' | 'md' | 'lg';
-  /** 경과 표시선(막대 꼴, 한도 창의 지금 시각 등) */
+  /** 경과 표시선(막대·원 꼴, 한도 창의 지금 시각 등) */
   marker?: ProgressMarker;
   'aria-label'?: string;
   className?: string;
@@ -71,7 +71,7 @@ export function Progress({
       getAriaValueText={stacked ? () => segmentsText(segments!) : plain(valueText) != null ? () => plain(valueText)! : undefined}
     >
       {shape === 'ring' ? (
-        <RingBody size={size} value={v} segments={segments} min={min} max={max} label={label} valueText={valueText} center={children} legend={legend} Label={BProgress.Label} />
+        <RingBody size={size} value={v} segments={segments} min={min} max={max} marker={marker} label={label} valueText={valueText} center={children} legend={legend} Label={BProgress.Label} />
       ) : (
         <>
           <BarHead label={label} valueText={valueText} Label={BProgress.Label} />

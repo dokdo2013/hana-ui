@@ -48,6 +48,7 @@
 .h-ring-svg { display: block; overflow: visible; }
 .h-ring-track { stroke: var(--color-surface-tertiary); }
 .h-ring-arc { stroke: var(--h-bar-color); transition: stroke-dasharray var(--duration-slow) var(--easing-out), stroke-dashoffset var(--duration-slow) var(--easing-out); }
+.h-ring-marker { stroke: var(--color-text-primary); pointer-events: none; }
 .h-ring-center {
   position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
   color: var(--color-text-primary); font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; line-height: 1.1;

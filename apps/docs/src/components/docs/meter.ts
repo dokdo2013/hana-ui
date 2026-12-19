@@ -35,10 +35,20 @@ const doc: ComponentDoc = {
     },
     {
       title: 'Marker and Size',
-      description: '사용량과 지난 시각을 같이 보면 빠르게 쓰는지 알 수 있습니다.',
+      description: '사용량과 지난 시각을 같이 보면 빠르게 쓰는지 알 수 있습니다. 바·원·겹친 원 모두 marker를 지원합니다.',
       code: `<div style={{ width: '100%', maxWidth: 360, display: 'flex', flexDirection: 'column', gap: 16 }}>
   <Meter size="lg" value={72} marker={{ value: 45, label: '지난 시각' }} label="5시간 창" valueText="72%" thresholds={{ warning: 70, danger: 90 }} />
-  <Meter size="sm" value={20} aria-label="CPU" />
+  <div style={{ display: 'flex', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
+    <Meter shape="ring" value={81} marker={{ value: 59, label: '경과 59%' }} thresholds={{ warning: 80, danger: 95 }} label="주간 한도" valueText="81%" />
+    <Meter.Rings
+      aria-label="창별 한도"
+      size="sm"
+      rings={[
+        { value: 48, max: 100, marker: 58, tone: 'info', label: '주' },
+        { value: 25, max: 100, marker: 57, tone: 'success', label: '5시간' },
+      ]}
+    />
+  </div>
 </div>`,
     },
     {
@@ -99,7 +109,7 @@ const doc: ComponentDoc = {
     ['Segments', '선택 사항. 분류별 세그먼트'],
     ['Center', '링 가운데 슬롯(children)'],
     ['Legend', '선택 사항. 세그먼트·링 레이블과 값'],
-    ['Marker', '선택 사항. 바 모양의 기준선'],
+    ['Marker', '선택 사항. 바·원·겹친 원의 기준선(경과 눈금)'],
   ],
   guidelines: [
     { kind: 'do', text: '임계값은 화면이 아니라 데이터 뜻에 맞춰 정합니다(한도 70%부터 주의 등).' },
@@ -120,9 +130,9 @@ const doc: ComponentDoc = {
     ['tone', 'Tone', '', '직접 정하면 thresholds를 쓰지 않습니다.'],
     ['thresholds', '{ warning?: number; danger?: number }', '{ danger: 범위 90% }', '색이 시작되는 값'],
     ['size', "'sm' | 'md' | 'lg'", "'md'", '바 3 / 6 / 10px, 링 32 / 56 / 96px'],
-    ['marker', 'number | { value; label? }', '', '바 모양의 기준선'],
+    ['marker', 'number | { value; label? }', '', '바·원 모양의 기준선(경과 눈금)'],
     ['aria-label', 'string', '', ''],
-    ['Meter.Rings rings', '{ value; min?; max?; tone?; color?; label; valueText?; key? }[]', '', '바깥부터. 색은 tone, color, 없으면 danger·success·info 차례'],
+    ['Meter.Rings rings', '{ value; min?; max?; tone?; color?; marker?; label; valueText?; key? }[]', '', '바깥부터. 색은 tone, color, 없으면 danger·success·info 차례'],
     ['Meter.Rings size', "'sm' | 'md' | 'lg'", "'md'", '지름 64 / 96 / 144px'],
     ['Meter.Rings legend / children', 'boolean / ReactNode', '', '범례, 가운데 슬롯'],
   ],

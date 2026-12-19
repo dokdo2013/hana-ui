@@ -9,7 +9,7 @@ plugins {
 
 subprojects {
     group = "com.dokdo2013.hana"
-    version = (findProperty("hanaVersion") as String?)?.takeIf { it.isNotBlank() } ?: "0.6.5"
+    version = (findProperty("hanaVersion") as String?)?.takeIf { it.isNotBlank() } ?: "0.6.6"
 
     pluginManager.withPlugin("maven-publish") {
         extensions.configure<PublishingExtension> {
