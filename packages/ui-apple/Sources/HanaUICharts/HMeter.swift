@@ -184,6 +184,15 @@ public struct HMeter: View {
                     .rotationEffect(.degrees(-90))
                     .hanaAnimation(theme.motion.easingOut.animation(duration: theme.motion.base), value: fraction, reduceMotion: reduceMotion)
 
+                if let marker {
+                    let mFrac = min(1, max(0, (marker.value - minVal) / span))
+                    Capsule()
+                        .fill(theme.color.textPrimary)
+                        .frame(width: 2, height: trackHeight + 4)
+                        .offset(y: -ringSize / 2)
+                        .rotationEffect(.degrees(mFrac * 360))
+                }
+
                 Text(valueLabel ?? "\(Int(round(fraction * 100)))%")
                     .hanaText(theme.typography.caption, tabular: true)
                     .fontWeight(.semibold)
@@ -222,6 +231,7 @@ public struct HMeterRingItem: Identifiable, Sendable, Equatable {
     public let max: Double
     public let tone: HTone
     public let customColor: Color?
+    public let marker: Double?
 
     public init(
         id: String? = nil,
@@ -229,7 +239,8 @@ public struct HMeterRingItem: Identifiable, Sendable, Equatable {
         value: Double,
         max: Double = 100,
         tone: HTone = .accent,
-        color: Color? = nil
+        color: Color? = nil,
+        marker: Double? = nil
     ) {
         self.id = id ?? label
         self.label = label
@@ -237,6 +248,7 @@ public struct HMeterRingItem: Identifiable, Sendable, Equatable {
         self.max = Swift.max(0.0001, max)
         self.tone = tone
         self.customColor = color
+        self.marker = marker
     }
 }
 
@@ -284,6 +296,15 @@ public struct HMeterRings: View {
                         .rotationEffect(.degrees(-90))
                         .frame(width: diameter, height: diameter)
                         .hanaAnimation(theme.motion.easingOut.animation(duration: theme.motion.base), value: frac, reduceMotion: reduceMotion)
+
+                    if let marker = ring.marker {
+                        let mFrac = min(1, max(0, marker / ring.max))
+                        Capsule()
+                            .fill(theme.color.textPrimary)
+                            .frame(width: 2, height: ringWidth + 1)
+                            .offset(y: -diameter / 2)
+                            .rotationEffect(.degrees(mFrac * 360))
+                    }
                 }
             }
             .frame(width: size, height: size)

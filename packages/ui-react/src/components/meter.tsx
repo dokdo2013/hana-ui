@@ -11,6 +11,7 @@ import {
   SegmentLegend,
   clampPct,
   plain,
+  resolveRingMarker,
   segmentsText,
   sumSegments,
   toneColor,
@@ -43,7 +44,7 @@ export type MeterProps = {
   thresholds?: { warning?: number; danger?: number };
   /** 막대 두께 3·6·10px, 원 지름 32·56·96px */
   size?: 'sm' | 'md' | 'lg';
-  /** 경과 표시선(막대 꼴, 창의 지난 시각) */
+  /** 경과 표시선(막대·원 꼴, 창의 지난 시각) */
   marker?: ProgressMarker;
   'aria-label'?: string;
   className?: string;
@@ -91,7 +92,7 @@ function MeterBase({
       getAriaValueText={stacked ? () => segmentsText(segments!) : plain(valueText) != null ? () => plain(valueText)! : undefined}
     >
       {shape === 'ring' ? (
-        <RingBody size={size} value={v} segments={segments} min={min} max={max} label={label} valueText={valueText} center={children} legend={legend} Label={BMeter.Label} />
+        <RingBody size={size} value={v} segments={segments} min={min} max={max} marker={marker} label={label} valueText={valueText} center={children} legend={legend} Label={BMeter.Label} />
       ) : (
         <>
           <BarHead label={label} valueText={valueText} Label={BMeter.Label} />
@@ -124,6 +125,8 @@ export type MeterRing = {
   label: React.ReactNode;
   /** 범례 오른쪽 값 글자(320 / 500kcal) */
   valueText?: React.ReactNode;
+  /** 경과 표시선(이 겹의 지난 시각·기준값) */
+  marker?: ProgressMarker;
   key?: React.Key;
 };
 
@@ -158,9 +161,10 @@ function MeterRings({ rings, size = 'md', legend, children, 'aria-label': ariaLa
           const d = S - i * 2 * (W + G);
           if (d <= W * 2) return null;
           const p = clampPct(r.value, r.min ?? 0, r.max ?? 100);
+          const ringMarker = resolveRingMarker(r.marker, r.min ?? 0, r.max ?? 100);
           return (
             <span key={r.key ?? i} className="h-ring-layer" style={{ '--h-ring-color': color(r, i), inset: i * (W + G) } as React.CSSProperties}>
-              <RingSvg size={d} stroke={W} arcs={p > 0 ? [{ start: 0, len: Math.max(p, 0.5) }] : []} className="h-ring-svg" />
+              <RingSvg size={d} stroke={W} arcs={p > 0 ? [{ start: 0, len: Math.max(p, 0.5) }] : []} marker={ringMarker} markerBleed={0.5} className="h-ring-svg" />
             </span>
           );
         })}

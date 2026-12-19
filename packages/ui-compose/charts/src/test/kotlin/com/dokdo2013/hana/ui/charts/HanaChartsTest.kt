@@ -38,6 +38,14 @@ class HanaChartsTest {
     }
 
     @Test
+    fun meterRingPreservesOptionalMarker() {
+        val withoutMarker = HMeterRing(label = "5시간", value = 10f, max = 100f)
+        val withMarker = HMeterRing(label = "주", value = 81f, max = 100f, marker = 59f)
+        assertEquals(null, withoutMarker.marker)
+        assertEquals(59f, withMarker.marker)
+    }
+
+    @Test
     fun dataColorPaletteCyclesAcrossAllEightTokens() {
         val lightSet = (0 until 8).map { HanaLightColorScheme.dataColorAt(it) }.toSet()
         val darkSet = (0 until 8).map { HanaDarkColorScheme.dataColorAt(it) }.toSet()
