@@ -21,6 +21,10 @@ jobs:
       - run: pnpm build
       - name: Markdown spec 시험(CommonMark·GFM·정화·확장)
         run: pnpm --filter @dokdo2013/hana-ui-react test
+      - name: 너비 검사기 시험과 Hana UI 자체 CSS 검사(layout.md)
+        run: |
+          node --test packages/ui/test/
+          node packages/ui/bin/hana-ui-check-layout.mjs packages/ui-react/styles packages/sian/src
       - name: eslint-plugin 시험
         run: pnpm --filter @dokdo2013/hana-ui-eslint test
       - name: sian 시험(린트·승인 잠금·PNG 비교)

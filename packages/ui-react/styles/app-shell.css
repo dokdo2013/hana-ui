@@ -1,6 +1,6 @@
 /* 화면 틀 */
 .h-shell {
-  --shell-sidebar-width: 240px;
+  --shell-sidebar-width: var(--sidebar-width);
   --shell-chrome-bg: var(--color-background);
   --shell-main-bg: var(--color-background);
   position: relative; display: flex; flex-direction: column; min-height: 100svh; background: var(--shell-main-bg); color: var(--color-text-primary);
@@ -40,7 +40,7 @@
 .h-shell-bar[data-layout='center'] > .h-shell-bar-end { margin-left: 0; justify-content: flex-end; }
 .h-shell-bar[data-layout='center'] > .h-shell-bar-center > .h-convo-header { width: auto; max-width: 100%; }
 .h-shell-bar-center { flex: 1; min-width: 0; display: flex; justify-content: center; }
-.h-shell-bar-center > :where(*) { width: 100%; max-width: 560px; }
+.h-shell-bar-center > :where(*) { width: 100%; max-width: 560px; } /* hana-layout-ignore: 위 바 가운데 검색칸 폭(부품 치수) */
 .h-shell-bar-end { flex: none; margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
 
 .h-shell-body { flex: 1; display: flex; min-height: 0; }
@@ -63,10 +63,13 @@
 .h-shell-main { flex: 1; min-width: 0; outline: none; background: var(--shell-main-bg, var(--color-background)); }
 .h-shell[data-contained] .h-shell-main { overflow-y: auto; overscroll-behavior: contain; }
 .h-shell[data-flush] .h-shell-main { display: flex; flex-direction: column; }
+/* 본문 좌우 여백은 Container와 같다: medium(840) 아래 --page-gutter-compact(16), 위 --page-gutter(24) */
 .h-shell-content {
+  --h-gutter: var(--page-gutter-compact);
   max-width: var(--shell-max-width); margin: 0 auto; box-sizing: border-box;
-  padding: var(--space-6) max(var(--space-6), env(safe-area-inset-right, 0px)) var(--space-9) max(var(--space-6), env(safe-area-inset-left, 0px));
+  padding: var(--space-6) max(var(--h-gutter), env(safe-area-inset-right, 0px)) var(--space-9) max(var(--h-gutter), env(safe-area-inset-left, 0px));
 }
+@media (min-width: 840px) { .h-shell-content { --h-gutter: var(--page-gutter); } }
 .h-shell[data-flush] .h-shell-content { max-width: none; width: 100%; flex: 1; min-height: 0; padding: 0; }
 .h-shell-bottom { position: sticky; bottom: 0; z-index: var(--z-index-nav); flex: none; }
 .h-shell:not(:has(.h-shell-bottom)) .h-shell-content { padding-bottom: calc(var(--space-9) + env(safe-area-inset-bottom, 0px)); }

@@ -1,6 +1,6 @@
 {
   "name": "@dokdo2013/hana-ui",
-  "version": "0.6.6",
+  "version": "0.7.0",
   "license": "MIT",
   "type": "module",
   "description": "Hana UI core: platform-neutral design tokens (DTCG source → CSS, Compose, SwiftUI), fonts and icons (UI + brand marks → React data, Android VectorDrawable, iOS asset catalog). Source of truth for web (React), Android (Compose) and iOS (SwiftUI).",
@@ -15,6 +15,9 @@
   "sideEffects": [
     "**/*.css"
   ],
+  "bin": {
+    "hana-ui-check-layout": "./bin/hana-ui-check-layout.mjs"
+  },
   "exports": {
     "./tokens.css": "./css/tokens.css",
     "./tokens.json": "./dist/tokens.json",
@@ -29,9 +32,11 @@
       "default": "./dist/web/brand-icons.js"
     },
     "./icons.json": "./dist/icons.json",
-    "./fonts/*": "./fonts/*"
+    "./fonts/*": "./fonts/*",
+    "./check-layout": "./bin/hana-ui-check-layout.mjs"
   },
   "files": [
+    "bin",
     "css",
     "fonts",
     "guidelines",
@@ -50,7 +55,8 @@
     "build": "node scripts/build-tokens.mjs && node scripts/build-icons.mjs",
     "check:tokens": "node scripts/check-tokens-css.mjs",
     "vendor:icons": "node scripts/vendor-icons.mjs",
-    "prepack": "node scripts/build-tokens.mjs && node scripts/build-icons.mjs"
+    "prepack": "node scripts/build-tokens.mjs && node scripts/build-icons.mjs",
+    "test": "node --test test/"
   },
   "devDependencies": {
     "svgo": "^4.1.0"

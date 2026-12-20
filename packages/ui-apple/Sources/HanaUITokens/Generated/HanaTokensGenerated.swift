@@ -732,6 +732,12 @@ public struct HanaLayout: Sendable, Equatable {
     public var expanded: CGFloat = 1200
     public var containerNarrow: CGFloat = 720
     public var containerWide: CGFloat = 1120
+    public var panelSm: CGFloat = 360
+    public var panelMd: CGFloat = 420
+    public var sidebarWidth: CGFloat = 240
+    public var sidebarRailWidth: CGFloat = 64
+    public var pageGutter: CGFloat = 24
+    public var pageGutterCompact: CGFloat = 16
     public var shellBarHeight: CGFloat = 52
     public static let standard = HanaLayout()
     public init() {}

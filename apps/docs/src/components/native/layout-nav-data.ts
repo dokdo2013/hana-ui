@@ -1407,6 +1407,96 @@ struct ServerMetadataView: View {
     },
   },
 
+  container: {
+    compose: {
+      symbol: 'HContainer',
+      module: 'core',
+      preview: `HContainer(size = HContainerSize.Narrow) {
+    HText("Settings", variant = HTextVariant.Title3)
+    HText("Content stays in the 720 column with the shared page gutter.", variant = HTextVariant.Callout)
+}`,
+      usage: `import com.dokdo2013.hana.ui.core.*
+
+@Composable
+fun SettingsScreen() {
+    HContainer(size = HContainerSize.Narrow) {
+        HText("Settings", variant = HTextVariant.Title3)
+    }
+}`,
+      examples: {
+        'Width steps': `Column(verticalArrangement = Arrangement.spacedBy(HanaTheme.space.s4)) {
+    HContainer(size = HContainerSize.Narrow, inset = HContainerInset.Inline) { HCard { HText("narrow") } }
+    HContainer(size = HContainerSize.Wide, inset = HContainerInset.Inline) { HCard { HText("wide") } }
+    HContainer(size = HContainerSize.Full, inset = HContainerInset.Inline) { HCard { HText("full") } }
+}`,
+        Inset: `HContainer(size = HContainerSize.Narrow, inset = HContainerInset.Page) {
+    HCard { HText("inset = Page") }
+}`,
+      },
+      props: [
+        ['modifier', 'Modifier', 'Modifier', { en: 'Modifier applied to the full-width outer box.', ko: '전체 폭 바깥 상자에 적용되는 Modifier.' }],
+        ['size', 'HContainerSize', 'HContainerSize.Wide', { en: 'Width step: Narrow (layout.containerNarrow 720), Wide (layout.containerWide 1120), Full (no limit).', ko: '폭 단계: Narrow(layout.containerNarrow 720), Wide(layout.containerWide 1120), Full(제한 없음).' }],
+        ['inset', 'HContainerInset', 'HContainerInset.Page', { en: 'Page: gutter + top space.s6 / bottom space.s9. Inline: gutter only. None: no padding.', ko: 'Page: 좌우 여백 + 위 space.s6·아래 space.s9. Inline: 좌우 여백만. None: 여백 없음.' }],
+        ['content', '@Composable ColumnScope.() -> Unit', '', { en: 'Content laid out in a Column.', ko: 'Column 안에 놓이는 본문.' }],
+      ],
+      notes: [
+        {
+          en: 'The gutter is layout.pageGutterCompact (16dp) when the available width is below layout.medium (840dp) and layout.pageGutter (24dp) from there up, the same rule as the web.',
+          ko: '쓸 수 있는 폭이 layout.medium(840dp)보다 좁으면 좌우 여백이 layout.pageGutterCompact(16dp), 그 이상이면 layout.pageGutter(24dp)입니다. 웹과 같은 규칙입니다.',
+        },
+        {
+          en: 'Width steps include the gutters. Do not pass raw widthIn values for page content; pick a step.',
+          ko: '폭 단계는 좌우 여백을 포함합니다. 페이지 본문에 widthIn 숫자를 직접 주지 않고 단계를 고릅니다.',
+        },
+      ],
+    },
+    swiftui: {
+      symbol: 'HContainer',
+      module: 'core',
+      preview: `HContainer(size: .narrow) {
+    HText("Settings", style: .title3)
+    HText("Content stays in the 720 column with the shared page gutter.", style: .callout)
+}`,
+      usage: `import SwiftUI
+import HanaUICore
+
+struct SettingsView: View {
+    var body: some View {
+        ScrollView {
+            HContainer(size: .narrow) {
+                HText("Settings", style: .title3)
+            }
+        }
+    }
+}`,
+      examples: {
+        'Width steps': `VStack(spacing: 8) {
+    HContainer(size: .narrow, inset: .inline) { HCard { HText("narrow") } }
+    HContainer(size: .wide, inset: .inline) { HCard { HText("wide") } }
+    HContainer(size: .full, inset: .inline) { HCard { HText("full") } }
+}`,
+        Inset: `HContainer(size: .narrow, inset: .page) {
+    HCard { HText("inset: .page") }
+}`,
+      },
+      props: [
+        ['size', 'HContainerSize', '.wide', { en: 'Width step: .narrow (layout.containerNarrow 720), .wide (layout.containerWide 1120), .full (no limit).', ko: '폭 단계: .narrow(layout.containerNarrow 720), .wide(layout.containerWide 1120), .full(제한 없음).' }],
+        ['inset', 'HContainerInset', '.page', { en: '.page: gutter + top space.s6 / bottom space.s9. .inline: gutter only. .none: no padding.', ko: '.page: 좌우 여백 + 위 space.s6·아래 space.s9. .inline: 좌우 여백만. .none: 여백 없음.' }],
+        ['content', '@ViewBuilder () -> Content', '', { en: 'Content laid out in a leading-aligned VStack.', ko: '앞쪽 정렬 VStack 안에 놓이는 본문.' }],
+      ],
+      notes: [
+        {
+          en: 'The gutter is layout.pageGutterCompact (16pt) in a compact horizontal size class and layout.pageGutter (24pt) in regular width and on macOS.',
+          ko: '가로 크기 클래스가 compact면 좌우 여백이 layout.pageGutterCompact(16pt), regular와 macOS에서는 layout.pageGutter(24pt)입니다.',
+        },
+        {
+          en: 'It does not read geometry, so it is safe as the direct child of a ScrollView.',
+          ko: '크기를 읽지 않으므로 ScrollView 바로 안에 넣어도 됩니다.',
+        },
+      ],
+    },
+  },
+
   divider: {
     compose: {
       symbol: 'HDivider',

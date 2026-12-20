@@ -137,6 +137,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm eslint . --max-warnings 0
       - run: pnpm stylelint "src/**/*.css"
+      # 본문 폭·사이드바 폭·화면 폭 조건이 Hana UI 단계 밖이면 실패(layout.md)
+      - run: pnpm exec hana-ui-check-layout src
       # 위반 수가 main보다 늘면 실패
       - run: pnpm hana-ui-audit src --baseline .hana-ui-audit.json --json > audit.json
       - uses: actions/upload-artifact@v4

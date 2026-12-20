@@ -262,9 +262,21 @@
   --breakpoint-medium: 840px;
   --breakpoint-expanded: 1200px;
 
-  /* container */
+  /* container: Page content max width (border-box, gutters included). narrow: lists, documents, chat, settings. wide: dashboards and card grids. full (no token): maps, tables, workspaces. See guidelines/layout.md. */
   --container-narrow: 720px;
   --container-wide: 1120px;
+
+  /* panel: Side panel, sheet and auth card widths. sm: inspector, filter panel. md: detail panel, sign-in card. */
+  --panel-sm: 360px;
+  --panel-md: 420px;
+
+  /* sidebar: App navigation sidebar. One width for every product. */
+  --sidebar-width: 240px;
+  --sidebar-rail-width: 64px;
+
+  /* page: Page side gutter. gutter-compact below the medium breakpoint, gutter from medium up. */
+  --page-gutter: 24px;
+  --page-gutter-compact: 16px;
 
   /* shell: App shell chrome. */
   --shell-bar-height: 52px;
