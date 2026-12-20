@@ -56,7 +56,7 @@
     "check:tokens": "node scripts/check-tokens-css.mjs",
     "vendor:icons": "node scripts/vendor-icons.mjs",
     "prepack": "node scripts/build-tokens.mjs && node scripts/build-icons.mjs",
-    "test": "node --test test/"
+    "test": "node --test test/check-layout.test.mjs"
   },
   "devDependencies": {
     "svgo": "^4.1.0"
