@@ -8,7 +8,7 @@
 }
 .h-cmdk {
   box-sizing: border-box; display: flex; flex-direction: column;
-  width: 100%; max-width: 600px; max-height: min(70dvh, 560px);
+  width: 100%; max-width: 600px; max-height: min(70dvh, 560px); /* hana-layout-ignore: 명령 팔레트 폭(부품 치수) */
   background: var(--color-surface-overlay); color: var(--color-text-primary);
   border: var(--border-width-thin) solid var(--color-border-overlay); border-radius: var(--radius-xl);
   box-shadow: var(--shadow-lg); overflow: hidden; outline: none;
@@ -67,7 +67,8 @@
   padding: var(--space-3) var(--space-6); border-top: var(--border-width-thin) solid var(--color-border);
   font-size: var(--text-caption-size); color: var(--color-text-tertiary);
 }
-@media (max-width: 480px) {
+/* 휴대폰(compact 아래)에서 전체 폭. 폭 기준은 tokens.css의 --breakpoint-compact */
+@media (max-width: 599.98px) {
   .h-cmdk-viewport { padding: var(--space-5); }
   .h-cmdk { max-height: calc(100dvh - var(--space-9)); }
 }

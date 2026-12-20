@@ -1,6 +1,5 @@
-/* 사이드바: 펼침(240) · rail(아이콘만, 64) */
+/* 사이드바: 펼침(--sidebar-width 240) · rail(아이콘만, --sidebar-rail-width 64). 폭은 tokens.css가 정한다 */
 .h-sidebar {
-  --sidebar-width: 240px; --sidebar-rail-width: 64px;
   display: flex; flex-direction: column; min-height: 0; height: 100%;
   width: var(--sidebar-width); flex: none; box-sizing: border-box;
   transition: width var(--duration-base) var(--easing-standard);

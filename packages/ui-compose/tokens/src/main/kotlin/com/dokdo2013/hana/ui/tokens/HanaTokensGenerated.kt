@@ -522,5 +522,11 @@ data class HanaLayout(
     val expanded: Dp = 1200.dp,
     val containerNarrow: Dp = 720.dp,
     val containerWide: Dp = 1120.dp,
+    val panelSm: Dp = 360.dp,
+    val panelMd: Dp = 420.dp,
+    val sidebarWidth: Dp = 240.dp,
+    val sidebarRailWidth: Dp = 64.dp,
+    val pageGutter: Dp = 24.dp,
+    val pageGutterCompact: Dp = 16.dp,
     val shellBarHeight: Dp = 52.dp,
 )

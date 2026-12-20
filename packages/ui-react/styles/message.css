@@ -33,7 +33,7 @@
 .h-msg-content > p { margin: 0 0 var(--space-5); }
 .h-msg-content > p:last-child { margin-bottom: 0; }
 .h-msg[data-role='user'] > .h-msg-content {
-  justify-self: end; max-width: min(85%, 560px);
+  justify-self: end; max-width: min(85%, 560px); /* hana-layout-ignore: 말풍선 폭(부품 치수) */
   background: var(--color-surface-secondary); padding: 10px var(--space-6);
   border-radius: var(--radius-xl); white-space: pre-wrap; line-height: 1.55;
 }

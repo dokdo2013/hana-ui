@@ -1,18 +1,98 @@
 {
   "breakpoint": {
     "$type": "dimension",
-    "compact": { "$value": { "value": 600, "unit": "px" } },
-    "medium": { "$value": { "value": 840, "unit": "px" } },
-    "expanded": { "$value": { "value": 1200, "unit": "px" } }
+    "compact": {
+      "$value": {
+        "value": 600,
+        "unit": "px"
+      }
+    },
+    "medium": {
+      "$value": {
+        "value": 840,
+        "unit": "px"
+      }
+    },
+    "expanded": {
+      "$value": {
+        "value": 1200,
+        "unit": "px"
+      }
+    }
   },
   "container": {
     "$type": "dimension",
-    "narrow": { "$value": { "value": 720, "unit": "px" } },
-    "wide": { "$value": { "value": 1120, "unit": "px" } }
+    "narrow": {
+      "$value": {
+        "value": 720,
+        "unit": "px"
+      }
+    },
+    "wide": {
+      "$value": {
+        "value": 1120,
+        "unit": "px"
+      }
+    },
+    "$description": "Page content max width (border-box, gutters included). narrow: lists, documents, chat, settings. wide: dashboards and card grids. full (no token): maps, tables, workspaces. See guidelines/layout.md."
+  },
+  "panel": {
+    "$type": "dimension",
+    "$description": "Side panel, sheet and auth card widths. sm: inspector, filter panel. md: detail panel, sign-in card.",
+    "sm": {
+      "$value": {
+        "value": 360,
+        "unit": "px"
+      }
+    },
+    "md": {
+      "$value": {
+        "value": 420,
+        "unit": "px"
+      }
+    }
+  },
+  "sidebar": {
+    "$type": "dimension",
+    "$description": "App navigation sidebar. One width for every product.",
+    "width": {
+      "$value": {
+        "value": 240,
+        "unit": "px"
+      }
+    },
+    "rail-width": {
+      "$value": {
+        "value": 64,
+        "unit": "px"
+      }
+    }
+  },
+  "page": {
+    "$type": "dimension",
+    "$description": "Page side gutter. gutter-compact below the medium breakpoint, gutter from medium up.",
+    "gutter": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "gutter-compact": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    }
   },
   "shell": {
     "$type": "dimension",
     "$description": "App shell chrome.",
-    "bar-height": { "$value": { "value": 52, "unit": "px" }, "$description": "Top bar (AppShell.Bar) and Sidebar header row share this height and baseline." }
+    "bar-height": {
+      "$value": {
+        "value": 52,
+        "unit": "px"
+      },
+      "$description": "Top bar (AppShell.Bar) and Sidebar header row share this height and baseline."
+    }
   }
 }

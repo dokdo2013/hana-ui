@@ -1,4 +1,4 @@
-<!-- translated-from: packages/ui/guidelines/adoption.md sha1:6c57e057ef52 -->
+<!-- translated-from: packages/ui/guidelines/adoption.md sha1:25b6585060e3 -->
 # Adopting in your app
 
 Build app screens from 100% Hana UI components and semantic tokens wherever you can. This document walks through the pieces to add to your app repository, in order: install, lint, CI, review, the exception process, and phased migration.
@@ -138,6 +138,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm eslint . --max-warnings 0
       - run: pnpm stylelint "src/**/*.css"
+      # fail when content width, sidebar width or width conditions leave the Hana UI scale (layout.md)
+      - run: pnpm exec hana-ui-check-layout src
       # Fail if the violation count is higher than main
       - run: pnpm hana-ui-audit src --baseline .hana-ui-audit.json --json > audit.json
       - uses: actions/upload-artifact@v4

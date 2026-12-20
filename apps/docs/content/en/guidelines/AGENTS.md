@@ -1,4 +1,4 @@
-<!-- translated-from: packages/ui/guidelines/AGENTS.md sha1:87fe227da572 -->
+<!-- translated-from: packages/ui/guidelines/AGENTS.md sha1:4a3a5cfc9c54 -->
 # AI working rules
 
 These are the rules AI follows when writing UI code in an app. Point your app repository's `AGENTS.md` or `CLAUDE.md` at this file (or at `/llms.txt` at the root of the docs site). The same rules apply to humans.
@@ -73,6 +73,7 @@ When you combine several components into one screen, follow the screen patterns 
 
 - Use AI Conversation for an agent chat that opens a new thread per task, and Messenger for a room that lasts for days (people or agents). A messenger needs list previews and times, date dividers, and grouped messages with times.
 - On conversation screens, use `AppShell barPlacement="main"` with `AppShell.Bar variant="overlay"` so the sidebar header and the bar share one 52px row. A messenger conversation screen uses PersonaHeader, floating over the conversation, instead of a top bar.
+- Pick content width by screen type, not by number: lists, documents, chat and settings are `narrow` 720, dashboards are `wide` 1120, maps, tables and workspaces are `full`. Use `maxWidth` on AppShell and `Container` elsewhere, and never a px `max-width`. The sidebar is 240 and layouts change only at 600, 840 and 1200 ([Width and layout](./layout.md)).
 - Before you ship a screen, check the 12 conditions in the [Quality Bar](./quality-bar.md).
 - For a new screen or a change in screen structure, make the mockup before the code. Build mockups with `@dokdo2013/hana-ui-sian`, inside that repository, only from Hana UI components and the app's real parts. Do not make mockups as written descriptions, in drawing tools, or as hand-written HTML ([Mockups](./sian.md)).
 - A design element the product owner approved comes before the patterns and the quality bar. AI never removes or reshapes an approved element on its own judgement or on the grounds of these rules. If it has a problem, keep the element and fix only the problem.
@@ -129,6 +130,7 @@ Text, buttons, and tags over an image use the same dark glass whether the image 
 - [Multi-platform](./multi-platform.md): Compose and SwiftUI names and guards
 - [When to use Tabs](./tabs.md): how to choose between underline and pill
 - [When to use Tag](./tag.md): how to choose between Tag, Badge, and StatusDot
+- [Width and layout](./layout.md): content width steps, panel and sidebar widths, side gutters, widths where layouts change
 - [Quality Bar](./quality-bar.md): measurable conditions a screen must pass before it ships
 - [Mockups](./sian.md): build mockups only from Hana UI components and lock the implementation to the approved images
 - Screen patterns: docs site `#/patterns/<pattern>`

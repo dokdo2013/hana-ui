@@ -34,7 +34,7 @@
   transition: opacity var(--duration-base) var(--easing-out), transform var(--duration-base) var(--easing-out);
 }
 .h-dialog[data-size='sm'] { max-width: 360px; }
-.h-dialog[data-size='lg'] { max-width: 640px; }
+.h-dialog[data-size='lg'] { max-width: 640px; } /* hana-layout-ignore: 대화 상자 lg 폭(부품 치수) */
 .h-dialog[data-starting-style], .h-dialog[data-ending-style] { opacity: 0; transform: scale(0.96); }
 .h-dialog > .h-overlay-close { position: absolute; top: var(--space-5); right: var(--space-5); }
 .h-dialog[data-close] > .h-dialog-title { padding-right: var(--space-8); }
@@ -60,7 +60,8 @@
 .h-dialog-footer { flex: none; display: flex; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-8); }
 .h-dialog[data-size='sm'] .h-dialog-footer > * { flex: 1; }
 
-@media (max-width: 480px) {
+/* 휴대폰(compact 아래). 폭 기준은 tokens.css의 --breakpoint-compact */
+@media (max-width: 599.98px) {
   .h-dialog-viewport { padding: var(--space-5); }
   .h-dialog-footer > * { flex: 1; }
 }

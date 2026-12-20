@@ -165,7 +165,7 @@ pre.h-md-math-src { margin: 0 0 var(--space-5); font-size: var(--text-callout-si
 .h-md table { border-collapse: collapse; width: max-content; min-width: 100%; font-size: var(--text-body-size); line-height: var(--text-body-lh); }
 .h-md th, .h-md td { padding: var(--space-4) var(--space-6); text-align: left; border-bottom: var(--border-width-thin) solid var(--color-border); vertical-align: top; }
 .h-md th { font-weight: var(--font-weight-semibold); background: var(--color-surface-secondary); white-space: nowrap; }
-.h-md td { max-width: 36em; }
+.h-md td { max-width: 36em; } /* hana-layout-ignore: 표 칸 읽기 길이(글자 단위) */
 .h-md td :is(p, ul, ol):last-child { margin-bottom: 0; }
 .h-md tr:last-child td { border-bottom: 0; }
 .h-md th[align='right'], .h-md td[align='right'] { text-align: right; font-variant-numeric: tabular-nums; }
