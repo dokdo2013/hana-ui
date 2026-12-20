@@ -280,7 +280,7 @@
   line-height: 1.35;
   letter-spacing: -0.015em;
   color: var(--color-text-secondary);
-  max-width: 540px;
+  max-width: 540px; /* hana-layout-ignore: 소개 글 줄 길이(본문 폭 아님) */
 }
 
 .showcase-og-stats {

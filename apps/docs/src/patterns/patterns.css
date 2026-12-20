@@ -27,7 +27,7 @@
 .pt-showcase-item figcaption svg { width: 14px; height: 14px; transition: transform var(--duration-fast) var(--easing-standard); }
 .pt-showcase-item figcaption a:hover svg { transform: translateX(2px); }
 
-@container (min-width: 960px) {
+@container (min-width: 840px) {
   .pt-showcase { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pt-showcase-item:has([data-pattern='ai-conversation']) { grid-column: auto; }
   .pt-screen[data-pattern='ai-conversation'] { height: 520px; }
