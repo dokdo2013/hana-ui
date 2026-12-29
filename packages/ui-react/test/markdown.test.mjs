@@ -68,6 +68,18 @@ test('raw HTML: 스크립트·이벤트 속성·javascript: 주소·iframe·styl
   assert.match(h, /<a href="https:\/\/ok.example">ok<\/a>/);
 });
 
+test('raw HTML: source[srcSet] 은 http(s)·상대 경로만 남긴다(레드팀 finding #48)', () => {
+  const h = md(
+    '<picture><source srcset="//evil.example/a.png 1x"><img src="https://example.com/l.png" alt="logo"></picture>\n\n<source srcset="javascript:alert(1) 1x">\n\n<source srcset="https://evil.example/b.png 1x, //evil.example/c.png 2x">',
+  );
+  // 프로토콜 상대(//)·javascript: 후보는 지운다
+  assert.doesNotMatch(h, /srcset="\/\/evil/);
+  assert.doesNotMatch(h, /javascript:/i);
+  assert.match(h, /<picture><source><img src="https:\/\/example.com\/l.png" alt="logo"><\/picture>/);
+  // 정상 https srcset 은 남는다(기존 GitHub 허용 목록 유지)
+  assert.match(md('<picture><source srcset="https://example.com/d.png 1x"><img src="https://example.com/l.png" alt="logo"></picture>'), /srcset="https:\/\/example\.com\/d\.png 1x"/);
+});
+
 test('raw HTML: id·name은 user-content- 로 가린다(DOM 덮어쓰기 방지)', () => {
   const h = md('<a name="top"></a><div id="cookie">x</div>');
   assert.match(h, /name="user-content-top"/);

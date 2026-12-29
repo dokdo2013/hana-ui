@@ -1,6 +1,7 @@
 /* Hana UI React: Markdown 펜스 렌더러 공용 도우미(작아서 기본 번들에 둔다). 무거운 렌더러는 _md-<이름>.tsx로 지연 로드한다. */
 import * as React from 'react';
 import { CodeBlock } from './code-block';
+import { SVG_LINK_REL, isUnsafeSvgAttr, needsSvgLinkRel } from './_svg-clean';
 
 /** 펜스 렌더러가 받는 값. ```mermaid title="x" → language 'mermaid', meta 'title="x"' */
 export type MarkdownFenceProps = { code: string; language: string; meta: string };
@@ -110,10 +111,11 @@ export function cleanSvg(src: string): string {
   svg.querySelectorAll('script, foreignObject, iframe, object, embed, use[href^="http"], use[*|href^="http"]').forEach((n) => n.remove());
   for (const el of [svg, ...Array.from(svg.querySelectorAll('*'))]) {
     for (const a of Array.from(el.attributes)) {
-      const name = a.name.toLowerCase();
-      if (name.startsWith('on')) el.removeAttribute(a.name);
-      else if ((name === 'href' || name.endsWith(':href')) && !/^(https?:|#)/i.test(a.value.trim())) el.removeAttribute(a.name);
+      if (isUnsafeSvgAttr(a.name, a.value)) el.removeAttribute(a.name);
     }
+    // 남은 링크는 rel 로 opener 를 끊는다(레드팀 finding #47).
+    const hasHref = el.hasAttribute('href') || el.hasAttributeNS('http://www.w3.org/1999/xlink', 'href');
+    if (needsSvgLinkRel(el.nodeName, hasHref)) el.setAttribute('rel', SVG_LINK_REL);
   }
   return new XMLSerializer().serializeToString(svg);
 }

@@ -186,6 +186,38 @@ export const sanitizeSchema = {
   },
 } as typeof defaultSchema;
 
+/**
+ * source[srcSet] 은 rehype-sanitize 프로토콜 검증 대상이 아니다(srcSet 키가 protocols 에 없다).
+ * 그래서 `javascript:`·`data:`·`//evil.example` 같은 값이 DOM 에 남는다(레드팀 finding #48).
+ * 후보마다 http(s) 또는 상대 경로만 남기고, 남는 후보가 없으면 속성을 지운다.
+ */
+function safeSrcSet(value: unknown): string | null {
+  const out = String(value)
+    .split(',')
+    .map((s) => s.trim())
+    .filter((candidate) => {
+      if (!candidate) return false;
+      const url = candidate.split(/\s+/)[0] ?? '';
+      // 스킴이 있으면 http/https 만. 스킴이 없으면 상대 경로(// 프로토콜 상대는 막는다).
+      if (/^[a-z][a-z0-9+.-]*:/i.test(url)) return /^https?:/i.test(url);
+      return !url.startsWith('//');
+    });
+  return out.length > 0 ? out.join(', ') : null;
+}
+
+export function rehypeSrcSet() {
+  return (tree: Node) => {
+    walk(tree, (n) => {
+      if (n.type !== 'element' || (n as El).tagName !== 'source') return;
+      const props = (n as El).properties ?? {};
+      if (!('srcSet' in props)) return;
+      const clean = safeSrcSet(props.srcSet);
+      if (clean == null) delete props.srcSet;
+      else props.srcSet = clean;
+    });
+  };
+}
+
 export const ALERTS = ['note', 'tip', 'important', 'warning', 'caution'] as const;
 export type AlertType = (typeof ALERTS)[number];
 
@@ -318,7 +350,7 @@ export function remarkPlugins(o: PipelineOptions = {}): PluggableList {
 export const remarkRehypeOptions: Record<string, unknown> = { handlers: defListHastHandlers, clobberPrefix: '' };
 
 export function rehypePlugins(o: PipelineOptions = {}): PluggableList {
-  return [...(o.raw ? [o.raw] : []), [rehypeSanitize, sanitizeSchema], [rehypeHana, { emoji: o.emoji, wiki: o.wiki, open: o.open }]];
+  return [...(o.raw ? [o.raw] : []), [rehypeSanitize, sanitizeSchema], rehypeSrcSet, [rehypeHana, { emoji: o.emoji, wiki: o.wiki, open: o.open }]];
 }
 
 /** 글에 날 HTML이 있는지(있으면 rehype-raw를 불러온다) */
