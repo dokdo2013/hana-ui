@@ -258,12 +258,20 @@ function splitText(value: string, re: RegExp, make: (m: RegExpExecArray) => { be
 export function rehypeHana(options: HanaRehypeOptions = {}) {
   return (tree: Node) => {
     const slugger = new GithubSlugger();
+    // 레드팀 finding #62: 정화가 각주 id 에 user-content- 접두사를 붙이는 바람에 각주 참조
+    // href="#fn-1" 의 실제 대상이 되는 id 가 각주가 아니라 같은 이름의 제목 id 로 해석됐다.
+    // 제목 id 가 각주 앵커 이름공간(fn-*, fnref-*, footnote-label)을 쓰지 않게 한다.
+    const isFootnoteAnchor = (id: string) => /^(fn|fnref)-/.test(id) || id === 'footnote-label';
     // 제목 id(h1–h6)
     walk(tree, (n) => {
       if (isEl(n) && /^h[1-6]$/.test(n.tagName)) {
         // 각주 머리(h2.sr-only)는 각주 링크가 가리키는 id를 그대로 둔다
         if (classes(n).includes('sr-only')) return 'skip';
-        const id = slugger.slug(textOf(n).trim());
+        const text = textOf(n).trim();
+        let id = slugger.slug(text);
+        // 각주 앵커 이름과 겹치면 'heading-' 를 붙여 피한다(slugger 재호출은 fn-1-1 처럼
+        // 다시 fn- 접두사가 붙어 끝나지 않는다).
+        if (id && isFootnoteAnchor(id)) id = slugger.slug(`heading ${text}`);
         if (id) n.properties.id = id;
         return 'skip';
       }
