@@ -1,6 +1,7 @@
 /* Hana UI React: ```mermaid 렌더러(지연 로드). mermaid도 처음 쓸 때 불러온다. */
 import * as React from 'react';
 import { DiagramFallback, resolveColor, shortError, stripExternalResources, useThemeKey, type MarkdownFenceProps } from './_md-diagram';
+import { stripExternalResourceRefsFromText } from './_svg-clean';
 
 type Mermaid = (typeof import('mermaid'))['default'];
 let loading: Promise<Mermaid> | null = null;
@@ -149,7 +150,9 @@ export default function MermaidDiagram({ code, language }: MarkdownFenceProps) {
       const id = `h-mermaid-${++seq}`;
       try {
         mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'base', themeVariables: themeVariables(ref.current), logLevel: 'fatal', suppressErrorRendering: true });
-        const { svg } = await mermaid.render(id, code);
+        // 레드팀 finding #50: mermaid 는 렌더 중 임시 DOM 에 SVG 를 넣어 외부 이미지 요청을 내보낸다.
+        // 렌더 전에 코드에서 외부 리소스 참조를 지운다(후속 정제 stripExternalResources 와 함께).
+        const { svg } = await mermaid.render(id, stripExternalResourceRefsFromText(code));
         // 레드팀 finding #50: mermaid strict(DOMPurify)는 flowchart 라벨의 외부 <img src="https://..."> 를
         // foreignObject 안에 남긴다. 문서 CSP 가 img-src https: 를 허용하면 외부 이미지 요청이 실제로 나간다.
         const clean = stripExternalResources(svg);
