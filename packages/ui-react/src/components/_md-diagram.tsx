@@ -126,9 +126,12 @@ export function cleanSvg(src: string): string {
  * 허용하면 브라우저가 외부 이미지 요청을 실제로 내보낸다. 그림 안에서는 외부 리소스를 허용하지 않는다.
  */
 export function stripExternalResources(svg: string): string {
-  const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
-  const root = doc.documentElement;
-  if (!root || root.nodeName.toLowerCase() !== 'svg') throw new Error('Not an SVG');
+  // mermaid SVG 는 foreignObject 안에 `<br>` 같은 HTML 을 담아 XML 로는 파싱되지 않는다.
+  // HTML 템플릿으로 파싱한다(브라우저가 실제로 이 마크업을 렌더하는 방식과 같다).
+  const tpl = document.createElement('template');
+  tpl.innerHTML = svg;
+  const root = tpl.content.querySelector('svg');
+  if (!root) throw new Error('Not an SVG');
   for (const el of Array.from(root.querySelectorAll('*'))) {
     const tag = el.nodeName.toLowerCase();
     if (EXTERNAL_RESOURCE_TAGS.has(tag)) {
@@ -140,7 +143,7 @@ export function stripExternalResources(svg: string): string {
     }
     if (tag === 'style' && el.textContent) el.textContent = stripExternalCssUrls(el.textContent);
   }
-  return new XMLSerializer().serializeToString(root);
+  return root.outerHTML;
 }
 
 /** 그림 상자 */
