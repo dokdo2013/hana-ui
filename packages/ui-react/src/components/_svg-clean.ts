@@ -17,3 +17,50 @@ export function isUnsafeSvgAttr(name: string, value: string): boolean {
 export function needsSvgLinkRel(tagName: string, hasHref: boolean): boolean {
   return tagName.toLowerCase() === 'a' && hasHref;
 }
+
+/**
+ * 외부 리소스를 불러오는 속성/태그인가? (레드팀 finding #50)
+ * mermaid strict(DOMPurify)는 flowchart 라벨의 <img src="https://..."> 를 foreignObject 안에 남긴다.
+ * 문서 CSP 가 `img-src https:` 를 허용하면(ui.hanalabs.kr) 브라우저가 외부 이미지 요청을 실제로 내보낸다.
+ * 그래서 그림 SVG 안에서는 외부(절대 URL·프로토콜 상대) 를 가리키는 리소스 참조를 지운다.
+ * - img/feImage/image[href]/video/audio/source/poster/iframe/embed/object/use[href] 등
+ * 허용: 상대 경로·조각(#)·data: (내장 데이터)
+ */
+export function isExternalResourceUrl(value: string): boolean {
+  const v = value.trim();
+  if (!v) return false;
+  if (v.startsWith('#')) return false;
+  if (/^data:/i.test(v)) return false;
+  if (v.startsWith('//')) return true;
+  return /^[a-z][a-z0-9+.-]*:/i.test(v);
+}
+
+/** 이 요소/속성 조합이 외부 리소스 참조인가? */
+export function isExternalResourceRef(tagName: string, attrName: string, value: string): boolean {
+  const t = tagName.toLowerCase();
+  const a = attrName.toLowerCase();
+  const resourceAttr =
+    a === 'src' ||
+    a === 'href' ||
+    a.endsWith(':href') ||
+    a === 'srcset' ||
+    a === 'poster' ||
+    a === 'data' ||
+    a === 'background';
+  if (!resourceAttr) return false;
+  // <a> 는 링크일 뿐 리소스를 불러오지 않는다(따로 href 규칙으로 처리).
+  if (t === 'a') return false;
+  return isExternalResourceUrl(value);
+}
+
+/** 외부 리소스를 부리는 태그 전체(요소는 통째로 지운다) */
+export const EXTERNAL_RESOURCE_TAGS = new Set(['iframe', 'embed', 'object', 'video', 'audio', 'source', 'track']);
+
+/**
+ * CSS 글 안의 외부 url(...) 참조를 지운다. (레드팀 finding #50)
+ * 예: `background:url(https://evil.example/a.png)` → `background:none`
+ * 허용: data:·상대 경로·#조각
+ */
+export function stripExternalCssUrls(css: string): string {
+  return css.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi, (whole, _q, url: string) => (isExternalResourceUrl(url) ? 'none' : whole));
+}

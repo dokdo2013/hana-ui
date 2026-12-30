@@ -1,7 +1,7 @@
 /* Hana UI React: Markdown 펜스 렌더러 공용 도우미(작아서 기본 번들에 둔다). 무거운 렌더러는 _md-<이름>.tsx로 지연 로드한다. */
 import * as React from 'react';
 import { CodeBlock } from './code-block';
-import { SVG_LINK_REL, isUnsafeSvgAttr, needsSvgLinkRel } from './_svg-clean';
+import { EXTERNAL_RESOURCE_TAGS, SVG_LINK_REL, isExternalResourceRef, isUnsafeSvgAttr, needsSvgLinkRel, stripExternalCssUrls } from './_svg-clean';
 
 /** 펜스 렌더러가 받는 값. ```mermaid title="x" → language 'mermaid', meta 'title="x"' */
 export type MarkdownFenceProps = { code: string; language: string; meta: string };
@@ -118,6 +118,29 @@ export function cleanSvg(src: string): string {
     if (needsSvgLinkRel(el.nodeName, hasHref)) el.setAttribute('rel', SVG_LINK_REL);
   }
   return new XMLSerializer().serializeToString(svg);
+}
+
+/**
+ * mermaid strict(DOMPurify) 가 통과시킨 SVG 에서 외부 리소스 참조만 더 지운다(레드팀 finding #50).
+ * mermaid 는 foreignObject 안에 `<img src="https://...">` 를 남기고, 문서 CSP 가 img-src https: 를
+ * 허용하면 브라우저가 외부 이미지 요청을 실제로 내보낸다. 그림 안에서는 외부 리소스를 허용하지 않는다.
+ */
+export function stripExternalResources(svg: string): string {
+  const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+  const root = doc.documentElement;
+  if (!root || root.nodeName.toLowerCase() !== 'svg') throw new Error('Not an SVG');
+  for (const el of Array.from(root.querySelectorAll('*'))) {
+    const tag = el.nodeName.toLowerCase();
+    if (EXTERNAL_RESOURCE_TAGS.has(tag)) {
+      el.remove();
+      continue;
+    }
+    for (const a of Array.from(el.attributes)) {
+      if (isExternalResourceRef(tag, a.name, a.value)) el.removeAttribute(a.name);
+    }
+    if (tag === 'style' && el.textContent) el.textContent = stripExternalCssUrls(el.textContent);
+  }
+  return new XMLSerializer().serializeToString(root);
 }
 
 /** 그림 상자 */
