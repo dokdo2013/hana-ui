@@ -1,7 +1,7 @@
 // 그림 SVG 외부 리소스 차단 규칙 시험(레드팀 finding #50). 브라우저 없이 규칙 함수만 확인한다.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EXTERNAL_RESOURCE_TAGS, isExternalResourceRef, isExternalResourceUrl, stripExternalCssUrls } from '../src/components/_svg-clean.ts';
+import { EXTERNAL_RESOURCE_TAGS, isExternalResourceRef, isExternalResourceUrl, stripExternalCssUrls, stripExternalResourceRefsFromText } from '../src/components/_svg-clean.ts';
 
 test('외부 리소스 URL 판정: https·프로토콜 상대는 외부, data:·#·상대 경로는 아님', () => {
   assert.equal(isExternalResourceUrl('https://evil.example/a.png'), true);
@@ -34,4 +34,12 @@ test('CSS style 안의 외부 url() 도 지운다', () => {
   assert.equal(stripExternalCssUrls('background:url("//evil.example/a.png")'), 'background:none');
   assert.equal(stripExternalCssUrls('background:url(data:image/png;base64,AA)'), 'background:url(data:image/png;base64,AA)');
   assert.equal(stripExternalCssUrls('background:url(#grad)'), 'background:url(#grad)');
+});
+
+test('mermaid 코드 글에서 외부 리소스 참조를 미리 지운다(렌더 중 요청 차단, finding #50)', () => {
+  const code = 'flowchart LR\n  A["<img src=https://evil.example/a.png>"] --> B\n  B["<img src=\'//evil.example/b.png\'>"] --> C\n  C["<img src="data:image/png;base64,AA">"] --> D';
+  const out = stripExternalResourceRefsFromText(code);
+  assert.doesNotMatch(out, /evil\.example/);
+  assert.match(out, /data:image\/png;base64,AA/);
+  assert.match(out, /flowchart LR/);
 });

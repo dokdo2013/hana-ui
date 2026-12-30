@@ -57,6 +57,22 @@ export function isExternalResourceRef(tagName: string, attrName: string, value: 
 export const EXTERNAL_RESOURCE_TAGS = new Set(['iframe', 'embed', 'object', 'video', 'audio', 'source', 'track']);
 
 /**
+ * mermaid 에 넘기기 전에 코드 글에서 외부 리소스 참조를 지운다. (레드팀 finding #50)
+ * mermaid 는 렌더 과정에서 SVG 를 임시 DOM 에 넣어 브라우저가 이미지 요청을 내보낸다(후속 정제로는 못 막음).
+ * 라벨 안 HTML 의 src/srcset/poster/data/background 속성과 CSS url() 중 외부(https·//) 값만 지운다.
+ */
+export function stripExternalResourceRefsFromText(code: string): string {
+  const noAttrs = code.replace(
+    /\b(src|srcset|poster|data|background)\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/gi,
+    (whole, _name, _v, dq: string, sq: string, bare: string) => {
+      const value = dq ?? sq ?? bare ?? '';
+      return isExternalResourceUrl(value) ? '' : whole;
+    },
+  );
+  return stripExternalCssUrls(noAttrs);
+}
+
+/**
  * CSS 글 안의 외부 url(...) 참조를 지운다. (레드팀 finding #50)
  * 예: `background:url(https://evil.example/a.png)` → `background:none`
  * 허용: data:·상대 경로·#조각
