@@ -53,6 +53,25 @@ test('제목 id 가 각주 앵커 이름공간(fn-*, fnref-*)을 가로채지 �
   assert.doesNotMatch(h2, /id="footnote-label"/);
 });
 
+test('제목·raw HTML id 가 각주 앵커 이름공간을 가로채지 않는다 (레드팀 finding #63)', () => {
+  // 제목 텍스트가 user-content-fn-1 인 경우 0.7.5 패치는 슬러그를 그대로 써 각주 li id 와 겹쳤다.
+  const h = md('# user-content-fn-1\n\n인용[^1]\n\n[^1]: 각주');
+  assert.doesNotMatch(h, /<h1 id="user-content-fn-1">/);
+  assert.match(h, /<li id="user-content-fn-1">/);
+  assert.match(h, /href="#fn-1"/);
+  // raw HTML div id 도 살균 후 user-content-fn-1 이 된다.
+  const h2 = md('## 제목\n\n<div id="fn-1">X</div>\n\n인용[^1]\n\n[^1]: 각주');
+  assert.doesNotMatch(h2, /<div id="user-content-fn-1">/);
+  assert.match(h2, /<li id="user-content-fn-1">/);
+  // heading-1 이 각주가 아닌 일반 div 도 막고, 일반 id 는 그대로.
+  const h3 = md('## normal\n\n<p id="footnote-label">x</p>');
+  assert.match(h3, /<h2 id="normal">/);
+  assert.doesNotMatch(h3, /<p id="user-content-footnote-label">/);
+  // 실제 각주 머리(h2.sr-only)의 id 는 그대로 둔다.
+  const h4 = md('인용[^1]\n\n[^1]: 각주');
+  assert.match(h4, /<h2 class="sr-only" id="user-content-footnote-label">/);
+});
+
 test('raw HTML: GitHub 허용 목록은 남는다', () => {
   const h = md('<details open><summary>More</summary>\n\nHidden **text**\n\n</details>\n\nPress <kbd>⌘</kbd>, H<sub>2</sub>O, x<sup>2</sup><br>next\n\n<img src="https://example.com/a.png" width="120" height="40" alt="a">\n\n<picture><source srcset="https://example.com/d.png" media="(prefers-color-scheme: dark)"><img src="https://example.com/l.png" alt="logo"></picture>\n\n<!-- hidden comment -->\n\n<ins>new</ins> <mark>hi</mark>');
   assert.match(h, /<details open><summary>More<\/summary>/);
