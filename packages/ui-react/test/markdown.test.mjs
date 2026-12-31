@@ -40,6 +40,19 @@ test('GFM 각주: 번호·되돌아가기 링크, 정화 뒤에도 id가 서로 
   assert.match(h, /<li id="user-content-fn-a">\s*<p>First. <a href="#fnref-a" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩<\/a><\/p>/);
 });
 
+test('제목 id 가 각주 앵커 이름공간(fn-*, fnref-*)을 가로채지 않는다 (레드팀 finding #62)', () => {
+  const h = md('# fn-1\n\n본문[^1]\n\n[^1]: x');
+  assert.doesNotMatch(h, /<h1 id="fn-1">/);
+  assert.match(h, /<h1 id="heading-fn-1">/);
+  assert.match(h, /<a href="#fn-1" id="user-content-fnref-1"/);
+  assert.match(h, /<li id="user-content-fn-1">/);
+  // 보통 제목은 그대로
+  const h2 = md('# One\n\n## fnref-two\n\n## footnote-label');
+  assert.match(h2, /<h1 id="one">/);
+  assert.doesNotMatch(h2, /id="fnref-two"/);
+  assert.doesNotMatch(h2, /id="footnote-label"/);
+});
+
 test('raw HTML: GitHub 허용 목록은 남는다', () => {
   const h = md('<details open><summary>More</summary>\n\nHidden **text**\n\n</details>\n\nPress <kbd>⌘</kbd>, H<sub>2</sub>O, x<sup>2</sup><br>next\n\n<img src="https://example.com/a.png" width="120" height="40" alt="a">\n\n<picture><source srcset="https://example.com/d.png" media="(prefers-color-scheme: dark)"><img src="https://example.com/l.png" alt="logo"></picture>\n\n<!-- hidden comment -->\n\n<ins>new</ins> <mark>hi</mark>');
   assert.match(h, /<details open><summary>More<\/summary>/);
