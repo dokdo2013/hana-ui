@@ -39,6 +39,6 @@
   :where(:not([data-scrollbar='native'], [data-scrollbar='native'] *)) { scrollbar-width: thin; scrollbar-color: var(--color-border-strong) transparent; }
 }
 
-/* 크롬(바·사이드바·버튼 라벨)은 글자 선택을 막고, 본문과 입력은 선택할 수 있게 둔다 */
-:where(.h-shell-bar, .h-sidebar, .h-tabbar, .h-btn, .h-iconbtn, .h-convo-item, .h-convo-header, .h-tab, .h-seg-item, .h-chip) { -webkit-user-select: none; user-select: none; }
-:where(.h-shell-bar, .h-sidebar) :where(input, textarea, [contenteditable='true']) { -webkit-user-select: text; user-select: text; }
+/* 크롬(바·사이드바·버튼 라벨·누를 수 있는 카드/행/첨부)은 글자 선택을 막고, 본문과 입력은 선택할 수 있게 둔다 */
+:where(.h-shell-bar, .h-sidebar, .h-tabbar, .h-btn, .h-iconbtn, .h-convo-item, .h-convo-header, .h-tab, .h-seg-item, .h-chip, .h-card[data-interactive], .h-row[data-interactive], .h-att[data-interactive], .h-mcard[data-interactive]) { -webkit-user-select: none; user-select: none; }
+:where(.h-shell-bar, .h-sidebar, .h-card[data-interactive], .h-row[data-interactive]) :where(input, textarea, [contenteditable='true']) { -webkit-user-select: text; user-select: text; }

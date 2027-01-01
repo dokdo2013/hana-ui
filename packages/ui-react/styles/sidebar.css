@@ -58,14 +58,18 @@
 }
 .h-sidebar-item[data-active] .h-sidebar-count { background: var(--color-surface); color: var(--color-text-primary); }
 [data-theme='dark'] .h-sidebar-item[data-active] .h-sidebar-count { background: var(--color-surface-tertiary); }
-/* hover 때 나오는 동작(⋯). 그동안 trailing·개수는 비켜 준다 */
+/* hover 때 나오는 동작(⋯). 래퍼는 pointer-events: none을 유지해 버튼 밖 상하 여백이 행 클릭·커서를 가리지 않게 한다 */
 .h-sidebar-item-action { position: absolute; top: 0; bottom: 0; right: var(--space-1); display: flex; align-items: center; opacity: 0; pointer-events: none; transition: opacity var(--duration-fast); }
 .h-sidebar-item:hover > .h-sidebar-item-action, .h-sidebar-item:focus-within > .h-sidebar-item-action,
-.h-sidebar-item-action:has([data-popup-open]) { opacity: 1; pointer-events: auto; }
+.h-sidebar-item-action:has([data-popup-open]) { opacity: 1; }
+.h-sidebar-item:hover > .h-sidebar-item-action :is(button, a[href], input, select, textarea, [role='button'], [role='link'], [data-interactive]),
+.h-sidebar-item:focus-within > .h-sidebar-item-action :is(button, a[href], input, select, textarea, [role='button'], [role='link'], [data-interactive]),
+.h-sidebar-item-action:has([data-popup-open]) :is(button, a[href], input, select, textarea, [role='button'], [role='link'], [data-interactive]) { pointer-events: auto; }
 .h-sidebar-item[data-has-action]:hover .h-sidebar-item-trailing, .h-sidebar-item[data-has-action]:focus-within .h-sidebar-item-trailing,
 .h-sidebar-item[data-has-action]:hover .h-sidebar-count, .h-sidebar-item[data-has-action]:focus-within .h-sidebar-count { visibility: hidden; }
 @media (hover: none) {
-  .h-sidebar-item-action { opacity: 1; pointer-events: auto; }
+  .h-sidebar-item-action { opacity: 1; }
+  .h-sidebar-item-action :is(button, a[href], input, select, textarea, [role='button'], [role='link'], [data-interactive]) { pointer-events: auto; }
   .h-sidebar-item[data-has-action] .h-sidebar-item-trailing, .h-sidebar-item[data-has-action] .h-sidebar-count { visibility: hidden; }
 }
 

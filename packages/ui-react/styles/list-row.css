@@ -51,6 +51,6 @@
 .h-row-chevron { color: var(--color-text-tertiary); width: var(--size-icon-sm); height: var(--size-icon-sm); pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .h-row { transition: none; } }
 .h-row[data-interactive] > .h-row-trailing { pointer-events: none; }
-/* 장식(글자·Kbd·Tag·Badge·Icon)은 줄 전체 누르기(::after)를 가리지 않게 통과시키고, 직접 누르는 것만 받는다 */
-.h-row[data-interactive] > .h-row-trailing > :is(button, a[href], input, select, textarea, [role='button'], [role='link'], [role='switch'], [role='checkbox'], [role='radio'], [data-interactive]) { pointer-events: auto; }
+/* 장식(글자·Kbd·Tag·Badge·Icon)은 줄 전체 누르기(::after)를 가리지 않게 통과시키고, 직접 누르는 것(래퍼 안 포함)만 받는다 */
+.h-row[data-interactive] > .h-row-trailing :is(button, a[href], input, select, textarea, [role='button'], [role='link'], [role='switch'], [role='checkbox'], [role='radio'], [data-interactive]) { pointer-events: auto; }
 .h-row[data-interactive] > .h-row-trailing > .h-row-chevron { pointer-events: none; }

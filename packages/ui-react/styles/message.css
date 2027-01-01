@@ -78,13 +78,13 @@
   .h-msg[data-time-display='hover']:hover > .h-msg-time, .h-msg[data-time-display='hover']:focus-within > .h-msg-time { opacity: 1; }
 }
 
-/* 뒤에 답이 더 있는 이전 답의 동작 줄: 마우스면 hover·포커스 때만, 터치면 늘 */
+/* 뒤에 답이 더 있는 이전 답의 동작 줄: 마우스면 hover·포커스 때만, 터치면 늘. 숨길 때는 pointer-events도 끈다 */
 @media (hover: hover) and (pointer: fine) {
   .h-msg[data-role='assistant']:has(~ .h-msg[data-role='assistant']) > .h-msg-footer[data-visibility='auto'],
-  .h-msg > .h-msg-footer[data-visibility='hover'] { opacity: 0; transition: opacity var(--duration-fast) var(--easing-standard); }
+  .h-msg > .h-msg-footer[data-visibility='hover'] { opacity: 0; pointer-events: none; transition: opacity var(--duration-fast) var(--easing-standard); }
   .h-msg[data-role='assistant']:has(~ .h-msg[data-role='assistant']):is(:hover, :focus-within) > .h-msg-footer[data-visibility='auto'],
   .h-msg:is(:hover, :focus-within) > .h-msg-footer[data-visibility='hover'],
-  .h-msg > .h-msg-footer:has([aria-expanded='true'], [data-popup-open]) { opacity: 1; }
+  .h-msg > .h-msg-footer:has([aria-expanded='true'], [data-popup-open]) { opacity: 1; pointer-events: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) { .h-msg, .h-msg-time, .h-msg-footer { transition: none; } }

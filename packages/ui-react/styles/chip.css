@@ -20,7 +20,10 @@
 /* 누를 수 있는 칩 */
 :is(button, a).h-chip, .h-chip[data-interactive] { cursor: pointer; }
 :is(button, a).h-chip:hover, .h-chip[data-interactive]:hover { background: var(--color-surface-secondary); }
-:is(button, a).h-chip:active:not(:disabled):not([data-disabled]), .h-chip[data-interactive]:active:not([data-disabled]) { transform: scale(var(--scale-pressed)); }
+:is(button, a).h-chip:active:not(:disabled):not([data-disabled]), .h-chip[data-interactive]:active:not([data-disabled]) { background: var(--color-state-pressed); }
+@media (pointer: coarse) {
+  :is(button, a).h-chip:active:not(:disabled):not([data-disabled]), .h-chip[data-interactive]:active:not([data-disabled]) { transform: scale(var(--scale-pressed)); }
+}
 .h-chip:focus-visible, .h-chip-remove:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
 
 /* filter 켜짐: 진한 바탕 */

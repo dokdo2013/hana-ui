@@ -40,7 +40,9 @@
 .h-mcard-meta-item { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .h-mcard-action { grid-area: action; position: relative; z-index: 2; margin-top: calc(var(--space-2) * -1); margin-right: calc(var(--space-3) * -1); }
 .h-mcard[data-interactive]:hover .h-media-img { transform: scale(1.03); }
-.h-mcard[data-interactive]:active { transform: scale(0.985); }
+@media (pointer: coarse) {
+  .h-mcard[data-interactive]:active { transform: scale(0.985); }
+}
 .h-mcard[data-dimmed] { opacity: 0.5; }
 @media (prefers-reduced-motion: reduce) {
   .h-mcard { transition: none; }

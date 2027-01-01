@@ -14,7 +14,10 @@
 
 .h-card[data-interactive] { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast), transform var(--duration-fast) var(--easing-standard); }
 .h-card[data-interactive]:hover { background-image: linear-gradient(var(--color-state-hover), var(--color-state-hover)); }
-.h-card[data-interactive]:active { background-image: linear-gradient(var(--color-state-pressed), var(--color-state-pressed)); transform: scale(0.99); }
+.h-card[data-interactive]:active { background-image: linear-gradient(var(--color-state-pressed), var(--color-state-pressed)); }
+@media (pointer: coarse) {
+  .h-card[data-interactive]:active { transform: scale(0.99); }
+}
 .h-card[data-interactive]:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
 
 .h-card-header { display: flex; align-items: flex-start; gap: var(--space-5); min-width: 0; }
