@@ -74,6 +74,7 @@ export function Attachment({
   retryLabel = 'Retry upload',
   href,
   render,
+  onClick,
   className,
   ...rest
 }: AttachmentProps) {
@@ -81,7 +82,10 @@ export function Attachment({
   const sizeText = typeof size === 'number' ? formatBytes(size) : size;
   const busy = status === 'uploading';
   const pct = progress != null ? Math.round(progress * 100) : undefined;
-  const interactive = Boolean(href || render);
+  const link = Boolean(href || render);
+  // href·render 없이 onClick만 주면 칩 본체(.h-att-main)가 버튼처럼 동작한다(동작 버튼은 형제라 버튼이 중첩되지 않는다)
+  const pressable = !link && Boolean(onClick);
+  const interactive = link || pressable;
   const canRetry = status === 'failed' && Boolean(onRetry);
   const actionCount = (canRetry ? 1 : 0) + (onRemove ? 1 : 0);
 
@@ -111,6 +115,20 @@ export function Attachment({
       className: cx('h-att-main', interactive && 'h-focusable'),
       'aria-label': kind === 'image' ? name : undefined,
       children: body,
+      ...(pressable
+        ? {
+            role: 'button',
+            tabIndex: 0,
+            onClick,
+            onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
+              if (e.target !== e.currentTarget) return;
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                e.currentTarget.click();
+              }
+            },
+          }
+        : null),
     },
   });
 
@@ -121,6 +139,7 @@ export function Attachment({
       data-variant={kind}
       data-status={status}
       data-interactive={interactive || undefined}
+      onClick={link ? (onClick as React.MouseEventHandler<HTMLDivElement> | undefined) : undefined}
       data-actions={actionCount || undefined}
       aria-busy={busy || undefined}
       title={kind === 'image' ? name : undefined}
