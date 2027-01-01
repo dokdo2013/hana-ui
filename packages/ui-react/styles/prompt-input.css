@@ -4,12 +4,11 @@
   width: 100%; min-width: 0; margin: 0; padding: var(--space-3);
   background: var(--color-surface); color: var(--color-text-primary);
   border: var(--border-width-thin) solid var(--color-border); border-radius: var(--radius-2xl);
-  box-shadow: var(--shadow-sm); cursor: text;
+  box-shadow: var(--shadow-sm);
   transition: border-color var(--duration-fast) var(--easing-standard);
 }
 .h-prompt:focus-within { border-color: var(--color-border-strong); }
 .h-prompt[data-disabled] { opacity: 0.6; cursor: not-allowed; }
-.h-prompt > * { cursor: auto; }
 
 /* 머리 자리: 비면 사라짐 */
 .h-prompt-header {
@@ -22,17 +21,17 @@
 .h-prompt-textarea {
   flex: 1 1 0; min-width: 0; margin: 0; border: 0; outline: none; resize: none; background: transparent;
   font: inherit; font-size: var(--text-body-lg-size); line-height: 22px; letter-spacing: var(--text-body-lg-ls);
-  color: var(--color-text-primary); padding: 7px var(--space-4); overflow-y: hidden; scrollbar-width: thin;
+  color: var(--color-text-primary); padding: 7px var(--space-4); overflow-y: hidden; scrollbar-width: thin; cursor: text;
 }
 .h-prompt-textarea::placeholder { color: var(--color-text-placeholder); }
 .h-prompt-textarea:disabled { cursor: not-allowed; }
 /* 도구줄이 있으면 입력칸이 한 줄을 다 쓴다 */
 .h-prompt:has(> .h-prompt-toolbar) > .h-prompt-textarea { flex-basis: 100%; }
 
-.h-prompt-toolbar { flex: 1 0 100%; min-width: 0; display: flex; align-items: center; gap: var(--space-2); cursor: text; }
+.h-prompt-toolbar { flex: 1 0 100%; min-width: 0; display: flex; align-items: center; gap: var(--space-2); cursor: default; }
 .h-prompt-toolbar-start {
   flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--space-2);
-  overflow-x: auto; scrollbar-width: none; cursor: text;
+  overflow-x: auto; scrollbar-width: none;
 }
 .h-prompt-toolbar-start::-webkit-scrollbar { display: none; }
 .h-prompt-toolbar-end { flex: none; margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }

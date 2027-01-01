@@ -38,10 +38,10 @@
   display: flex; align-items: center; gap: var(--space-4);
   min-height: var(--size-control-lg); padding: var(--space-2) var(--space-5); border-radius: var(--radius-sm);
   font-size: var(--text-body-size); line-height: var(--text-body-lh); color: var(--color-text-primary);
-  text-decoration: none; cursor: default; outline: none; user-select: none;
+  text-decoration: none; cursor: pointer; outline: none; user-select: none;
 }
 .h-cmdk-item[data-highlighted] { background: var(--color-state-hover); }
-.h-cmdk-item[data-disabled] { color: var(--color-text-disabled); }
+.h-cmdk-item[data-disabled] { color: var(--color-text-disabled); cursor: default; }
 .h-cmdk-item[data-more] { color: var(--color-text-secondary); font-size: var(--text-callout-size); min-height: var(--size-control-md); }
 .h-cmdk-item[data-more][data-indent] { padding-left: calc(var(--space-5) + var(--size-icon-md) + var(--space-4)); }
 .h-cmdk-leading { display: inline-grid; place-items: center; flex: none; width: var(--size-icon-md); color: var(--color-text-secondary); }
