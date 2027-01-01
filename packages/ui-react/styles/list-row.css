@@ -11,12 +11,14 @@
   -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast), opacity var(--duration-fast);
 }
 .h-row[data-density='compact'] { min-height: 44px; padding-top: var(--space-2); padding-bottom: var(--space-2); gap: var(--space-4); }
+.h-row[data-interactive] { cursor: pointer; }
 .h-row[data-interactive]:hover { background: var(--color-state-hover); }
 .h-row[data-interactive]:active { background: var(--color-state-pressed); }
 .h-row[data-selected] { background: var(--color-surface-secondary); }
 .h-row[data-selected][data-interactive]:hover { background: var(--color-surface-secondary); }
 .h-row[data-dim] { opacity: 0.55; }
 .h-row[data-disabled] { opacity: 0.45; }
+.h-row[data-interactive][data-disabled] { cursor: not-allowed; }
 
 .h-row-main {
   appearance: none; border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; text-decoration: none;
@@ -49,5 +51,6 @@
 .h-row-chevron { color: var(--color-text-tertiary); width: var(--size-icon-sm); height: var(--size-icon-sm); pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .h-row { transition: none; } }
 .h-row[data-interactive] > .h-row-trailing { pointer-events: none; }
-.h-row[data-interactive] > .h-row-trailing > * { pointer-events: auto; }
+/* 장식(글자·Kbd·Tag·Badge·Icon)은 줄 전체 누르기(::after)를 가리지 않게 통과시키고, 직접 누르는 것만 받는다 */
+.h-row[data-interactive] > .h-row-trailing > :is(button, a[href], input, select, textarea, [role='button'], [role='link'], [role='switch'], [role='checkbox'], [role='radio'], [data-interactive]) { pointer-events: auto; }
 .h-row[data-interactive] > .h-row-trailing > .h-row-chevron { pointer-events: none; }

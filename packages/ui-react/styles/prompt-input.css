@@ -8,11 +8,14 @@
   transition: border-color var(--duration-fast) var(--easing-standard);
 }
 .h-prompt:focus-within { border-color: var(--color-border-strong); }
+/* 폼·도구줄의 빈 곳을 누르면 입력칸으로 포커스가 가므로 글자 커서 */
+.h-prompt { cursor: text; }
 .h-prompt[data-disabled] { opacity: 0.6; cursor: not-allowed; }
+.h-prompt[data-disabled] .h-prompt-toolbar, .h-prompt[data-disabled] .h-prompt-toolbar-start { cursor: not-allowed; }
 
 /* 머리 자리: 비면 사라짐 */
 .h-prompt-header {
-  flex: 1 0 100%; min-width: 0; display: flex; align-items: center; gap: var(--space-3);
+  cursor: default; flex: 1 0 100%; min-width: 0; display: flex; align-items: center; gap: var(--space-3);
   overflow-x: auto; scrollbar-width: none; padding: var(--space-1) var(--space-1) var(--space-2);
 }
 .h-prompt-header::-webkit-scrollbar { display: none; }
@@ -28,13 +31,13 @@
 /* 도구줄이 있으면 입력칸이 한 줄을 다 쓴다 */
 .h-prompt:has(> .h-prompt-toolbar) > .h-prompt-textarea { flex-basis: 100%; }
 
-.h-prompt-toolbar { flex: 1 0 100%; min-width: 0; display: flex; align-items: center; gap: var(--space-2); cursor: default; }
+.h-prompt-toolbar { flex: 1 0 100%; min-width: 0; display: flex; align-items: center; gap: var(--space-2); cursor: text; }
 .h-prompt-toolbar-start {
   flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--space-2);
   overflow-x: auto; scrollbar-width: none;
 }
 .h-prompt-toolbar-start::-webkit-scrollbar { display: none; }
-.h-prompt-toolbar-end { flex: none; margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
+.h-prompt-toolbar-end { cursor: default; flex: none; margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
 
 /* 도구줄 버튼 */
 .h-prompt-btn {
@@ -70,7 +73,10 @@
 .h-prompt-submit[data-status='streaming'] svg { width: 14px; height: 14px; }
 .h-prompt-submit[data-status='submitting'] { color: var(--color-text-secondary); }
 .h-prompt-submit:active:not(:disabled) { transform: scale(var(--scale-pressed)); }
-.h-prompt-submit:disabled { cursor: default; }
+.h-prompt-submit:disabled { cursor: not-allowed; }
+/* 도구줄 안 누르는 것은 글자 커서를 물려받지 않는다 */
+.h-prompt-toolbar :is(button, a[href]):not(:disabled) { cursor: pointer; }
+.h-prompt-toolbar :is(button):disabled { cursor: not-allowed; }
 .h-prompt-submit-spin {
   width: 16px; height: 16px; border-radius: var(--radius-full);
   border: 2px solid currentColor; border-right-color: transparent;

@@ -18,7 +18,7 @@
 .h-table [data-nowrap] { white-space: nowrap; overflow-wrap: normal; }
 .h-table-clip { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .h-table tbody tr { transition: background-color var(--duration-fast); }
-.h-table tbody tr:hover { background: var(--color-state-hover); }
+.h-table tbody tr[data-clickable]:hover { background: var(--color-state-hover); }
 .h-table tbody tr[data-clickable] { cursor: pointer; }
 .h-table tbody tr[data-selected] { background: var(--color-accent-subtle); }
 .h-table tbody tr[data-dim] td { color: var(--color-text-tertiary); }

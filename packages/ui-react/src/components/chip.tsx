@@ -179,6 +179,8 @@ function AssistChip({
       disabled: nativeButton ? disabled : undefined,
       'aria-disabled': !nativeButton && disabled ? true : undefined,
       'data-disabled': disabled || undefined,
+      // 시맨틱이 아닌 커스텀 render(<div render>…)라도 onClick이 있으면 눌리는 칩: cursor: pointer
+      'data-interactive': onClick || href ? '' : undefined,
       onClick: (e: React.MouseEvent<HTMLElement>) => {
         if (disabled) return e.preventDefault();
         onClick?.(e);

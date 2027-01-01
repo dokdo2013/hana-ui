@@ -8,11 +8,13 @@
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--duration-fast), color var(--duration-fast), transform var(--duration-fast) var(--easing-standard);
 }
-/* 보이는 크기보다 작아도 손가락 영역은 44px */
-.h-iconbtn::before {
-  content: ''; position: absolute; top: 50%; left: 50%;
-  width: max(100%, var(--size-touch-target)); height: max(100%, var(--size-touch-target));
-  transform: translate(-50%, -50%);
+/* 보이는 크기보다 작아도 손가락 영역은 44px. 마우스(pointer: fine)에서는 히트박스가 버튼 밖으로 나가지 않는다 */
+@media (pointer: coarse) {
+  .h-iconbtn::before {
+    content: ''; position: absolute; top: 50%; left: 50%;
+    width: max(100%, var(--size-touch-target)); height: max(100%, var(--size-touch-target));
+    transform: translate(-50%, -50%);
+  }
 }
 .h-iconbtn svg { width: var(--size-icon-md); height: var(--size-icon-md); }
 .h-iconbtn:hover { background: var(--color-state-hover); color: var(--color-text-primary); }

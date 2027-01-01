@@ -4,7 +4,7 @@
 .h-combo[data-multiple] { height: auto; min-height: var(--size-control-lg); padding-top: var(--space-2); padding-bottom: var(--space-2); padding-left: var(--space-3); flex-wrap: nowrap; }
 .h-combo[data-multiple][data-size='md'] { min-height: var(--size-control-md); }
 .h-combo[data-multiple][data-size='sm'] { min-height: var(--size-control-sm); padding-top: var(--space-1); padding-bottom: var(--space-1); }
-.h-combo-chips { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.h-combo-chips { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); cursor: text; }
 .h-combo-chips .h-control-input { flex: 1 0 64px; height: 32px; padding-left: var(--space-2); }
 .h-combo-chip {
   display: inline-flex; align-items: center; gap: var(--space-1); height: 28px; padding: 0 var(--space-1) 0 var(--space-4);
@@ -16,6 +16,7 @@
   appearance: none; display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0;
   border-radius: var(--radius-full); background: transparent; color: var(--color-text-tertiary); cursor: pointer;
 }
+.h-combo[data-disabled] .h-combo-chips, .h-combo[data-disabled] .h-combo-chip, .h-combo-chip-remove:disabled, .h-combo[data-disabled] .h-combo-chip-remove { cursor: not-allowed; }
 .h-combo-chip-remove:hover { background: var(--color-state-hover); color: var(--color-text-primary); }
 .h-combo-chip-remove svg { width: 12px; height: 12px; }
 .h-combo [data-slot] svg, .h-combo .h-control-btn svg { flex: none; }
