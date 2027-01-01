@@ -72,7 +72,9 @@
 .h-prompt-submit[data-status='streaming'] { background: var(--color-surface-inverse); color: var(--color-text-inverse); }
 .h-prompt-submit[data-status='streaming'] svg { width: 14px; height: 14px; }
 .h-prompt-submit[data-status='submitting'] { color: var(--color-text-secondary); }
-.h-prompt-submit:active:not(:disabled) { transform: scale(var(--scale-pressed)); }
+@media (pointer: coarse) {
+  .h-prompt-submit:active:not(:disabled) { transform: scale(var(--scale-pressed)); }
+}
 .h-prompt-submit:disabled { cursor: not-allowed; }
 /* 도구줄 안 누르는 것은 글자 커서를 물려받지 않는다 */
 .h-prompt-toolbar :is(button, a[href]):not(:disabled) { cursor: pointer; }

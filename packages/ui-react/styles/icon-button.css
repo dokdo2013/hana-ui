@@ -18,7 +18,10 @@
 }
 .h-iconbtn svg { width: var(--size-icon-md); height: var(--size-icon-md); }
 .h-iconbtn:hover { background: var(--color-state-hover); color: var(--color-text-primary); }
-.h-iconbtn:active:not(:disabled):not([data-disabled]) { background: var(--color-state-pressed); transform: scale(0.94); }
+.h-iconbtn:active:not(:disabled):not([data-disabled]) { background: var(--color-state-pressed); }
+@media (pointer: coarse) {
+  .h-iconbtn:active:not(:disabled):not([data-disabled]) { transform: scale(0.94); }
+}
 
 .h-iconbtn[data-size='xs'] { width: 24px; height: 24px; border-radius: var(--radius-xs); }
 .h-iconbtn[data-size='xs'] svg { width: 14px; height: 14px; }

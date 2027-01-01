@@ -10,6 +10,7 @@
 }
 .h-att[data-variant='file'] .h-att-main { flex: 1; }
 .h-att[data-interactive], .h-att[data-interactive] .h-att-main { cursor: pointer; }
+.h-att[data-interactive] .h-att-main::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 .h-att[data-interactive]:hover { background: var(--color-state-hover); }
 /* 동작 버튼(다시 올리기·빼기)은 칩 본체 커서를 따르지 않고 버튼 커서 */
 .h-att .h-att-actions, .h-att .h-att-actions .h-att-action { cursor: pointer; }

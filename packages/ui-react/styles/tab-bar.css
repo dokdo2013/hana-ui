@@ -11,7 +11,9 @@
   color: var(--color-text-tertiary); font-size: var(--text-caption-2-size); font-weight: var(--font-weight-medium);
   -webkit-tap-highlight-color: transparent; transition: transform var(--duration-fast) var(--easing-standard), color var(--duration-fast);
 }
-.h-tabbar-item:active { transform: scale(0.94); }
+@media (pointer: coarse) {
+  .h-tabbar-item:active { transform: scale(0.94); }
+}
 .h-tabbar-item[aria-current='page'] { color: var(--color-text-primary); font-weight: var(--font-weight-semibold); }
 .h-tabbar-icon { position: relative; display: inline-flex; }
 .h-tabbar-icon svg { width: var(--size-icon-lg); height: var(--size-icon-lg); }
