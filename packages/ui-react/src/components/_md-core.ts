@@ -275,33 +275,50 @@ export function rehypeHana(options: HanaRehypeOptions = {}) {
         return 'skip';
       }
     });
-    // finding #63: 제목만 막으면 raw HTML `<div id="fn-1">` 이 살균을 거쳐 user-content-fn-1 이
-    // 되어 각주 li id 와 겹친다. 각주 자체(각주 섹션·각주 참조·되돌아가기)를 뺀 나머지 요소의
-    // id 가 각주 이름공간과 겹치면 이름을 바꿔 피한다(같은 slugger 를 써서 새 이름끼리도 겹치지 않게).
-    const fixIds = (node: Node, inFootnotes: boolean) => {
+    // finding #63·#64: 제목만 막으면 raw HTML `<div id="fn-1">` 이 살균을 거쳐 user-content-fn-1 이
+    // 되어 각주 li id 와 겹친다. 또 각주 섹션 전체를 건너뛰면 raw HTML
+    // `<section data-footnotes="true"><p id="fn-1">` 안의 p 가 그대로 user-content-fn-1 이 되어
+    // 겹친다. 그래서 구조로 실제 각주 노드만 면제한다: 각주 참조(a[dataFootnoteRef]),
+    // 되돌아가기(a[dataFootnoteBackref]), 각주 머리(h2.sr-only #footnote-label), 되돌아가기 링크를
+    // 가진 각주 li. 그 밖의 요소 id 가 각주 이름공간과 겹치면 heading- 로 이름을 바꾼다.
+    const hasBackref = (el: El): boolean => {
+      for (const c of el.children ?? []) {
+        if (c.type !== 'element') continue;
+        const ce = c as El;
+        if (ce.properties.dataFootnoteBackref !== undefined) return true;
+        if (hasBackref(ce)) return true;
+      }
+      return false;
+    };
+    const isRealFootnoteNode = (el: El): boolean => {
+      if (el.properties.dataFootnoteRef !== undefined || el.properties.dataFootnoteBackref !== undefined) {
+        return el.tagName === 'a';
+      }
+      if (el.tagName === 'h2' && classes(el).includes('sr-only')) return true; // 각주 머리
+      if (el.tagName === 'li' && hasBackref(el)) return true; // 각주 항목
+      return false;
+    };
+    const fixIds = (node: Node) => {
       for (const child of node.children ?? []) {
         if (child.type !== 'element') {
-          fixIds(child, inFootnotes);
+          fixIds(child);
           continue;
         }
         const el = child as El;
-        const isFootnoteSection = inFootnotes || el.properties.dataFootnotes !== undefined;
-        const isFootnoteEl =
-          el.properties.dataFootnoteRef !== undefined || el.properties.dataFootnoteBackref !== undefined;
         const id = el.properties.id;
-        if (
-          !isFootnoteSection &&
-          !isFootnoteEl &&
-          typeof id === 'string' &&
-          id &&
-          isFootnoteAnchor(id)
-        ) {
+        if (!isRealFootnoteNode(el) && typeof id === 'string' && id && isFootnoteAnchor(id)) {
           el.properties.id = slugger.slug(`heading ${id}`);
         }
-        fixIds(el, isFootnoteSection);
+        // scrollToFragment 는 `[name="user-content-<n>"]` 도 찾는다. 살균이 name 에도
+        // user-content- 를 붙이므로 raw HTML `<a name="fn-1">` 이 각주 앵커로 잡힌다.
+        const name = el.properties.name;
+        if (!isRealFootnoteNode(el) && typeof name === 'string' && name && isFootnoteAnchor(name)) {
+          el.properties.name = `heading-${name}`;
+        }
+        fixIds(el);
       }
     };
-    fixIds(tree as Node, false);
+    fixIds(tree as Node);
     // GitHub 알림 > [!NOTE]
     for (const n of tree.children ?? []) {
       if (!isEl(n, 'blockquote')) continue;
