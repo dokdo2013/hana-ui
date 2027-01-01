@@ -89,6 +89,22 @@ test('raw HTML 각주 섹션 안·name 속성도 각주 앵커 이름공간을 �
   assert.match(h3, /id="user-content-footnote-label"/);
 });
 
+test('raw HTML 각주 속성 위장을 막는다 (레드팀 finding #65)', () => {
+  const h = md('<a id="fn-1" data-footnote-ref>X</a>\n\n인용[^1]\n\n[^1]: 각주');
+  // 위장한 raw a 는 각주 노드로 면제되지 않아 id 가 heading- 로 바뀌고 각주 속성도 사라진다.
+  assert.doesNotMatch(h, /<a[^>]*id="user-content-fn-1"[^>]*data-footnote-ref/);
+  // raw a 의 data-footnote-ref 는 사라진다(진짜 각주 참조 1개만 남는다).
+  assert.equal((h.match(/data-footnote-ref/g) ?? []).length, 1);
+  assert.match(h, /<a id="heading-user-content-fn-1">X<\/a>/);
+  // 진짜 각주는 그대로.
+  assert.match(h, /id="user-content-fnref-1"/);
+  assert.match(h, /<li id="user-content-fn-1"/);
+  // raw section data-footnotes 도 위장 불가.
+  const h2 = md('인용[^1]\n\n[^1]: 각주\n\n<section data-footnotes="true"><p id="fn-1">fake</p></section>');
+  assert.doesNotMatch(h2, /data-footnotes="true"/);
+  assert.doesNotMatch(h2, /<p id="user-content-fn-1">/);
+});
+
 test('raw HTML: GitHub 허용 목록은 남는다', () => {
   const h = md('<details open><summary>More</summary>\n\nHidden **text**\n\n</details>\n\nPress <kbd>⌘</kbd>, H<sub>2</sub>O, x<sup>2</sup><br>next\n\n<img src="https://example.com/a.png" width="120" height="40" alt="a">\n\n<picture><source srcset="https://example.com/d.png" media="(prefers-color-scheme: dark)"><img src="https://example.com/l.png" alt="logo"></picture>\n\n<!-- hidden comment -->\n\n<ins>new</ins> <mark>hi</mark>');
   assert.match(h, /<details open><summary>More<\/summary>/);

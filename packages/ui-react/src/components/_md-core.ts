@@ -400,8 +400,34 @@ export function remarkPlugins(o: PipelineOptions = {}): PluggableList {
 /** 각주 id는 정화가 user-content- 를 붙인다(링크는 부품이 이어 준다) */
 export const remarkRehypeOptions: Record<string, unknown> = { handlers: defListHastHandlers, clobberPrefix: '' };
 
+/**
+ * 레드팀 finding #65: 각주 노드 면제는 `dataFootnoteRef`·`dataFootnoteBackref`·`dataFootnotes`
+ * 속성으로 판단하는데, 사용자가 raw HTML 로 `<a id="fn-1" data-footnote-ref>` 를 넣으면
+ * 그 속성이 살균을 통과해 실제 각주 노드로 오인된다. 그래서 rehype-raw 보다 먼저 raw 문자열
+ * 안의 각주 속성 이름을 inert 한 이름으로 바꿔, 그 속성은 remark-rehype 가 만든 각주에만
+ * 남게 한다(바뀐 이름은 살균 허용 목록에 없어 정화 단계에서 사라진다).
+ */
+function rehypeStripRawFootnoteAttrs() {
+  return (tree: Node) => {
+    const fix = (node: Node) => {
+      if (node.type === 'raw' && typeof node.value === 'string') {
+        node.value = node.value.replace(/\bdata-footnote-(?:ref|backref)\b|\bdata-footnotes\b/gi, 'data-x-footnote');
+        return;
+      }
+      for (const c of node.children ?? []) fix(c);
+    };
+    fix(tree);
+  };
+}
+
 export function rehypePlugins(o: PipelineOptions = {}): PluggableList {
-  return [...(o.raw ? [o.raw] : []), [rehypeSanitize, sanitizeSchema], rehypeSrcSet, [rehypeHana, { emoji: o.emoji, wiki: o.wiki, open: o.open }]];
+  return [
+    rehypeStripRawFootnoteAttrs,
+    ...(o.raw ? [o.raw] : []),
+    [rehypeSanitize, sanitizeSchema],
+    rehypeSrcSet,
+    [rehypeHana, { emoji: o.emoji, wiki: o.wiki, open: o.open }],
+  ];
 }
 
 /** 글에 날 HTML이 있는지(있으면 rehype-raw를 불러온다) */
