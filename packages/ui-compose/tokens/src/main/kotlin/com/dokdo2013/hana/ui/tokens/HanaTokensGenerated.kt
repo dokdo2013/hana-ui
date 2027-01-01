@@ -448,6 +448,7 @@ data class HanaSize(
     val controlSm: Dp = 32.dp,
     val controlMd: Dp = 40.dp,
     val controlLg: Dp = 52.dp,
+    val brandMark: Dp = 26.dp,
     val touchTarget: Dp = 44.dp,
     val iconSm: Dp = 16.dp,
     val iconMd: Dp = 20.dp,

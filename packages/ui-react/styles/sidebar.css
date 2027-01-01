@@ -35,7 +35,7 @@
 
 .h-sidebar-item { position: relative; display: flex; }
 .h-sidebar-item-button {
-  appearance: none; border: 0; background: none; font: inherit; color: var(--color-text-secondary); cursor: pointer; text-align: left; text-decoration: none;
+  appearance: none; border: 0; background: none; font: inherit; color: var(--color-text-secondary); cursor: pointer; text-align: left; text-decoration: none; user-select: none;
   flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-4);
   height: 36px; padding: 0 var(--space-4); border-radius: var(--radius-sm);
   font-size: var(--text-body-size); font-weight: var(--font-weight-medium);
@@ -72,7 +72,13 @@
 .h-sidebar-sub { display: flex; flex-direction: column; gap: 1px; margin: 1px 0 var(--space-2) calc(var(--space-4) + var(--size-icon-md) / 2); padding-left: var(--space-4); border-left: var(--border-width-thin) solid var(--color-border); }
 .h-sidebar-sub .h-sidebar-item-button { height: 32px; padding: 0 var(--space-3); font-size: var(--text-callout-size); }
 
-/* rail */
+/* rail: 좌우 12px 여백, 버튼은 40x40 정사각형을 가운데에 */
+.h-sidebar[data-collapsed] .h-sidebar-header,
+.h-sidebar[data-collapsed] .h-sidebar-content,
+.h-sidebar[data-collapsed] .h-sidebar-footer { padding-left: var(--space-5); padding-right: var(--space-5); }
+.h-sidebar[data-collapsed] .h-sidebar-item-button { width: var(--size-control-md); height: var(--size-control-md); flex: none; border-radius: var(--radius-md); margin: 0 auto; }
+.h-sidebar[data-collapsed] .h-sidebar-item[data-active] > .h-sidebar-item-button { background: var(--color-surface); border: var(--border-width-thin) solid var(--color-border); box-shadow: var(--shadow-sm); color: var(--color-text-primary); }
+.h-sidebar[data-collapsed] .h-sidebar-item[data-active]::before { content: ''; position: absolute; left: calc(var(--space-5) * -1); top: 50%; width: 3px; height: 20px; margin-top: -10px; border-radius: 0 var(--radius-full) var(--radius-full) 0; background: var(--color-accent); }
 .h-sidebar[data-collapsed] .h-sidebar-item-button { justify-content: center; padding: 0; height: var(--size-control-md); }
 .h-sidebar[data-collapsed] .h-sidebar-item-trailing { display: none; }
 .h-sidebar[data-collapsed] .h-sidebar-item-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

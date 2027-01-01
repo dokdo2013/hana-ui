@@ -621,6 +621,7 @@ public struct HanaSize: Sendable, Equatable {
     public var controlSm: CGFloat = 32
     public var controlMd: CGFloat = 40
     public var controlLg: CGFloat = 52
+    public var brandMark: CGFloat = 26
     public var touchTarget: CGFloat = 44
     public var iconSm: CGFloat = 16
     public var iconMd: CGFloat = 20

@@ -20,13 +20,13 @@
   display: flex; align-items: center; gap: var(--space-4);
   min-height: var(--size-control-md); padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm);
   font-size: var(--text-body-size); line-height: var(--text-body-lh); color: var(--color-text-primary);
-  text-decoration: none; cursor: default; outline: none; user-select: none;
+  text-decoration: none; cursor: pointer; outline: none; user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 .h-menu-item[data-highlighted] { background: var(--color-state-hover); }
 .h-menu-item[data-popup-open]:not([data-highlighted]) { background: var(--color-state-hover); }
 .h-menu-item:active { background: var(--color-state-pressed); }
-.h-menu-item[data-disabled] { color: var(--color-text-disabled); }
+.h-menu-item[data-disabled] { color: var(--color-text-disabled); cursor: default; }
 .h-menu-item[data-tone='danger'] { color: var(--color-danger-text); }
 .h-menu-leading { display: inline-grid; place-items: center; flex: none; color: var(--color-text-secondary); }
 .h-menu-item[data-tone='danger'] .h-menu-leading, .h-menu-item[data-disabled] .h-menu-leading { color: inherit; }

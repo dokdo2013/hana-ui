@@ -35,7 +35,7 @@ function SidebarRoot({ collapsed = false, value, defaultValue, onValueChange, wi
   });
   return (
     <SidebarContext.Provider value={{ collapsed, value: cur, select: setCur }}>
-      <BTooltip.Provider delay={300}>
+      <BTooltip.Provider delay={250}>
         <nav
           ref={ref}
           className={cx('h-sidebar', className)}
