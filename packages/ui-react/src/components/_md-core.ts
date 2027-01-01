@@ -290,35 +290,42 @@ export function rehypeHana(options: HanaRehypeOptions = {}) {
       }
       return false;
     };
-    const isRealFootnoteNode = (el: El): boolean => {
+    // finding #67: h2.sr-only 만으로 각주 머리를 면제하니 raw HTML
+    // `<h2 class="sr-only" id="fn-1">` 이 면제를 받아 id user-content-fn-1 이 그대로 남고
+    // 각주 li id 와 겹쳤다. raw 의 data-footnotes 속성은 0.7.8 에서 정화 전에 inert 이름으로
+    // 바뀌므로, 각주 머리(h2.sr-only)는 실제 각주 섹션(section[dataFootnotes]) 안일 때만
+    // 면제한다. 각주 참조 a 는 dataFootnoteRef 속성(같은 정리로 raw 위장 불가)으로 판단한다.
+    const isRealFootnoteNode = (el: El, inFootnotes: boolean): boolean => {
       if (el.properties.dataFootnoteRef !== undefined || el.properties.dataFootnoteBackref !== undefined) {
         return el.tagName === 'a';
       }
-      if (el.tagName === 'h2' && classes(el).includes('sr-only')) return true; // 각주 머리
-      if (el.tagName === 'li' && hasBackref(el)) return true; // 각주 항목
+      if (el.tagName === 'h2' && classes(el).includes('sr-only')) return inFootnotes; // 각주 머리
+      if (el.tagName === 'li' && hasBackref(el)) return inFootnotes; // 각주 항목
       return false;
     };
-    const fixIds = (node: Node) => {
+    const fixIds = (node: Node, inFootnotes: boolean) => {
       for (const child of node.children ?? []) {
         if (child.type !== 'element') {
-          fixIds(child);
+          fixIds(child, inFootnotes);
           continue;
         }
         const el = child as El;
+        const inside = inFootnotes || el.properties.dataFootnotes !== undefined;
+        const exempt = isRealFootnoteNode(el, inFootnotes);
         const id = el.properties.id;
-        if (!isRealFootnoteNode(el) && typeof id === 'string' && id && isFootnoteAnchor(id)) {
+        if (!exempt && typeof id === 'string' && id && isFootnoteAnchor(id)) {
           el.properties.id = slugger.slug(`heading ${id}`);
         }
         // scrollToFragment 는 `[name="user-content-<n>"]` 도 찾는다. 살균이 name 에도
         // user-content- 를 붙이므로 raw HTML `<a name="fn-1">` 이 각주 앵커로 잡힌다.
         const name = el.properties.name;
-        if (!isRealFootnoteNode(el) && typeof name === 'string' && name && isFootnoteAnchor(name)) {
+        if (!exempt && typeof name === 'string' && name && isFootnoteAnchor(name)) {
           el.properties.name = `heading-${name}`;
         }
-        fixIds(el);
+        fixIds(el, inside);
       }
     };
-    fixIds(tree as Node);
+    fixIds(tree as Node, false);
     // GitHub 알림 > [!NOTE]
     for (const n of tree.children ?? []) {
       if (!isEl(n, 'blockquote')) continue;

@@ -105,6 +105,18 @@ test('raw HTML 각주 속성 위장을 막는다 (레드팀 finding #65)', () =>
   assert.doesNotMatch(h2, /<p id="user-content-fn-1">/);
 });
 
+test('raw HTML h2.sr-only·li 가 각주 머리·항목 면제를 위장하지 못한다 (레드팀 finding #67)', () => {
+  const h = md('<h2 class="sr-only" id="fn-1">fake</h2>\n\n인용[^1]\n\n[^1]: 각주');
+  assert.doesNotMatch(h, /<h2 id="user-content-fn-1"/);
+  assert.match(h, /<h2 class="sr-only" id="heading-user-content-fn-1"/);
+  assert.match(h, /<li id="user-content-fn-1"/);
+  // 진짜 각주 머리(h2.sr-only, 각주 섹션 안)는 id 그대로.
+  const h2 = md('인용[^1]\n\n[^1]: 각주');
+  assert.match(h2, /<h2 class="sr-only" id="user-content-footnote-label"/);
+  assert.match(h2, /id="user-content-fnref-1"/);
+  assert.match(h2, /<li id="user-content-fn-1"/);
+});
+
 test('raw HTML: GitHub 허용 목록은 남는다', () => {
   const h = md('<details open><summary>More</summary>\n\nHidden **text**\n\n</details>\n\nPress <kbd>⌘</kbd>, H<sub>2</sub>O, x<sup>2</sup><br>next\n\n<img src="https://example.com/a.png" width="120" height="40" alt="a">\n\n<picture><source srcset="https://example.com/d.png" media="(prefers-color-scheme: dark)"><img src="https://example.com/l.png" alt="logo"></picture>\n\n<!-- hidden comment -->\n\n<ins>new</ins> <mark>hi</mark>');
   assert.match(h, /<details open><summary>More<\/summary>/);
