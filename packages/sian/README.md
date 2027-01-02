@@ -44,6 +44,7 @@ await expectSian(page, { dir: 'sian', slug: 'feed', screen: 'home', theme: 'ligh
 | `hana-sian approve <slug> [폴더] --receipt <file>` | shots를 `approved/`로 잠금(version 3). 영수증 서명(패키지 고정 공개키), `slug`, `files` = shots PNG 전부(정확히 같은 집합), `sourceCommit` = HEAD, `sourceTreeHash` = 지금 소스 해시, `prevApprovalHash` = 지금 `approval.json` 해시(없으면 null)가 모두 맞아야 함. 재승인도 같은 명령(새 영수증의 `prevApprovalHash`로 이어짐). 커밋된 소스에서, 한 번에 slug 하나만 |
 | `hana-sian approve <slug> [폴더] --quote "..." --unsigned [--approval-ref <링크>]` | 원장 없는 레포용(version 2). `--unsigned` 없이 `--quote`만 주면 거부. 원장 레포의 `ledger` 검사는 실패 |
 | `hana-sian approve <slug> ... --unsigned --force-reapprove --prev-hash <sha256>` | 원장 없는 레포에서 이미 승인된 slug를 재승인 뒤 갱신. 지금 `approval.json`의 sha256이 맞아야 하고 새 기록의 `prevApprovalHash`로 이어짐 |
+| `hana-sian request <slug> [폴더] --repo <owner/name>` | 하네스 `sian_receipt`에 넘길 칸(slug·HEAD·소스 해시·이전 승인 해시·shots 해시)을 JSON으로. 커밋 안 된 변경이 있으면 거부 |
 | `hana-sian verify [폴더]` | 승인 이미지가 기록(해시)과 같은지. version 3은 영수증 서명과 기록·영수증 일치(slug·files·sourceTreeHash·prevApprovalHash·approvalRef·quote·approvedAt)까지. 서로 다른 화면의 이미지가 같으면 경고. 브라우저 없음 |
 | `hana-sian ledger [폴더] --repo <owner/name>` | 승인된 slug마다 version 3 서명이 유효하고 영수증 `repo`가 같거나, `approval.json` 바이트 sha256이 패키지 고정 레거시 목록과 정확히 같아야 통과. 브라우저 없음 |
 | `hana-sian guard [폴더] [--base-ref origin/main] [--require-approval-ref] [--require-ledger --repo <owner/name>]` | 승인 기록을 base와 비교: 승인한 시안 삭제, 무단 변경·옛 승인으로 되돌림(prevApprovalHash가 base 기록과 안 이어짐), commit 없는 version 2 기록을 막는다. `--require-ledger`면 새·바뀐 `approval.json`은 유효한 version 3 서명이어야 함 |

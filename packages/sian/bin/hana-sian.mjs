@@ -16,10 +16,14 @@ import {
   checkCoverage,
   comparePng,
   findUp,
+  gitDirty,
+  gitHead,
   guardApprovals,
   isDir,
   lintSianDir,
   pngFiles,
+  sha256,
+  sourceTreeHash,
   verifyApprovals,
 } from '../lib/core.mjs';
 import { ledgerCheck } from '../lib/ledger.mjs';
@@ -40,6 +44,8 @@ const HELP = `hana-sian: Hana UI 컴포넌트로만 만드는 시안
                         원장 없는 레포용(version 2). 원장 레포의 ledger 검사는 실패한다.
                         이미 승인된 slug는 현우님 재승인 뒤 --force-reapprove --prev-hash <지금 approval.json의 sha256>로만 갱신
   verify                승인 이미지가 승인 기록(해시)과 같은지(브라우저 없음, CI용). version 3은 영수증 서명·기록 일치까지. 같은 화면이 아닌데 이미지가 같으면 경고
+  request <slug> --repo <o/n>
+                        하네스 sian_receipt에 넘길 칸(slug·HEAD·소스 해시·이전 승인 해시·shots 해시)을 JSON으로 낸다
   ledger --repo <o/n>   승인된 slug마다 version 3 서명이 유효하고 payload.repo가 같거나, approval.json 바이트가 패키지 고정 레거시 목록과 같아야 한다(CI용)
   guard                 승인 기록을 base ref(기본 origin/main)와 비교: 승인한 시안 삭제·무단 변경·옛 승인으로 되돌림·commit 없음을 막는다(브라우저 없음, CI용)
   coverage              승인된 모든 화면 이미지가 구현 화면 비교(expectSian)에서 한 번은 통과했는지(--report coverage.jsonl, 옛 시안만 --debt)
@@ -240,6 +246,32 @@ function approve(a, root) {
   return 0;
 }
 
+/** 하네스 sian_receipt에 넘길 칸(messageId 빼고)을 JSON으로 낸다. 커밋 안 된 변경이 있으면 거부(영수증 sourceCommit이 그 소스를 가리켜야 한다). */
+function request(a, root) {
+  const slug = a.pos[0];
+  if (!slug || slug.includes(',')) throw new Error('request <slug> [시안 폴더] --repo <owner/name>');
+  if (!a.repo) throw new Error('request에는 --repo <owner/name>이 필요하다');
+  const slugDir = join(root, slug);
+  if (!isDir(slugDir)) throw new Error(`시안 폴더가 없다: ${slugDir}`);
+  const shots = join(slugDir, SHOTS);
+  const names = pngFiles(shots);
+  if (!names.length) throw new Error(`찍은 이미지가 없다: ${shots}. 먼저 hana-sian shot --only ${slug}`);
+  const dirty = gitDirty(slugDir, ['.']);
+  if (dirty === null) throw new Error('git 작업 트리가 아니다');
+  if (dirty.length) throw new Error(`시안 폴더에 커밋 안 된 변경이 있다(커밋·push한 뒤 영수증을 받는다):\n${dirty.join('\n')}`);
+  const recFile = join(slugDir, APPROVED, 'approval.json');
+  const out = {
+    repo: a.repo,
+    slug,
+    sourceCommit: gitHead(slugDir),
+    sourceTreeHash: sourceTreeHash(slugDir),
+    prevApprovalHash: existsSync(recFile) ? sha256(readFileSync(recFile)) : null,
+    files: Object.fromEntries(names.map((f) => [f, sha256(readFileSync(join(shots, f)))])),
+  };
+  console.log(JSON.stringify(out, null, 2));
+  return 0;
+}
+
 function ledger(a, root) {
   if (!a.repo) throw new Error('ledger [시안 폴더] --repo <owner/name>');
   const { problems, signed, legacy } = ledgerCheck({ root, repo: a.repo });
@@ -295,7 +327,7 @@ async function main() {
     console.log(HELP);
     return a.cmd ? 0 : 1;
   }
-  const rootArg = a.cmd === 'approve' ? a.pos[1] : a.pos[0];
+  const rootArg = a.cmd === 'approve' || a.cmd === 'request' ? a.pos[1] : a.pos[0];
   const root = resolve(rootArg ?? 'sian');
   if (a.cmd === 'init') return init(root);
   if (!isDir(root)) throw new Error(`시안 폴더가 없다: ${root}`);
@@ -311,6 +343,7 @@ async function main() {
   if (a.cmd === 'approve') return approve(a, root);
   if (a.cmd === 'guard') return guard(a, root);
   if (a.cmd === 'ledger') return ledger(a, root);
+  if (a.cmd === 'request') return request(a, root);
   if (a.cmd === 'coverage') return coverage(a, root);
   if (a.cmd === 'shot' || a.cmd === 'check') return shotOrCheck(a, root);
   throw new Error(`모르는 명령: ${a.cmd}\n\n${HELP}`);
