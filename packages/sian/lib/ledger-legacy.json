@@ -1,0 +1,26 @@
+{
+  "dokdo2013/hanana": {
+    "artifacts-v2": "8e42cb8cc5de47906b3edc7a70a08f6c89bfc9fc278d6b84095391bfd4366ecd",
+    "chat-compute-worker": "d62aa2cbc8a450780423b47aa706d778f0f01c8272897fcb6b48ba385d3ed4de",
+    "chat-dual-sidebar": "81b472b9fed03a9e5e28960000cb216b68a47d04af9f407cc7d228d524b22f51",
+    "chat-goal-btw": "30df500e6637878d20b4b3cb4b151812ab63bd407f9c207dfe1669a50e4e1014",
+    "chat-hub-v2": "00bdfaac5cc55e35bb933fadecbf958fc6139185e401beadb008dd9f608b2d7f",
+    "chat-hub-v3": "73fc96e89d9e63b7b52b0acc3f29ca83534cb1091b672c26e4a2411e99b6cb26",
+    "chat-hub-v4-usage": "97b8ac74a50517a1629bffb4bf5cb104fc2b0c566cc44656b81b95cec61109e4",
+    "chat-hub-v4": "cf2846739e7b5662a559e6614174c1f823e0bf8bc40e195e25b9edebb071204e",
+    "chat-projects": "dc3a4f6926d0da18f61155841ef70f04fd71b4e6ed371a7d28fd46bc601f5308",
+    "feed-blog-sources": "965939f015f95b2c877c4c7664e2415616ad3fb368b4574ebe7596ce00e9d87f",
+    "feed": "e8f9691e5464d33f9dc00f162ac5ae028322dae0d8d1c283927ebdb629dc8ba9",
+    "learn-v3": "f167e1fa991a9f862ee0ef7bfe5ef8f9d360829fcf02ed306e2e015c196d371e",
+    "llm-workbench-ssot": "719c2057d5aed840d4c30dd4095b9d628239ed316c5483d954c0bfc509a9fcdb",
+    "llm-workbench-ux": "f01f437d32ad6e97b0611235a7a4ab526536a8f43521e11481bd6282ed6b09d9",
+    "llm-workbench-v2": "5df8a5cf6b3f573211957654e93481f5fa4a37247033f53415364d8462025bf3",
+    "portal-calls-v2": "7cb17ea7a6ffc1b279fff271156de7862cf72a1bc1f02b0379a9edf9fca17571",
+    "portal-finance": "996468ff5941089dd60ee077c1ecdcc429a9ce7564c79df8ea076bd14b6eac09",
+    "portal-health": "438a24c9eefde831fa9969a46e648a06918f0d6554df8e29e6f9b992ac2a96bf",
+    "portal-kb": "a675c38d74029df53be8721b121d854120ca62ec1928bc50d266538565ab5de6",
+    "portal-mounjaro": "f2754673119aaa10baeeaedfdcd1183c9337de048358521002e702456126d175",
+    "portal-records": "c2c73f929e05a355f2cbb88b91cbf5398f667f0b7720c783014defb6b51dcc39",
+    "usage-rings": "76004d48ddfeefc2960a17ca499f54c9aa341c974dcaf532183905e2fd2933bf"
+  }
+}

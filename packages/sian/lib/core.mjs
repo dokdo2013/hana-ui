@@ -5,6 +5,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync,
 import { join, relative, sep } from 'node:path';
 import { PNG } from 'pngjs';
 import pixelmatch from 'pixelmatch';
+import { LEDGER_KEYS, buildApprovalV3, checkReceiptForApprove, verifyRecordV3 } from './ledger.mjs';
 
 export const SHOTS = 'shots';
 export const APPROVED = 'approved';
@@ -223,8 +224,11 @@ export function duplicateScreenHashes(hashes) {
   return out;
 }
 
-/** 시안 폴더 안 승인 기록이 이미지와 맞는지 본다(이미지만 바꿔 끼우는 것을 막는다). version 1 기록도 그대로 받는다. */
-export function verifyApprovals(root) {
+/**
+ * 시안 폴더 안 승인 기록이 이미지와 맞는지 본다(이미지만 바꿔 끼우는 것을 막는다). version 1 기록도 그대로 받는다.
+ * version 3이면 원장 영수증 서명과 기록·payload 일치까지 본다(keys는 시험용, 기본은 패키지 고정 공개키).
+ */
+export function verifyApprovals(root, { keys = LEDGER_KEYS } = {}) {
   const problems = [];
   const warnings = [];
   const approved = [];
@@ -251,6 +255,8 @@ export function verifyApprovals(root) {
       if (typeof rec.commit !== 'string' || !COMMIT_RE.test(rec.commit)) problems.push(`${e.name}: 승인 기록(version 2)의 commit이 비었다(커밋된 소스에서만 승인한다)`);
       if (typeof rec.sourceTreeHash !== 'string' || !SHA256_RE.test(rec.sourceTreeHash)) problems.push(`${e.name}: 승인 기록의 sourceTreeHash 형식이 틀리다`);
       if (rec.prevApprovalHash != null && !SHA256_RE.test(String(rec.prevApprovalHash))) problems.push(`${e.name}: 승인 기록의 prevApprovalHash 형식이 틀리다`);
+    } else if (rec.version === 3) {
+      for (const p of verifyRecordV3(rec, { keys })) problems.push(`${e.name}: ${p}`);
     }
     const listed = rec.files ?? {};
     const actual = {};
@@ -313,15 +319,20 @@ export function gitDirty(cwd, pathspecs) {
  *  - 한 번에 slug 하나만
  *  - 시안 폴더에 커밋 안 된 변경이 있거나 커밋을 못 얻으면 거부(승인 기록의 commit이 그 소스를 가리켜야 한다)
  *  - 이미 승인된 slug는 forceReapprove + prevHash(지금 approval.json의 sha256)가 맞아야만 덮어쓴다. 새 기록의 prevApprovalHash로 이어진다
+ * receipt(원장 영수증 봉투)를 주면 서명·일치 조건을 모두 확인하고 version 3 기록을 쓴다(quote는 영수증에서, --force-reapprove 불필요: 영수증의 prevApprovalHash가 지금 기록과 이어져야 한다).
+ * requireReceipt(CLI 기본)면 영수증 없는 --quote 승인을 거부한다. CLI는 --unsigned일 때만 끈다.
  * skipGit은 임시 폴더 시험용(commit: null, 변경 검사 생략). CLI에는 열지 않는다.
  */
-export function approveSlug({ root, slug, quote, forceReapprove = false, prevHash = null, approvalRef = null, skipGit = false, now = new Date() }) {
+export function approveSlug({ root, slug, quote, forceReapprove = false, prevHash = null, approvalRef = null, skipGit = false, now = new Date(), receipt = null, requireReceipt = false, keys = LEDGER_KEYS, repo = null }) {
   if (!slug || /[\s,/\\]/.test(slug) || slug === '.' || slug === '..') throw new Error(`approve는 한 번에 slug 하나만 받는다: "${slug ?? ''}"`);
+  if (receipt && quote != null) throw new Error('--receipt와 --quote를 같이 주지 않는다(승인한 말은 영수증에 들어 있다)');
+  if (receipt && approvalRef != null) throw new Error('--receipt와 --approval-ref를 같이 주지 않는다(승인 근거는 영수증의 eventId다)');
+  if (!receipt && requireReceipt) throw new Error('원장 영수증 없이는 승인하지 않는다. 현우님 승인 메시지로 하네스 sian_receipt 도구에서 원장 영수증을 받아 approve <slug> --receipt <영수증 파일>로 잠근다. 원장 없는 레포에서만 --quote와 --unsigned를 같이 준다');
   const slugDir = join(root, slug);
   if (!isDir(slugDir)) throw new Error(`시안 폴더가 없다: ${slugDir}`);
   const shots = join(slugDir, SHOTS);
   if (!pngFiles(shots).length) throw new Error(`찍은 이미지가 없다: ${shots}. 먼저 hana-sian shot --only ${slug}`);
-  if (!quote || !String(quote).trim()) throw new Error('승인 근거(--quote: 승인한 사람의 말 그대로)가 필요하다');
+  if (!receipt && (!quote || !String(quote).trim())) throw new Error('승인 근거(--quote: 승인한 사람의 말 그대로)가 필요하다');
 
   let commit = null;
   if (!skipGit) {
@@ -335,7 +346,15 @@ export function approveSlug({ root, slug, quote, forceReapprove = false, prevHas
   const dir = join(slugDir, APPROVED);
   const recFile = join(dir, APPROVAL_FILE);
   let prevApprovalHash = null;
-  if (existsSync(recFile)) {
+  if (receipt) {
+    if (existsSync(recFile)) {
+      prevApprovalHash = sha256(readFileSync(recFile));
+      if (prevHash && String(prevHash).toLowerCase() !== prevApprovalHash) throw new Error(`--prev-hash가 지금 ${APPROVAL_FILE}의 sha256(${prevApprovalHash})과 다르다`);
+    } else if (pngFiles(dir).length) throw new Error(`${slug}/${APPROVED}/에 ${APPROVAL_FILE} 없이 이미지가 있다. 정리한 뒤 다시 승인한다`);
+    const files = Object.fromEntries(pngFiles(shots).map((f) => [f, sha256(readFileSync(join(shots, f)))]));
+    const problems = checkReceiptForApprove({ envelope: receipt, slug, files, sourceCommit: commit, sourceTreeHash: sourceTreeHash(slugDir), prevApprovalHash, repo, keys });
+    if (problems.length) throw new Error(`원장 영수증이 지금 승인하려는 상태와 맞지 않는다:\n${problems.join('\n')}`);
+  } else if (existsSync(recFile)) {
     const currentHash = sha256(readFileSync(recFile));
     if (!forceReapprove) throw new Error(`${slug}는 이미 승인돼 있다. 현우님이 다시 승인했을 때만 --force-reapprove --prev-hash ${currentHash} 로 갱신한다`);
     if (!prevHash) throw new Error(`--force-reapprove에는 --prev-hash(지금 ${APPROVAL_FILE}의 sha256)가 필요하다`);
@@ -349,7 +368,15 @@ export function approveSlug({ root, slug, quote, forceReapprove = false, prevHas
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   for (const f of pngFiles(shots)) copyFileSync(join(shots, f), join(dir, f));
-  const rec = buildApproval({ slug, quote, commit, dir, now, slugDir, prevApprovalHash, approvalRef });
+  const rec = receipt ? buildApprovalV3(receipt) : buildApproval({ slug, quote, commit, dir, now, slugDir, prevApprovalHash, approvalRef });
+  if (receipt) {
+    // 복사한 뒤에도 영수증 files와 같아야 한다(복사 중 바뀜 방지)
+    const copied = Object.fromEntries(pngFiles(dir).map((f) => [f, sha256(readFileSync(join(dir, f)))]));
+    if (JSON.stringify(Object.entries(copied).sort()) !== JSON.stringify(Object.entries(rec.files).sort())) {
+      rmSync(dir, { recursive: true, force: true });
+      throw new Error('approved/로 복사한 이미지가 영수증 files와 다르다');
+    }
+  }
   writeFileSync(recFile, `${JSON.stringify(rec, null, 2)}\n`);
   return { dir, rec };
 }
@@ -372,9 +399,11 @@ function parseRec(buf) {
  *  - 승인 이미지가 base와 달라졌는데 새 기록의 prevApprovalHash가 base approval.json의 sha256과 이어지지 않으면 실패(무단 변경·옛 승인으로 되돌림)
  *  - version 2 기록에 commit이 없으면 실패
  *  - requireApprovalRef: 새로 승인했거나 바뀐 승인에는 approvalRef(승인 근거 링크)가 있어야 한다
+ *  - requireLedger + repo: 새로 승인했거나 바뀐 승인은 version 3 원장 영수증 서명이 유효하고 payload.repo가 repo여야 한다
  */
-export function guardApprovals({ root, baseRef = 'origin/main', requireApprovalRef = false }) {
+export function guardApprovals({ root, baseRef = 'origin/main', requireApprovalRef = false, requireLedger = false, repo = null, keys = LEDGER_KEYS }) {
   const problems = [];
+  if (requireLedger && !repo) throw new Error('guard --require-ledger에는 --repo <owner/name>이 필요하다');
   if (!gitRefExists(root, baseRef)) throw new Error(`base ref를 찾지 못했다: ${baseRef} (git fetch 뒤 다시)`);
   const baseFiles = new Map();
   for (const f of gitListFiles(root, baseRef)) {
@@ -423,6 +452,10 @@ export function guardApprovals({ root, baseRef = 'origin/main', requireApprovalR
     const isNew = !baseFiles.has(slug);
     if (requireApprovalRef && (isNew || changed.includes(slug)) && !(typeof cur.approvalRef === 'string' && cur.approvalRef.trim())) {
       problems.push(`${slug}: ${isNew ? '새' : '바뀐'} 승인에 approvalRef(승인한 말의 링크·출처)가 없다(--approval-ref)`);
+    }
+    if (requireLedger && (isNew || changed.includes(slug))) {
+      const p = verifyRecordV3(cur, { keys, repo });
+      if (p.length) problems.push(`${slug}: ${isNew ? '새' : '바뀐'} 승인에 유효한 원장 영수증 서명이 없다(${p.join('; ')}). 현우님 승인 메시지로 하네스 sian_receipt 영수증을 받아 approve --receipt로 잠근다`);
     }
   }
   return { problems, baseSlugs: [...baseFiles.keys()].sort(), changed: changed.sort(), added: [...current.keys()].filter((s) => !baseFiles.has(s)).sort() };

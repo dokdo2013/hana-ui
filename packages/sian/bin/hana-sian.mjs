@@ -16,12 +16,17 @@ import {
   checkCoverage,
   comparePng,
   findUp,
+  gitDirty,
+  gitHead,
   guardApprovals,
   isDir,
   lintSianDir,
   pngFiles,
+  sha256,
+  sourceTreeHash,
   verifyApprovals,
 } from '../lib/core.mjs';
+import { ledgerCheck } from '../lib/ledger.mjs';
 
 const HELP = `hana-sian: Hana UI 컴포넌트로만 만드는 시안
 
@@ -31,16 +36,28 @@ const HELP = `hana-sian: Hana UI 컴포넌트로만 만드는 시안
   dev                   시안 앱 개발 서버(vite)
   lint                  Hana UI strict 감사(위반 0) + 시안 규칙(CSS는 배치만, HTML·style·iframe 금지)
   shot                  빌드 → 공식 Playwright 컨테이너에서 화면·보드 캡처 → <slug>/shots/
-  approve <slug>        <slug>/shots/를 <slug>/approved/로 잠근다(--quote 필수: 승인한 말 그대로). 커밋된 소스에서, 한 번에 slug 하나만.
+  approve <slug> --receipt <file>
+                        <slug>/shots/를 <slug>/approved/로 잠근다. 승인 근거는 하네스 sian_receipt가 발급한 원장 영수증(Ed25519 서명)다.
+                        서명·slug·shots 이미지 집합·HEAD·소스 해시·지금 approval.json 해시가 모두 맞아야 version 3으로 기록한다.
+                        커밋된 소스에서, 한 번에 slug 하나만
+  approve <slug> --quote "..." --unsigned
+                        원장 없는 레포용(version 2). 원장 레포의 ledger 검사는 실패한다.
                         이미 승인된 slug는 현우님 재승인 뒤 --force-reapprove --prev-hash <지금 approval.json의 sha256>로만 갱신
-  verify                승인 이미지가 승인 기록(해시)과 같은지(브라우저 없음, CI용). 같은 화면이 아닌데 이미지가 같으면 경고
+  verify                승인 이미지가 승인 기록(해시)과 같은지(브라우저 없음, CI용). version 3은 영수증 서명·기록 일치까지. 같은 화면이 아닌데 이미지가 같으면 경고
+  request <slug> --repo <o/n>
+                        하네스 sian_receipt에 넘길 칸(slug·HEAD·소스 해시·이전 승인 해시·shots 해시)을 JSON으로 낸다
+  ledger --repo <o/n>   승인된 slug마다 version 3 서명이 유효하고 payload.repo가 같거나, approval.json 바이트가 패키지 고정 레거시 목록과 같아야 한다(CI용)
   guard                 승인 기록을 base ref(기본 origin/main)와 비교: 승인한 시안 삭제·무단 변경·옛 승인으로 되돌림·commit 없음을 막는다(브라우저 없음, CI용)
   coverage              승인된 모든 화면 이미지가 구현 화면 비교(expectSian)에서 한 번은 통과했는지(--report coverage.jsonl, 옛 시안만 --debt)
   check                 승인된 시안을 다시 찍어 승인 이미지와 비교(시안 소스가 승인 뒤 바뀌면 실패)
 
 옵션
   --only a,b            이 시안만
-  --quote "..."         approve 근거
+  --receipt <file>      approve: 하네스 sian_receipt 원장 영수증(JSON 봉투)
+  --quote "..."         approve 근거(--unsigned와만)
+  --unsigned            approve: 원장 없는 레포에서 --quote만으로 승인(version 2)
+  --repo <owner/name>   ledger·guard --require-ledger: 이 레포의 영수증만 받는다
+  --require-ledger      guard: 새·바뀐 승인은 유효한 version 3 영수증 서명 필수(--repo 필수)
   --force-reapprove     이미 승인된 slug를 다시 승인(--prev-hash 필수)
   --prev-hash <sha256>  지금 approval.json의 sha256(다른 승인을 덮어쓰지 않았는지 확인)
   --approval-ref <링크> 승인한 말의 출처(대화·PR 링크)를 approval.json에 남긴다
@@ -58,7 +75,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const self = realpathSync(fileURLToPath(import.meta.url));
 
 function parse(argv) {
-  const a = { cmd: argv[0], pos: [], only: null, quote: null, forceReapprove: false, prevHash: null, approvalRef: null, baseRef: 'origin/main', requireApprovalRef: false, report: null, debt: null, maxDiff: DEFAULT_MAX_DIFF, skipBuild: false, docker: true, locale: 'ko-KR', timezone: 'Asia/Seoul' };
+  const a = { cmd: argv[0], pos: [], only: null, quote: null, receipt: null, unsigned: false, repo: null, requireLedger: false, forceReapprove: false, prevHash: null, approvalRef: null, baseRef: 'origin/main', requireApprovalRef: false, report: null, debt: null, maxDiff: DEFAULT_MAX_DIFF, skipBuild: false, docker: true, locale: 'ko-KR', timezone: 'Asia/Seoul' };
   for (let i = 1; i < argv.length; i++) {
     const v = argv[i];
     const next = () => {
@@ -68,6 +85,10 @@ function parse(argv) {
     };
     if (v === '--only') a.only = next().split(',').map((s) => s.trim()).filter(Boolean);
     else if (v === '--quote') a.quote = next();
+    else if (v === '--receipt') a.receipt = next();
+    else if (v === '--unsigned') a.unsigned = true;
+    else if (v === '--repo') a.repo = next();
+    else if (v === '--require-ledger') a.requireLedger = true;
     else if (v === '--force-reapprove') a.forceReapprove = true;
     else if (v === '--prev-hash') a.prevHash = next();
     else if (v === '--approval-ref') a.approvalRef = next();
@@ -207,16 +228,60 @@ function lint(root) {
 
 function approve(a, root) {
   const slug = a.pos[0];
-  if (!slug) throw new Error('approve <slug> [시안 폴더] --quote "승인한 말 그대로"');
+  if (!slug) throw new Error('approve <slug> [시안 폴더] --receipt <원장 영수증 파일>');
   if (a.pos.length > 2 || slug.includes(',')) throw new Error('approve는 한 번에 slug 하나만 받는다');
   if (a.only) throw new Error('approve에는 --only를 쓰지 않는다(slug 하나를 직접 준다)');
-  const { dir, rec } = approveSlug({ root, slug, quote: a.quote, forceReapprove: a.forceReapprove, prevHash: a.prevHash, approvalRef: a.approvalRef });
-  console.log(`${slug}: ${Object.keys(rec.files).length}장 승인 잠금 → ${relative(process.cwd(), dir)}/${rec.prevApprovalHash ? ` (이전 승인 ${rec.prevApprovalHash.slice(0, 12)}에서 이어짐)` : ''}`);
+  if (a.receipt && a.unsigned) throw new Error('--receipt와 --unsigned를 같이 주지 않는다');
+  let receipt = null;
+  if (a.receipt) {
+    const p = resolve(a.receipt);
+    try {
+      receipt = JSON.parse(readFileSync(p, 'utf8'));
+    } catch (e) {
+      throw new Error(`원장 영수증을 읽지 못했다: ${p} (${e instanceof Error ? e.message : e})`);
+    }
+  }
+  const { dir, rec } = approveSlug({ root, slug, quote: a.quote ?? undefined, forceReapprove: a.forceReapprove, prevHash: a.prevHash, approvalRef: a.approvalRef ?? undefined, receipt, requireReceipt: !a.unsigned, repo: a.repo });
+  console.log(`${slug}: ${Object.keys(rec.files).length}장 승인 잠금(version ${rec.version}${rec.version === 3 ? `, 영수증 ${rec.ledger.payload.receiptId}` : ''}) → ${relative(process.cwd(), dir)}/${rec.prevApprovalHash ? ` (이전 승인 ${rec.prevApprovalHash.slice(0, 12)}에서 이어짐)` : ''}`);
+  return 0;
+}
+
+/** 하네스 sian_receipt에 넘길 칸(messageId 빼고)을 JSON으로 낸다. 커밋 안 된 변경이 있으면 거부(영수증 sourceCommit이 그 소스를 가리켜야 한다). */
+function request(a, root) {
+  const slug = a.pos[0];
+  if (!slug || slug.includes(',')) throw new Error('request <slug> [시안 폴더] --repo <owner/name>');
+  if (!a.repo) throw new Error('request에는 --repo <owner/name>이 필요하다');
+  const slugDir = join(root, slug);
+  if (!isDir(slugDir)) throw new Error(`시안 폴더가 없다: ${slugDir}`);
+  const shots = join(slugDir, SHOTS);
+  const names = pngFiles(shots);
+  if (!names.length) throw new Error(`찍은 이미지가 없다: ${shots}. 먼저 hana-sian shot --only ${slug}`);
+  const dirty = gitDirty(slugDir, ['.']);
+  if (dirty === null) throw new Error('git 작업 트리가 아니다');
+  if (dirty.length) throw new Error(`시안 폴더에 커밋 안 된 변경이 있다(커밋·push한 뒤 영수증을 받는다):\n${dirty.join('\n')}`);
+  const recFile = join(slugDir, APPROVED, 'approval.json');
+  const out = {
+    repo: a.repo,
+    slug,
+    sourceCommit: gitHead(slugDir),
+    sourceTreeHash: sourceTreeHash(slugDir),
+    prevApprovalHash: existsSync(recFile) ? sha256(readFileSync(recFile)) : null,
+    files: Object.fromEntries(names.map((f) => [f, sha256(readFileSync(join(shots, f)))])),
+  };
+  console.log(JSON.stringify(out, null, 2));
+  return 0;
+}
+
+function ledger(a, root) {
+  if (!a.repo) throw new Error('ledger [시안 폴더] --repo <owner/name>');
+  const { problems, signed, legacy } = ledgerCheck({ root, repo: a.repo });
+  if (problems.length) return fail(problems);
+  console.log(`승인 원장 검사 통과(${a.repo}: 서명 ${signed.length}벌, 레거시 ${legacy.length}벌)`);
   return 0;
 }
 
 function guard(a, root) {
-  const { problems, baseSlugs, changed, added } = guardApprovals({ root, baseRef: a.baseRef, requireApprovalRef: a.requireApprovalRef });
+  const { problems, baseSlugs, changed, added } = guardApprovals({ root, baseRef: a.baseRef, requireApprovalRef: a.requireApprovalRef, requireLedger: a.requireLedger, repo: a.repo });
   if (problems.length) return fail(problems);
   console.log(`승인 guard 통과(base ${a.baseRef}: 승인 ${baseSlugs.length}벌${changed.length ? `, 재승인 ${changed.join(', ')}` : ''}${added.length ? `, 새 승인 ${added.join(', ')}` : ''})`);
   return 0;
@@ -262,7 +327,7 @@ async function main() {
     console.log(HELP);
     return a.cmd ? 0 : 1;
   }
-  const rootArg = a.cmd === 'approve' ? a.pos[1] : a.pos[0];
+  const rootArg = a.cmd === 'approve' || a.cmd === 'request' ? a.pos[1] : a.pos[0];
   const root = resolve(rootArg ?? 'sian');
   if (a.cmd === 'init') return init(root);
   if (!isDir(root)) throw new Error(`시안 폴더가 없다: ${root}`);
@@ -277,6 +342,8 @@ async function main() {
   }
   if (a.cmd === 'approve') return approve(a, root);
   if (a.cmd === 'guard') return guard(a, root);
+  if (a.cmd === 'ledger') return ledger(a, root);
+  if (a.cmd === 'request') return request(a, root);
   if (a.cmd === 'coverage') return coverage(a, root);
   if (a.cmd === 'shot' || a.cmd === 'check') return shotOrCheck(a, root);
   throw new Error(`모르는 명령: ${a.cmd}\n\n${HELP}`);
