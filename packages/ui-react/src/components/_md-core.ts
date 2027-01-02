@@ -295,23 +295,28 @@ export function rehypeHana(options: HanaRehypeOptions = {}) {
     // 각주 li id 와 겹쳤다. raw 의 data-footnotes 속성은 0.7.8 에서 정화 전에 inert 이름으로
     // 바뀌므로, 각주 머리(h2.sr-only)는 실제 각주 섹션(section[dataFootnotes]) 안일 때만
     // 면제한다. 각주 참조 a 는 dataFootnoteRef 속성(같은 정리로 raw 위장 불가)으로 판단한다.
-    const isRealFootnoteNode = (el: El, inFootnotes: boolean): boolean => {
+    // finding #68: 각주 섹션 안이면 다 면제하니 각주 정의 내용에 넣은 raw HTML
+    // `<h2 class="sr-only" id="fn-2">` 도 면제를 받아 각주 li id 와 겹쳤다. 생성되는 구조는
+    // section[dataFootnotes] > h2.sr-only#footnote-label, section > ol > li  뿐이므로
+    // 각주 머리는 각주 섹션의 직계 자식일 때, 각주 항목은 각주 섹션 > ol 의 직계 자식일 때만
+    // 면제한다. 각주 본문 안쪽의 어떤 요소도 면제하지 않는다.
+    type FootnoteCtx = 'none' | 'section' | 'ol';
+    const isRealFootnoteNode = (el: El, ctx: FootnoteCtx): boolean => {
       if (el.properties.dataFootnoteRef !== undefined || el.properties.dataFootnoteBackref !== undefined) {
         return el.tagName === 'a';
       }
-      if (el.tagName === 'h2' && classes(el).includes('sr-only')) return inFootnotes; // 각주 머리
-      if (el.tagName === 'li' && hasBackref(el)) return inFootnotes; // 각주 항목
+      if (el.tagName === 'h2' && classes(el).includes('sr-only')) return ctx === 'section'; // 각주 머리(직계)
+      if (el.tagName === 'li' && hasBackref(el)) return ctx === 'ol'; // 각주 항목(ol 직계)
       return false;
     };
-    const fixIds = (node: Node, inFootnotes: boolean) => {
+    const fixIds = (node: Node, ctx: FootnoteCtx) => {
       for (const child of node.children ?? []) {
         if (child.type !== 'element') {
-          fixIds(child, inFootnotes);
+          fixIds(child, ctx);
           continue;
         }
         const el = child as El;
-        const inside = inFootnotes || el.properties.dataFootnotes !== undefined;
-        const exempt = isRealFootnoteNode(el, inFootnotes);
+        const exempt = isRealFootnoteNode(el, ctx);
         const id = el.properties.id;
         if (!exempt && typeof id === 'string' && id && isFootnoteAnchor(id)) {
           el.properties.id = slugger.slug(`heading ${id}`);
@@ -322,10 +327,12 @@ export function rehypeHana(options: HanaRehypeOptions = {}) {
         if (!exempt && typeof name === 'string' && name && isFootnoteAnchor(name)) {
           el.properties.name = `heading-${name}`;
         }
-        fixIds(el, inside);
+        const childCtx: FootnoteCtx =
+          el.properties.dataFootnotes !== undefined ? 'section' : ctx === 'section' && el.tagName === 'ol' ? 'ol' : 'none';
+        fixIds(el, childCtx);
       }
     };
-    fixIds(tree as Node, false);
+    fixIds(tree as Node, 'none');
     // GitHub 알림 > [!NOTE]
     for (const n of tree.children ?? []) {
       if (!isEl(n, 'blockquote')) continue;
